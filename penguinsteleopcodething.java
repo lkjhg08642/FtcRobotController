@@ -29,9 +29,9 @@ public class penguinsteleopcodething extends LinearOpMode {
             bottomLeft.setPower(-gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x);
 
             //if
-            if(gamepad2.dpad_up == true){
+            if(gamepad2.dpad_up){
                 ConvMotor.setPower(-1);
-            } else if (gamepad2.dpad_down == true){
+            } else if (gamepad2.dpad_down){
                 ConvMotor.setPower(1);
             } else if (gamepad2.a){
                 ConvMotor.setPower(0);
