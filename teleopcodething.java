@@ -28,7 +28,7 @@ public class teleopcodething extends LinearOpMode {
             bottomRight.setPower(-gamepad1.right_stick_y + gamepad1.right_stick_x -gamepad1.left_stick_x);
             bottomLeft.setPower(-gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x);
 
-            //if or while?
+            //if
             if(gamepad1.dpad_up == true){
                 ConvMotor.setPower(-1);
             } else if (gamepad1.dpad_down == true){
