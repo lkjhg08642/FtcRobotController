@@ -1,2 +1,3 @@
 # penguin-teamcode
-#Testing...Not sure hweat to put here.
+#Before anyone uses this code, be warned that it will blow up in your face and you will lose your computer and robot. Use at your own risk. - Eddie
+
