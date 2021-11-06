@@ -52,7 +52,7 @@ public class meh extends LinearOpMode {
                 bottomRight.setPower(-gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x);
                 bottomLeft.setPower(-gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x);
             }
-
+        //Intake
             if(gamepad1.dpad_up){
                 IntakeMotor.setPower(-1);
             }
@@ -66,14 +66,14 @@ public class meh extends LinearOpMode {
             else{
                 IntakeMotor.setPower(0);
             }
-
+        //Caroseul(I know I cna't speel)
             if(gamepad1.a){
                 CaroMotor.setPower(-0.1);
             }
             else{
                 CaroMotor.setPower(0);
             }
-
+        //Linear Slide
             if (gamepad1.dpad_left) {
                 intakeServoPos = 0.2;
                 intakeServo.setPosition(intakeServoPos);
