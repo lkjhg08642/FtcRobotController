@@ -39,19 +39,12 @@ public class meh extends LinearOpMode {
         bottomRight.setDirection(DcMotor.Direction.REVERSE);
         waitForStart();
         while (opModeIsActive()) {
-            //slow and fast mode?
-            if(gamepad1.left_bumper){
-                frontRight.setPower(-gamepad1.right_stick_y*0.5 -gamepad1.right_stick_x*0.5 -gamepad1.left_stick_x*0.5);
-                frontLeft.setPower(-gamepad1.right_stick_y*0.5 + gamepad1.right_stick_x*0.5 + gamepad1.left_stick_x*0.5);
-                bottomRight.setPower(-gamepad1.right_stick_y*0.5 + gamepad1.right_stick_x*0.5 -gamepad1.left_stick_x*0.5);
-                bottomLeft.setPower(-gamepad1.right_stick_y*0.5 - gamepad1.right_stick_x*0.5 + gamepad1.left_stick_x*0.5);
-            }
-            else{
-                frontRight.setPower(-gamepad1.right_stick_y - gamepad1.right_stick_x - gamepad1.left_stick_x);
-                frontLeft.setPower(-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x);
-                bottomRight.setPower(-gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x);
-                bottomLeft.setPower(-gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x);
-            }
+            double slowMode = 0.5;
+            frontRight.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x - gamepad1.left_stick_x) * slowMode);
+            frontLeft.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x) * slowMode);
+            bottomRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x) * slowMode);
+            bottomLeft.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x) * slowMode);
+            
         //Intake
             if(gamepad1.dpad_up){
                 IntakeMotor.setPower(-1);
@@ -73,7 +66,7 @@ public class meh extends LinearOpMode {
             else{
                 CaroMotor.setPower(0);
             }
-        //Linear Slide
+        //Intake Ramp
             if (gamepad1.dpad_left) {
                 intakeServoPos = 0.2;
                 intakeServo.setPosition(intakeServoPos);
@@ -82,10 +75,24 @@ public class meh extends LinearOpMode {
                 intakeServoPos = 0;
                 intakeServo.setPosition(intakeServoPos);
             }
-
-            LineMotor.setPower(gamepad1.left_trigger/2);
-            LineMotor.setPower(-gamepad1.right_trigger);
-
+            
+        //please help i dont know how to enocder
+            if (gamepad1.right_bumper) {
+                LineMotor.setTargetPosition(-1800);
+                LineMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+                LineMotor.setPower(0.5);
+                sleep(2000);
+                ahServoPos = 0.3;
+                ah.setPosition(ahServoPos);
+                sleep(1000);
+                ahServoPos = 0;
+                ah.setPosition(ahServoPos);
+                LineMotor.setTargetPosition(0);
+                LineMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+                LineMotor.setPower(0.5);
+            }
+            
+        //Bucket
             if(gamepad1.y){
                 ahServoPos = 0.3;
                 ah.setPosition(ahServoPos);
