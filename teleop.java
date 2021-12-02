@@ -43,6 +43,7 @@ public class teleop extends LinearOpMode {
         waitForStart();
         while (opModeIsActive()) {
             if (gamepad2.x){
+                intakeServo.setPosition(0.44);
                 double slowMode = 0.5;
                 if (gamepad1.left_bumper) {
                     frontRight.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x - gamepad1.left_stick_x));
@@ -80,6 +81,8 @@ public class teleop extends LinearOpMode {
                     frontLeft.setPower(-0.1);
                     bottomLeft.setPower(-0.1);
                 }
+            }else{
+                intakeServo.setPosition(0.55);
             }
             //Intake
             if (gamepad2.dpad_up) {
