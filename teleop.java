@@ -42,42 +42,44 @@ public class teleop extends LinearOpMode {
         intakeServo.setPosition(0.485);
         waitForStart();
         while (opModeIsActive()) {
-            double slowMode = 0.5;
-            if (gamepad1.left_bumper) {
-                frontRight.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x - gamepad1.left_stick_x));
-                frontLeft.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x));
-                bottomRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x));
-                bottomLeft.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x));
-            } else {
-                frontRight.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x - gamepad1.left_stick_x) * slowMode);
-                frontLeft.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x) * slowMode);
-                bottomRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x) * slowMode);
-                bottomLeft.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x) * slowMode);
-            }
+            if (gamepad2.x){
+                double slowMode = 0.5;
+                if (gamepad1.left_bumper) {
+                    frontRight.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x - gamepad1.left_stick_x));
+                    frontLeft.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x));
+                    bottomRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x));
+                    bottomLeft.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x));
+                } else {
+                    frontRight.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x - gamepad1.left_stick_x) * slowMode);
+                    frontLeft.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x) * slowMode);
+                    bottomRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x) * slowMode);
+                    bottomLeft.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x) * slowMode);
+                }
 
-            if (gamepad1.dpad_up) {
-                frontRight.setPower(0.1);
-                bottomRight.setPower(0.1);
-                frontLeft.setPower(0.1);
-                bottomLeft.setPower(0.1);
-            }
-            if (gamepad1.dpad_down) {
-                frontRight.setPower(-0.1);
-                bottomRight.setPower(-0.1);
-                frontLeft.setPower(-0.1);
-                bottomLeft.setPower(-0.1);
-            }
-            if (gamepad1.dpad_right) {
-                frontRight.setPower(-0.1);
-                bottomRight.setPower(-0.1);
-                frontLeft.setPower(0.1);
-                bottomLeft.setPower(0.1);
-            }
-            if (gamepad1.dpad_left) {
-                frontRight.setPower(0.1);
-                bottomRight.setPower(0.1);
-                frontLeft.setPower(-0.1);
-                bottomLeft.setPower(-0.1);
+                if (gamepad1.dpad_up) {
+                    frontRight.setPower(0.1);
+                    bottomRight.setPower(0.1);
+                    frontLeft.setPower(0.1);
+                    bottomLeft.setPower(0.1);
+                }
+                if (gamepad1.dpad_down) {
+                    frontRight.setPower(-0.1);
+                    bottomRight.setPower(-0.1);
+                    frontLeft.setPower(-0.1);
+                    bottomLeft.setPower(-0.1);
+                }
+                if (gamepad1.dpad_right) {
+                    frontRight.setPower(-0.1);
+                    bottomRight.setPower(-0.1);
+                    frontLeft.setPower(0.1);
+                    bottomLeft.setPower(0.1);
+                }
+                if (gamepad1.dpad_left) {
+                    frontRight.setPower(0.1);
+                    bottomRight.setPower(0.1);
+                    frontLeft.setPower(-0.1);
+                    bottomLeft.setPower(-0.1);
+                }
             }
             //Intake
             if (gamepad2.dpad_up) {
