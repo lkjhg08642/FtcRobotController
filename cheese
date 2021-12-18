@@ -21,7 +21,7 @@ import org.openftc.easyopencv.OpenCvWebcam;
 
 import javax.crypto.spec.SecretKeySpec;
 
-@Autonomous(name = "please kill me now")
+@Autonomous(name = "cheese")
 public class cheese extends LinearOpMode {
     private DcMotorEx frontLeft;
     private DcMotorEx bottomLeft;
@@ -37,8 +37,6 @@ public class cheese extends LinearOpMode {
     private int bottomRightpos;
     private int bottomleftpos;
     private int liftpos;
-
-    DcMotor[] Motors = new DcMotor[3];//, bottomRight};
 
     /*ADD OTHER COMPONENTS HERE*/
 
@@ -109,6 +107,8 @@ public class cheese extends LinearOpMode {
             if (pipeline.position == SkystoneDeterminationPipeline.RingPosition.NONE){
                 move(230,-230,230,-230,300);
             }else if (pipeline.position == SkystoneDeterminationPipeline.RingPosition.CAP){
+                move(500,-500,-500,-500,300);
+                move(200,200,200,200,300);
                 lift(-2000, 1);
                 sleep(1000);
                 ah.setPosition(0.5);
@@ -121,7 +121,8 @@ public class cheese extends LinearOpMode {
             telemetry.addData("thing", pipeline.avg1);
             telemetry.update();
             if (pipeline.position == SkystoneDeterminationPipeline.RingPosition.NONE){
-                move(230,-230,230,-230,300);
+                move(270,-270,270,-270,300);
+                move(200,200,200,200,300);
                 lift(-2000, 1);
                 sleep(1000);
                 ah.setPosition(0.5);
@@ -130,14 +131,15 @@ public class cheese extends LinearOpMode {
                 lift(2000,1);
                 sleep(1000);
             }else if (pipeline.position == SkystoneDeterminationPipeline.RingPosition.CAP){
+                move(230,-230,230,-230,300);
+                move(200,200,200,200,300);
                 lift(-2000, 1);
                 sleep(1000);
                 ah.setPosition(0.5);
                 sleep(500);
                 ah.setPosition(0);
                 lift(2000,1);
-                sleep(1000);
-                CaroMotor.setPower(1);
+
             }
             /*
             i think what u want to do is:
@@ -149,28 +151,6 @@ public class cheese extends LinearOpMode {
 
         }
     }
-
-
-
-
-
-
-
-
-    public void quad (double flp, double frp, double blp, double brp){
-        frontLeft.setPower(flp);
-        frontRight.setPower(frp);
-        bottomLeft.setPower(blp);
-        bottomRight.setPower(brp);
-    }
-
-    public void quad (double p){
-        frontLeft.setPower(p);
-        frontRight.setPower(p);
-        bottomLeft.setPower(p);
-        bottomRight.setPower(p);
-    }
-
 
     public static class SkystoneDeterminationPipeline extends OpenCvPipeline
     {
