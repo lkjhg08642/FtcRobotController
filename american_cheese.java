@@ -1,3 +1,4 @@
+//blue side duck auto
 package org.firstinspires.ftc.teamcode.auto_cheeses;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
