@@ -4,156 +4,194 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Servo;
 
-@TeleOp(name = "teleop", group = "")
+@TeleOp(name = "teleop")
 public class teleop extends LinearOpMode {
-    private DcMotor frontLeft;
-    private DcMotor bottomLeft;
-    private DcMotor bottomRight;
-    private DcMotor frontRight;
-    private DcMotor IntakeMotor;
-    private DcMotor CaroMotor;
-    private DcMotor LineMotor;
-    private DcMotor Cap;
     Servo intakeServo;
     Servo ah;
-    double ahServoPos = 0;
-
 
     @Override
     public void runOpMode() {
-        frontLeft = hardwareMap.dcMotor.get("frontLeft");
-        bottomLeft = hardwareMap.dcMotor.get("bottomLeft");
-        bottomRight = hardwareMap.dcMotor.get("bottomRight");
-        frontRight = hardwareMap.dcMotor.get("frontRight");
-        IntakeMotor = hardwareMap.dcMotor.get("IntakeMotor");
-        CaroMotor = hardwareMap.dcMotor.get("CaroMotor");
-        LineMotor = hardwareMap.dcMotor.get("LineMotor");
+        DcMotor frontLeft = hardwareMap.dcMotor.get("frontLeft");
+        DcMotor bottomLeft = hardwareMap.dcMotor.get("bottomLeft");
+        DcMotor bottomRight = hardwareMap.dcMotor.get("bottomRight");
+        DcMotor frontRight = hardwareMap.dcMotor.get("frontRight");
+        DcMotor intakeMotor = hardwareMap.dcMotor.get("IntakeMotor");
+        DcMotor caroMotor = hardwareMap.dcMotor.get("CaroMotor");
+        DcMotor lineMotor = hardwareMap.dcMotor.get("LineMotor");
+        DcMotor cap = hardwareMap.dcMotor.get("Cap");
         intakeServo = hardwareMap.servo.get("intakeServo");
-        Cap = hardwareMap.dcMotor.get("Cap");
-
         ah = hardwareMap.servo.get("ah");
         ah.setPosition(0);
 
-        LineMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        LineMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        lineMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        lineMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        intakeMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        intakeMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+
         frontLeft.setDirection(DcMotor.Direction.REVERSE);
         bottomLeft.setDirection(DcMotor.Direction.REVERSE);
+        double InUp = 0.22;
+        double InDown = 0.30;
+        double ahPos = 0.6;
+        int currpos;
+        boolean liftInUse = false;
 
-        intakeServo.setPosition(0.485);
+        intakeServo.setPosition(InDown);
         waitForStart();
         while (opModeIsActive()) {
-            if (gamepad2.x){
-                intakeServo.setPosition(0.44);
-                double slowMode = 0.5;
-                if (gamepad1.left_bumper) {
-                    frontRight.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x - gamepad1.left_stick_x));
-                    frontLeft.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x));
-                    bottomRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x));
-                    bottomLeft.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x));
-                } else {
-                    frontRight.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x - gamepad1.left_stick_x) * slowMode);
-                    frontLeft.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x) * slowMode);
-                    bottomRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x) * slowMode);
-                    bottomLeft.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x) * slowMode);
-                }
-
-                if (gamepad1.dpad_up) {
-                    frontRight.setPower(0.1);
-                    bottomRight.setPower(0.1);
-                    frontLeft.setPower(0.1);
-                    bottomLeft.setPower(0.1);
-                }
-                if (gamepad1.dpad_down) {
-                    frontRight.setPower(-0.1);
-                    bottomRight.setPower(-0.1);
-                    frontLeft.setPower(-0.1);
-                    bottomLeft.setPower(-0.1);
-                }
-                if (gamepad1.dpad_right) {
-                    frontRight.setPower(-0.1);
-                    bottomRight.setPower(-0.1);
-                    frontLeft.setPower(0.1);
-                    bottomLeft.setPower(0.1);
-                }
-                if (gamepad1.dpad_left) {
-                    frontRight.setPower(0.1);
-                    bottomRight.setPower(0.1);
-                    frontLeft.setPower(-0.1);
-                    bottomLeft.setPower(-0.1);
-                }
+            double slowMode = 0.5;
+            if (gamepad1.left_bumper){
+                frontRight.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x - gamepad1.left_stick_x));
+                frontLeft.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x));
+                bottomRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x));
+                bottomLeft.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x));
             }else{
-                intakeServo.setPosition(0.55);
+                frontRight.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x - gamepad1.left_stick_x) * slowMode);
+                frontLeft.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x) * slowMode);
+                bottomRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x) * slowMode);
+                bottomLeft.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x) * slowMode);
             }
-            //Intake
-            if (gamepad2.dpad_up) {
-                IntakeMotor.setPower(-1);
-            } else {
-                IntakeMotor.setPower(0);
+            if(gamepad1.dpad_up){
+                frontRight.setPower(0.2);
+                bottomRight.setPower(0.2);
+                frontLeft.setPower(0.2);
+                bottomLeft.setPower(0.2);
             }
-            if (gamepad2.dpad_down) {
-                IntakeMotor.setPower(1);
-            } else {
-                IntakeMotor.setPower(0);
+            if(gamepad1.dpad_down){
+                frontRight.setPower(-0.2);
+                bottomRight.setPower(-0.2);
+                frontLeft.setPower(-0.2);
+                bottomLeft.setPower(-0.2);
+            }
+            if(gamepad1.dpad_left){
+                frontRight.setPower(0.3);
+                bottomRight.setPower(0.3);
+                frontLeft.setPower(-0.3);
+                bottomLeft.setPower(-0.3);
+            }
+            if(gamepad1.dpad_right){
+                frontRight.setPower(-0.3);
+                bottomRight.setPower(-0.3);
+                frontLeft.setPower(0.3);
+                bottomLeft.setPower(0.3);
             }
 
             //Carousel
-            if (gamepad2.a) {
-                CaroMotor.setPower(0.2);
-            } else if (gamepad2.b) {
-                CaroMotor.setPower(-0.2);
-            } else {
-                CaroMotor.setPower(0);
-            }
-
-            //Ramp
             if (gamepad2.dpad_left) {
-                intakeServo.setPosition(0.4);
-            } else if (gamepad2.dpad_right) {
-                intakeServo.setPosition(0.485);
+                caroMotor.setPower(0.4);
+            }
+            else if (gamepad2.dpad_right){
+                caroMotor.setPower(-0.4);
+            }else {
+                caroMotor.setPower(0);
             }
 
             //top level
-
             if (gamepad2.right_bumper) {
-                LineMotor.setTargetPosition(-1800);
-                LineMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-                LineMotor.setPower(0.5);
-                sleep(2000);
-                ahServoPos = 0.5;
-                ah.setPosition(ahServoPos);
-                sleep(1000);
-                ahServoPos = 0;
-                ah.setPosition(ahServoPos);
-                LineMotor.setTargetPosition(0);
-                LineMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-                LineMotor.setPower(0.5);
+                liftInUse = true;
+                ah.setPosition(0);
+                lineMotor.setTargetPosition(-2000);
+                lineMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+                lineMotor.setPower(1);
+                sleep(850);
+                ah.setPosition(ahPos);
+                sleep(500);
+                ah.setPosition(0);
+                lineMotor.setTargetPosition(0);
+                lineMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+                lineMotor.setPower(0.5);
+                liftInUse = false;
             }
 
-            //mid level
+            //short level
             if (gamepad2.left_bumper) {
-                LineMotor.setTargetPosition(-1200);
-                LineMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-                LineMotor.setPower(0.5);
-                sleep(2000);
-                ah.setPosition(0.5);
-                sleep(1000);
+                liftInUse = true;
                 ah.setPosition(0);
-                ah.setPosition(ahServoPos);
-                LineMotor.setTargetPosition(0);
-                LineMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-                LineMotor.setPower(0.5);
+                lineMotor.setTargetPosition(-550);
+                lineMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+                lineMotor.setPower(1);
+                sleep(500);
+                ah.setPosition(ahPos);
+                sleep(850);
+                ah.setPosition(0);
+                lineMotor.setTargetPosition(0);
+                lineMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+                lineMotor.setPower(0.5);
+                liftInUse = false;
             }
 
             //Bucket
             if (gamepad2.y) {
-                ah.setPosition(0.5);
-                sleep(1000);
+                if (frontRight.getPower()== 0 && bottomRight.getPower()==0 && frontLeft.getPower()==0 && bottomLeft.getPower() == 0){
+                    ah.setPosition(ahPos);
+                    sleep(1000);
+                    ah.setPosition(0);
+                }
+            }
+
+            if (gamepad2.x){
+                intakeServo.setPosition(InUp);
+            }else
+                intakeServo.setPosition(InDown);
+                if (gamepad2.dpad_up) {
+                    intakeMotor.setPower(1);
+                }if(gamepad2.dpad_down){
+                    intakeMotor.setPower(-0.75);
+                    ah.setPosition(0);
+                }if (liftInUse = false){
+                    ah.setPosition(0.075);
+                    intakeMotor.setPower(0);
+                }
+            }
+
+            //slower intake control
+            if (gamepad2.left_stick_y >= 0.1){
+                intakeMotor.setPower(gamepad2.left_stick_y/2);
                 ah.setPosition(0);
             }
 
             //arm
-            Cap.setPower(-gamepad2.left_trigger / 4);
-            Cap.setPower(gamepad2.right_trigger / 4);
+            if(gamepad2.left_trigger == 1){
+                cap.setPower(gamepad2.left_trigger/3);
+            }else if(gamepad2.left_trigger > 0.05){
+                cap.setPower(gamepad2.left_trigger/5);
+            }
+            if(gamepad2.right_trigger == 1){
+                cap.setPower(-gamepad2.right_trigger/3);
+            }else if(gamepad2.right_trigger > 0.05){
+                cap.setPower(-gamepad2.right_trigger/5);
+            }
+            if (gamepad2.left_trigger <= 0.05 & gamepad2.right_trigger <= 0.05){
+                cap.setPower(0);
+            }
+
+            if (gamepad2.a){
+                liftInUse = true;
+                ah.setPosition(0);
+                lineMotor.setTargetPosition(-2200);
+                lineMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+                lineMotor.setPower(1);
+                lineMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+                liftInUse = false;
+            }
+            if (gamepad2.b){
+                liftInUse = true;
+                lineMotor.setTargetPosition(0);
+                lineMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+                lineMotor.setPower(0.5);
+                ah.setPosition(0.1);
+                liftInUse = false;
+            }
+
+            telemetry.addData("fl", frontLeft.getCurrentPosition());
+            telemetry.addData("fr", frontRight.getCurrentPosition());
+            telemetry.addData("br", bottomRight.getCurrentPosition());
+            telemetry.addData("bl", bottomLeft.getCurrentPosition());
+            telemetry.addData("arm", cap.getCurrentPosition());
+            telemetry.addData("lift", lineMotor.getCurrentPosition());
+            telemetry.addData("intakepos", intakeMotor.getCurrentPosition());
+            telemetry.addData("intakepos/rotations", currpos);
+            telemetry.update();
         }
     }
 }
