@@ -18,7 +18,7 @@ import org.openftc.easyopencv.OpenCvCameraRotation;
 import org.openftc.easyopencv.OpenCvInternalCamera;
 import org.openftc.easyopencv.OpenCvPipeline;
 
-@Autonomous(name = "AMERICAN cheese")
+@Autonomous(name = "AMERICAN cheese - blue ducks")
 public class american_cheese extends LinearOpMode {
     private DcMotorEx frontLeft;
     private DcMotorEx bottomLeft;
