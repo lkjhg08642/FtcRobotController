@@ -135,12 +135,14 @@ public class teleop extends LinearOpMode {
                 intakeServo.setPosition(InDown);
                 if (gamepad2.dpad_up) {
                     intakeMotor.setPower(1);
-                }if(gamepad2.dpad_down){
+                }else if(gamepad2.dpad_down){
                     intakeMotor.setPower(-0.75);
                     ah.setPosition(0);
-                }if (liftInUse = false){
-                    ah.setPosition(0.075);
+                }else{
                     intakeMotor.setPower(0);
+                }
+                if (liftInUse = false){
+                    ah.setPosition(0.075);
                 }
             }
 
