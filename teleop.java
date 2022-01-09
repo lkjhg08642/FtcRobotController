@@ -5,7 +5,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Servo;
 
 @TeleOp(name = "ur mom")
-public class urmom extends LinearOpMode {
+public class teleop extends LinearOpMode {
     Servo intakeServo;
     Servo ah;
 
