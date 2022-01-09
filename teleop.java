@@ -32,8 +32,8 @@ public class teleop extends LinearOpMode {
         bottomLeft.setDirection(DcMotor.Direction.REVERSE);
         double InUp = 0.1;
         double InDown = 0.17;
-        double ahPos = 0.6;
-        double ahDown = 0.98;
+        double ahPos = 0.7;
+        double ahDown = 0;
         //change between 0 and 0.98 idk what will work
         int currpos;
         boolean liftInUse = false;
@@ -114,7 +114,7 @@ public class teleop extends LinearOpMode {
                 lineMotor.setPower(1);
                 sleep(500);
                 ah.setPosition(ahPos);
-                sleep(850);
+                sleep(1000);
                 ah.setPosition(ahDown);
                 lineMotor.setTargetPosition(0);
                 lineMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
