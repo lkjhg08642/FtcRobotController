@@ -1,4 +1,4 @@
-//blue side warehouse auto
+//dumps freight to the side of the shipping hub - blue side warehouse - Work In Progress
 package org.firstinspires.ftc.teamcode.auto_cheeses;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
@@ -18,14 +18,15 @@ import org.openftc.easyopencv.OpenCvCameraRotation;
 import org.openftc.easyopencv.OpenCvInternalCamera;
 import org.openftc.easyopencv.OpenCvPipeline;
 
-@Autonomous(name = "better SWISS cheese")
-public class swiss_cheese_but_its_not_messy extends LinearOpMode {
+@Autonomous(name = "swiss_cheese")
+public class blue_warehouse extends LinearOpMode {
     private DcMotorEx frontLeft;
     private DcMotorEx bottomLeft;
     private DcMotorEx bottomRight;
     private DcMotorEx frontRight;
     private DcMotorEx LineMotor;
     private DcMotor CaroMotor;
+    private DcMotor IntakeMotor;
     Servo intakeServo;
     Servo ah;
 
@@ -48,6 +49,7 @@ public class swiss_cheese_but_its_not_messy extends LinearOpMode {
         bottomLeft = hardwareMap.get(DcMotorEx.class, "bottomLeft");
         bottomRight = hardwareMap.get(DcMotorEx.class, "bottomRight");
         frontRight = hardwareMap.get(DcMotorEx.class, "frontRight");
+        DcMotor intakeMotor = hardwareMap.dcMotor.get("IntakeMotor");
 
         allMotors = new DcMotorEx[]{frontLeft, frontRight, bottomRight, bottomLeft};
 
@@ -55,7 +57,7 @@ public class swiss_cheese_but_its_not_messy extends LinearOpMode {
 
         CaroMotor = hardwareMap.dcMotor.get("CaroMotor");
         intakeServo = hardwareMap.servo.get("intakeServo");
-        intakeServo.setPosition(0.3);
+        intakeServo.setPosition(0.22);
         ah = hardwareMap.servo.get("ah");
         ah.setPosition(0);
 
@@ -66,6 +68,7 @@ public class swiss_cheese_but_its_not_messy extends LinearOpMode {
 
 
         LineMotor.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
+        intakeMotor.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
 
         frontLeft.setDirection(DcMotorEx.Direction.REVERSE);
         bottomLeft.setDirection(DcMotorEx.Direction.REVERSE);
@@ -101,6 +104,11 @@ public class swiss_cheese_but_its_not_messy extends LinearOpMode {
 
         if (opModeIsActive()) {
             sleep(1000);
+            intakeMotor.setTargetPosition(100);
+            intakeMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+            intakeMotor.setPower(1);
+            sleep(500);
+            intakeServo.setPosition(0.28);
             telemetry.addData("thing",pipeline.position); //shows position
             telemetry.addData("thing", pipeline.avg1);
             telemetry.update();
@@ -108,7 +116,10 @@ public class swiss_cheese_but_its_not_messy extends LinearOpMode {
             int level = 0; //0 is high, 1 is mid, 2 is low
             int repeat = 0;
             while (pipeline.position != FreightFrenzy.CapPosition.CAP && repeat < 3){
-                move(230,-230,230,-230,300, 1000);
+                telemetry.addData("thing",pipeline.position); //shows position
+                telemetry.addData("thing", pipeline.avg1);
+                telemetry.update();
+                strafe(230,"R",300, 500);
                 level++;
                 repeat++;
             }
@@ -116,28 +127,40 @@ public class swiss_cheese_but_its_not_messy extends LinearOpMode {
             switch (level){
                 //highest
                 case 0:
-                    move(730,-730,730,-730,300, 1500);
+                    telemetry.addData("thing",pipeline.position); //shows position
+                    telemetry.addData("thing", pipeline.avg1);
+                    telemetry.update();
+                    strafe(150,"R",300,500);
                     break;
                 //mid
                 case 1:
-                    move(500,-500,500,-500,300, 1500);
+                    telemetry.addData("thing",pipeline.position); //shows position
+                    telemetry.addData("thing", pipeline.avg1);
+                    telemetry.update();
+                    strafe(80,"L",300,500);
                     break;
                 //low
                 case 2:
-                    move(230,-230,230,-230,300, 1500);
+                    telemetry.addData("thing",pipeline.position); //shows position
+                    telemetry.addData("thing", pipeline.avg1);
+                    telemetry.update();
+                    strafe(310,"L",300,500);
                     break;
             }
             //move forward
-            move(600,600,600,600,300, 1000);
+            move_fb(200,300,0);
+            turn(90,"R",300,250);
+            strafe(850,"L",400,1000);
+            move_fb(100,300,300);
 
             switch (level){
                 //high
                 case 0:
-                    lift(-600, 1, 1000);
+                    lift(-700, 1, 1000);
                     ah.setPosition(0.6);
-                    sleep(800);
+                    sleep(900);
                     ah.setPosition(0);
-                    lift(600,1, 0);
+                    lift(700,1, 0);
                     ah.setPosition(0);
                     sleep(1000);
                     break;
@@ -145,7 +168,7 @@ public class swiss_cheese_but_its_not_messy extends LinearOpMode {
                 case 1:
                     lift(-1200, 1, 1000);
                     ah.setPosition(0.6);
-                    sleep(800);
+                    sleep(900);
                     ah.setPosition(0);
                     lift(1200,1, 0);
                     ah.setPosition(0);
@@ -155,30 +178,32 @@ public class swiss_cheese_but_its_not_messy extends LinearOpMode {
                 case 2:
                     lift(-2000, 1, 1000);
                     ah.setPosition(0.6);
-                    sleep(800);
+                    sleep(900);
                     ah.setPosition(0);
                     lift(2000,1, 0);
                     sleep(1000);
                     break;
             }
-
-            move(-230,-230,-230,-230,300,250);
-            move(-575,575,575,-575,300,250);
-            move(100,-100,100,-100,300,250);
-            sleep(1000);
-            move(1500,1500,1500,1500,700,250);
-            move(-1150,1150,1150,-1150,300,0);
-            /*
-            i think what u want to do is:
-            check if cap is there using pipeline.position. if not, strafe to next square thing and repeat.
-            Once u get the place the cap is in, place the cargo on the corresponding level
-            then proceed w what u usually do
-            simple right :)
-             */
+            move_fb(-100,300,250);
+            strafe(700,"R",700,250);
+            move_fb(-1300,700,250);
+            turn(90,"R",300,500);
         }
     }
 
-    private void move(int fltarget, int frtarget, int brtarget, int bltarget, int velocity, int sleepTime){
+
+    public void move_fb(int target, int velocity, int sleepTime){
+        for (DcMotorEx motor : allMotors){
+            motor.setTargetPosition(motor.getCurrentPosition() + target);
+            motor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+            motor.setVelocity(velocity);
+        }
+        while(opModeIsActive() && frontRight.isBusy() && frontLeft.isBusy() && bottomLeft.isBusy() && bottomRight.isBusy()){
+            idle();
+        }
+        sleep(sleepTime);
+    }
+    public void move(int fltarget, int frtarget, int brtarget, int bltarget, int velocity, int sleepTime){
         int[] targets = {fltarget, frtarget, brtarget, bltarget};
 
         int index = 0;
@@ -193,12 +218,57 @@ public class swiss_cheese_but_its_not_messy extends LinearOpMode {
         }
         sleep(sleepTime);
     }
-    private void lift(int lifttarget, double speed, int sleepTime){
+    public void lift(int lifttarget, double speed, int sleepTime){
         liftpos += lifttarget;
         LineMotor.setTargetPosition(liftpos);
         LineMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
         LineMotor.setPower(speed);
+        sleep(sleepTime);
+    }
 
+    double oneDegree = 5.6;
+    public void turn(int degrees, String direction, int velocity, int sleepTime){
+        if (direction.equals("L")){
+            frontLeft.setTargetPosition(frontLeft.getCurrentPosition() + (int) (-degrees*oneDegree));
+            frontRight.setTargetPosition(frontRight.getCurrentPosition() + (int) (degrees*oneDegree));
+            bottomLeft.setTargetPosition(bottomLeft.getCurrentPosition() + (int) (-degrees*oneDegree));
+            bottomRight.setTargetPosition(bottomRight.getCurrentPosition() + (int) (degrees*oneDegree));
+        }else{
+            frontLeft.setTargetPosition(frontLeft.getCurrentPosition() + (int) (degrees*oneDegree));
+            frontRight.setTargetPosition(frontRight.getCurrentPosition() + (int) (-degrees*oneDegree));
+            bottomLeft.setTargetPosition(bottomLeft.getCurrentPosition() + (int) (degrees*oneDegree));
+            bottomRight.setTargetPosition(bottomRight.getCurrentPosition() + (int) (-degrees*oneDegree));
+        }
+        for (DcMotorEx motor : allMotors){
+            motor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+            motor.setVelocity(velocity);
+        }
+        while(opModeIsActive() && frontRight.isBusy() && frontLeft.isBusy() && bottomLeft.isBusy() && bottomRight.isBusy()){
+            idle();
+        }
+        sleep(sleepTime);
+
+    }
+    public void strafe(int distance, String direction, int velocity, int sleepTime){
+        if (direction.equals("L")){
+            frontLeft.setTargetPosition(frontLeft.getCurrentPosition() + (-distance));
+            frontRight.setTargetPosition(frontRight.getCurrentPosition() + distance);
+            bottomLeft.setTargetPosition(bottomLeft.getCurrentPosition() + distance);
+            bottomRight.setTargetPosition(bottomRight.getCurrentPosition() + (-distance));
+        }else{
+            frontLeft.setTargetPosition(frontLeft.getCurrentPosition() + distance);
+            frontRight.setTargetPosition(frontRight.getCurrentPosition() + (-distance));
+            bottomLeft.setTargetPosition(bottomLeft.getCurrentPosition() + (-distance));
+            bottomRight.setTargetPosition(bottomRight.getCurrentPosition() + distance);
+        }
+
+        for (DcMotorEx motor : allMotors){
+            motor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+            motor.setVelocity(velocity);
+        }
+        while(opModeIsActive() && frontRight.isBusy() && frontLeft.isBusy() && bottomLeft.isBusy() && bottomRight.isBusy()){
+            idle();
+        }
         sleep(sleepTime);
     }
 
@@ -230,7 +300,6 @@ public class swiss_cheese_but_its_not_messy extends LinearOpMode {
 
 
         int CAP_THRES = 123;
-
 
 
         Point region1_pointA = new Point(
