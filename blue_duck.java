@@ -1,11 +1,13 @@
-//blue side duck auto
+//dumps freight on the side of the shipping hub so the alliance robot has room - duck blue side
 package org.firstinspires.ftc.teamcode.auto_cheeses;
+
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
 
+import org.firstinspires.ftc.teamcode.please_tell_me_it_wasent_this_easy_this_entire_time;
 import org.opencv.core.Core;
 import org.opencv.core.Mat;
 import org.opencv.core.Point;
@@ -18,14 +20,13 @@ import org.openftc.easyopencv.OpenCvCameraRotation;
 import org.openftc.easyopencv.OpenCvInternalCamera;
 import org.openftc.easyopencv.OpenCvPipeline;
 
-@Autonomous(name = "AMERICAN cheese - blue ducks")
-public class american_cheese extends LinearOpMode {
+@Autonomous(name = "american_cheese")
+public class american_cheese_2 extends LinearOpMode {
     private DcMotorEx frontLeft;
     private DcMotorEx bottomLeft;
     private DcMotorEx bottomRight;
     private DcMotorEx frontRight;
     private DcMotorEx LineMotor;
-    private DcMotor CaroMotor;
     Servo intakeServo;
     Servo ah;
 
@@ -40,22 +41,19 @@ public class american_cheese extends LinearOpMode {
     FreightFrenzy pipeline;
 
 
-    int armStartingPos;
-
     @Override
     public void runOpMode() {
         frontLeft = hardwareMap.get(DcMotorEx.class, "frontLeft");
         bottomLeft = hardwareMap.get(DcMotorEx.class, "bottomLeft");
         bottomRight = hardwareMap.get(DcMotorEx.class, "bottomRight");
         frontRight = hardwareMap.get(DcMotorEx.class, "frontRight");
+        DcMotor CaroMotor = hardwareMap.dcMotor.get("CaroMotor");
 
         allMotors = new DcMotorEx[]{frontLeft, frontRight, bottomRight, bottomLeft};
 
         LineMotor = hardwareMap.get(DcMotorEx.class, "LineMotor");
-
-        CaroMotor = hardwareMap.dcMotor.get("CaroMotor");
         intakeServo = hardwareMap.servo.get("intakeServo");
-        intakeServo.setPosition(0.3);
+        intakeServo.setPosition(0.21);
         ah = hardwareMap.servo.get("ah");
         ah.setPosition(0);
 
@@ -96,7 +94,6 @@ public class american_cheese extends LinearOpMode {
             }
         });
 
-        /*add other init stuff heres*/
         waitForStart();
 
         /*-----------------------------------------------------------------*/
@@ -110,84 +107,63 @@ public class american_cheese extends LinearOpMode {
             int level = 0; //0 is high, 1 is mid, 2 is low
             int repeat = 0;
             while (pipeline.position != FreightFrenzy.CapPosition.CAP && repeat < 3){
-                move(230,-230,230,-230,300, 1000);
+                strafe(230, "R", 500, 250);
                 level++;
                 repeat++;
             }
 
+            move_fb(500,500,500);
+
             switch (level){
                 //highest
                 case 0:
-                    move(-730,730,-730,730,500, 750);
+                    strafe(770, "R", 500, 750);
                     break;
                 //mid
                 case 1:
-                    move(-960,960,-960,960,500, 750);
+                    strafe(540,"R", 500, 750);
                     break;
                 //low
                 case 2:
-                    move(-1190,1190,-1190,1190,500, 750);
+                    strafe(310, "R", 500, 750);
                     break;
             }
-            //move forward
-            move(600,600,600,600,300, 750);
+
+            move_fb(-100,400,500);
+            CaroMotor.setPower(0.4);
+            sleep(4000);
+
+            move_fb(600,400,500);
+            turn(90,"L",500,500);
+            move_fb(1000,400,750);
 
             switch (level){
                 //high
                 case 0:
                     lift(-700, 1, 1000);
-                    ah.setPosition(0.6);
-                    sleep(800);
-                    ah.setPosition(0);
+                    dump();
                     lift(700,1, 0);
-                    ah.setPosition(0);
                     break;
                 //mid
                 case 1:
                     lift(-1200, 1, 1000);
-                    ah.setPosition(0.6);
-                    sleep(800);
-                    ah.setPosition(0);
+                    dump();
                     lift(1200,1, 0);
-                    ah.setPosition(0);
                     break;
                 //low
                 case 2:
                     lift(-2200, 1, 1000);
-                    ah.setPosition(0.6);
-                    sleep(800);
-                    ah.setPosition(0);
+                    dump();
                     lift(2200,1, 0);
                     break;
             }
 
-            move_updown(-200, 300, 0);
-            move(1500,-1500,1500,-1500,300, 2000);
-            move_updown(-170,600,250);
-            move_updown(-30,200,0);
-            CaroMotor.setPower(0.4);
-            sleep(4000);
-            move_updown(550, 300, 0);
-            move(-575,575,575,-575,700,0);
-            move(-200,-200,-200,-200,200,0);
-
-            /*
-            move(-230,-230,-230,-230,300, 1000);
-            move(-575,575,575,-575,300, 1000);
-            move(100,-100,100,-100,300, 1000);
-            move(1500,1500,1500,1500,700, 0);
-            move(-1150,1150,1150,-1150,300, 0);*/
-            /*
-            i think what u want to do is:
-            check if cap is there using pipeline.position. if not, strafe to next square thing and repeat.
-            Once u get the place the cap is in, place the cargo on the corresponding level
-            then proceed w what u usually do
-            simple right :)
-             */
-
+            move_fb(-1000,400,750);
+            strafe(457,"L", 400,500);
         }
     }
-    private void move_updown (int target, int velocity, int sleepTime){
+
+    public void move_fb(int target, int velocity, int sleepTime){
         for (DcMotorEx motor : allMotors){
             motor.setTargetPosition(motor.getCurrentPosition() + target);
             motor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
@@ -198,10 +174,7 @@ public class american_cheese extends LinearOpMode {
         }
         sleep(sleepTime);
     }
-
-
-
-    private void move(int fltarget, int frtarget, int brtarget, int bltarget, int velocity, int sleepTime){
+    public void move(int fltarget, int frtarget, int brtarget, int bltarget, int velocity, int sleepTime){
         int[] targets = {fltarget, frtarget, brtarget, bltarget};
 
         int index = 0;
@@ -216,15 +189,64 @@ public class american_cheese extends LinearOpMode {
         }
         sleep(sleepTime);
     }
-    private void lift(int lifttarget, double speed, int sleepTime){
+    public void lift(int lifttarget, double speed, int sleepTime){
         liftpos += lifttarget;
         LineMotor.setTargetPosition(liftpos);
         LineMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
         LineMotor.setPower(speed);
-
         sleep(sleepTime);
     }
 
+    double oneDegree = 5.6;
+    public void turn(int degrees, String direction, int velocity, int sleepTime){
+        if (direction.equals("L")){
+            frontLeft.setTargetPosition(frontLeft.getCurrentPosition() + (int) (-degrees*oneDegree));
+            frontRight.setTargetPosition(frontRight.getCurrentPosition() + (int) (degrees*oneDegree));
+            bottomLeft.setTargetPosition(bottomLeft.getCurrentPosition() + (int) (-degrees*oneDegree));
+            bottomRight.setTargetPosition(bottomRight.getCurrentPosition() + (int) (degrees*oneDegree));
+        }else{
+            frontLeft.setTargetPosition(frontLeft.getCurrentPosition() + (int) (degrees*oneDegree));
+            frontRight.setTargetPosition(frontRight.getCurrentPosition() + (int) (-degrees*oneDegree));
+            bottomLeft.setTargetPosition(bottomLeft.getCurrentPosition() + (int) (degrees*oneDegree));
+            bottomRight.setTargetPosition(bottomRight.getCurrentPosition() + (int) (-degrees*oneDegree));
+        }
+        for (DcMotorEx motor : allMotors){
+            motor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+            motor.setVelocity(velocity);
+        }
+        while(opModeIsActive() && frontRight.isBusy() && frontLeft.isBusy() && bottomLeft.isBusy() && bottomRight.isBusy()){
+            idle();
+        }
+        sleep(sleepTime);
+
+    }
+    public void strafe(int distance, String direction, int velocity, int sleepTime){
+        if (direction.equals("L")){
+            frontLeft.setTargetPosition(frontLeft.getCurrentPosition() + (-distance));
+            frontRight.setTargetPosition(frontRight.getCurrentPosition() + distance);
+            bottomLeft.setTargetPosition(bottomLeft.getCurrentPosition() + distance);
+            bottomRight.setTargetPosition(bottomRight.getCurrentPosition() + (-distance));
+        }else{
+            frontLeft.setTargetPosition(frontLeft.getCurrentPosition() + distance);
+            frontRight.setTargetPosition(frontRight.getCurrentPosition() + (-distance));
+            bottomLeft.setTargetPosition(bottomLeft.getCurrentPosition() + (-distance));
+            bottomRight.setTargetPosition(bottomRight.getCurrentPosition() + distance);
+        }
+
+        for (DcMotorEx motor : allMotors){
+            motor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+            motor.setVelocity(velocity);
+        }
+        while(opModeIsActive() && frontRight.isBusy() && frontLeft.isBusy() && bottomLeft.isBusy() && bottomRight.isBusy()){
+            idle();
+        }
+        sleep(sleepTime);
+    }
+    public void dump(){
+        ah.setPosition(0.6);
+        sleep(900);
+        ah.setPosition(0);
+    }
     public static class FreightFrenzy extends OpenCvPipeline
     {
         /*
@@ -253,7 +275,6 @@ public class american_cheese extends LinearOpMode {
 
 
         int CAP_THRES = 123;
-
 
 
         Point region1_pointA = new Point(
