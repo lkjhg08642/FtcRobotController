@@ -18,8 +18,8 @@ import org.openftc.easyopencv.OpenCvCameraRotation;
 import org.openftc.easyopencv.OpenCvInternalCamera;
 import org.openftc.easyopencv.OpenCvPipeline;
 
-@Autonomous(name = "MOZZARELLA cheese 2")
-public class mozzarella_cheese_2 extends LinearOpMode {
+@Autonomous(name = "mozzarella cheese")
+public class red_warehouse extends LinearOpMode {
     private DcMotorEx frontLeft;
     private DcMotorEx bottomLeft;
     private DcMotorEx bottomRight;
