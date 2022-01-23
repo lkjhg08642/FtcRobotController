@@ -18,14 +18,13 @@ import org.openftc.easyopencv.OpenCvCameraRotation;
 import org.openftc.easyopencv.OpenCvInternalCamera;
 import org.openftc.easyopencv.OpenCvPipeline;
 
-@Autonomous(name = "swiss_cheese")
-public class blue_warehouse extends LinearOpMode {
+@Autonomous(name = "blue warehouse")
+public class SWISS_cheese extends LinearOpMode {
     private DcMotorEx frontLeft;
     private DcMotorEx bottomLeft;
     private DcMotorEx bottomRight;
     private DcMotorEx frontRight;
     private DcMotorEx LineMotor;
-    private DcMotor CaroMotor;
     private DcMotor IntakeMotor;
     Servo intakeServo;
     Servo ah;
@@ -55,9 +54,9 @@ public class blue_warehouse extends LinearOpMode {
 
         LineMotor = hardwareMap.get(DcMotorEx.class, "LineMotor");
 
-        CaroMotor = hardwareMap.dcMotor.get("CaroMotor");
+        DcMotor caroMotor = hardwareMap.dcMotor.get("CaroMotor");
         intakeServo = hardwareMap.servo.get("intakeServo");
-        intakeServo.setPosition(0.22);
+        intakeServo.setPosition(0.25);
         ah = hardwareMap.servo.get("ah");
         ah.setPosition(0);
 
@@ -90,7 +89,9 @@ public class blue_warehouse extends LinearOpMode {
         phoneCam.openCameraDeviceAsync(new OpenCvCamera.AsyncCameraOpenListener() {
             @Override
             public void onOpened() {
-                phoneCam.startStreaming(320, 240, OpenCvCameraRotation.SIDEWAYS_LEFT);
+                //sideways right might work
+                //phoneCam.startStreaming(320, 240, OpenCvCameraRotation.SIDEWAYS_LEFT);
+                phoneCam.startStreaming(320, 240, OpenCvCameraRotation.SIDEWAYS_RIGHT);
             }
 
             @Override
@@ -104,58 +105,32 @@ public class blue_warehouse extends LinearOpMode {
 
         if (opModeIsActive()) {
             sleep(1000);
-            intakeMotor.setTargetPosition(100);
-            intakeMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-            intakeMotor.setPower(1);
-            sleep(500);
-            intakeServo.setPosition(0.28);
             telemetry.addData("thing",pipeline.position); //shows position
-            telemetry.addData("thing", pipeline.avg1);
+            telemetry.addData("position", pipeline.avg1);
             telemetry.update();
 
             int level = 0; //0 is high, 1 is mid, 2 is low
-            int repeat = 0;
-            while (pipeline.position != FreightFrenzy.CapPosition.CAP && repeat < 3){
-                telemetry.addData("thing",pipeline.position); //shows position
-                telemetry.addData("thing", pipeline.avg1);
-                telemetry.update();
-                strafe(230,"R",300, 500);
-                level++;
-                repeat++;
+            if(pipeline.position == FreightFrenzy.CapPosition.CAPLEFT){
+                level = 0;
+            }else if(pipeline.position == FreightFrenzy.CapPosition.CAPMIDDLE){
+                level = 1;
+            }else if(pipeline.position == FreightFrenzy.CapPosition.CAPRIGHT){
+                level = 2;
             }
 
-            switch (level){
-                //highest
-                case 0:
-                    telemetry.addData("thing",pipeline.position); //shows position
-                    telemetry.addData("thing", pipeline.avg1);
-                    telemetry.update();
-                    strafe(150,"R",300,500);
-                    break;
-                //mid
-                case 1:
-                    telemetry.addData("thing",pipeline.position); //shows position
-                    telemetry.addData("thing", pipeline.avg1);
-                    telemetry.update();
-                    strafe(80,"L",300,500);
-                    break;
-                //low
-                case 2:
-                    telemetry.addData("thing",pipeline.position); //shows position
-                    telemetry.addData("thing", pipeline.avg1);
-                    telemetry.update();
-                    strafe(310,"L",300,500);
-                    break;
-            }
             //move forward
-            move_fb(200,300,0);
-            turn(90,"R",300,250);
-            strafe(850,"L",400,1000);
-            move_fb(100,300,300);
+            strafe(60,"R",200,300);
+            move_fb(200,400,350);
+            turn(90,"R",400,350);
+            move_fb(40,400,350);
+            strafe(900,"L",400,2000);
+            //strafe(850,"L",,300,2000);
+            move_fb(50,300,350);
 
             switch (level){
                 //high
                 case 0:
+                    move_fb(50,300,250);
                     lift(-700, 1, 1000);
                     ah.setPosition(0.6);
                     sleep(900);
@@ -166,28 +141,30 @@ public class blue_warehouse extends LinearOpMode {
                     break;
                 //mid
                 case 1:
-                    lift(-1200, 1, 1000);
+                    lift(-1150, 1, 1000);
                     ah.setPosition(0.6);
                     sleep(900);
                     ah.setPosition(0);
-                    lift(1200,1, 0);
+                    lift(1150,1, 0);
                     ah.setPosition(0);
                     sleep(1000);
                     break;
                 //low
                 case 2:
-                    lift(-2000, 1, 1000);
+                    lift(-2200, 1, 1000);
                     ah.setPosition(0.6);
                     sleep(900);
                     ah.setPosition(0);
-                    lift(2000,1, 0);
+                    lift(2200,1, 0);
                     sleep(1000);
                     break;
             }
-            move_fb(-100,300,250);
-            strafe(700,"R",700,250);
+            move_fb(-50,300,250);
+            strafe(650,"R",700,250);
             move_fb(-1300,700,250);
-            turn(90,"R",300,500);
+
+            //emergency code here
+            //turn(90,"R",300,500);
         }
     }
 
@@ -275,13 +252,14 @@ public class blue_warehouse extends LinearOpMode {
     public static class FreightFrenzy extends OpenCvPipeline
     {
         /*
-         * An enum to define the skystone position
+         * An enum to define position
          */
 
         public enum CapPosition
         {
-            CAP,
-            NO_CAP
+            CAPLEFT,
+            CAPMIDDLE,
+            CAPRIGHT
         }
 
         /*
@@ -292,7 +270,8 @@ public class blue_warehouse extends LinearOpMode {
 
         /*Point(x,y) is the place where the top left of the box is set!!*/
         //tweak if u want
-        static final Point REGION1_TOPLEFT_ANCHOR_POINT = new Point(40,65);
+        static final Point REGION1_TOPLEFT_ANCHOR_POINT = new Point(10,185);
+        static final Point REGION2_TOPLEFT_ANCHOR_POINT = new Point (200,185);
 
         //how big box is
         static final int REGION_WIDTH = 45;
@@ -309,16 +288,22 @@ public class blue_warehouse extends LinearOpMode {
                 REGION1_TOPLEFT_ANCHOR_POINT.x + REGION_WIDTH,
                 REGION1_TOPLEFT_ANCHOR_POINT.y + REGION_HEIGHT);
 
+        Point region2_pointA = new Point(
+                REGION2_TOPLEFT_ANCHOR_POINT.x,
+                REGION2_TOPLEFT_ANCHOR_POINT.y);
+        Point region2_pointB = new Point(
+                REGION2_TOPLEFT_ANCHOR_POINT.x + REGION_WIDTH,
+                REGION2_TOPLEFT_ANCHOR_POINT.y + REGION_HEIGHT);
         /*
          * Working variables
          */
-        Mat region1_Cb;
+        Mat region1_Cb,region2_Cb;
         Mat YCrCb = new Mat();
         Mat Cb = new Mat();
-        int avg1;
+        int avg1,avg2;
 
         // Volatile since accessed by OpMode thread w/o synchronization
-        private volatile CapPosition position = CapPosition.NO_CAP;
+        private volatile FreightFrenzy.CapPosition position = FreightFrenzy.CapPosition.CAPRIGHT;
 
         /*
          * This function takes the RGB frame, converts to YCrCb,
@@ -336,6 +321,7 @@ public class blue_warehouse extends LinearOpMode {
             inputToCb(firstFrame);
 
             region1_Cb = Cb.submat(new Rect(region1_pointA, region1_pointB));
+            region2_Cb = Cb.submat(new Rect(region2_pointA, region2_pointB));
         }
 
         @Override
@@ -344,6 +330,7 @@ public class blue_warehouse extends LinearOpMode {
             inputToCb(input);
 
             avg1 = (int) Core.mean(region1_Cb).val[0];
+            avg2 = (int) Core.mean(region2_Cb).val[0];
 
             Imgproc.rectangle(
                     input, // Buffer to draw on
@@ -352,18 +339,25 @@ public class blue_warehouse extends LinearOpMode {
                     BLUE, // The color the rectangle is drawn in
                     2); // Thickness of the rectangle lines
 
-
-            position = CapPosition.NO_CAP; // Record our analysis
-            if(avg1 <= CAP_THRES){
-                position = CapPosition.CAP;
-            }
             Imgproc.rectangle(
                     input, // Buffer to draw on
-                    region1_pointA, // First point which defines the rectangle
-                    region1_pointB, // Second point which defines the rectangle
-                    GREEN, // The color the rectangle is drawn in
-                    -1); // Negative thickness means solid fill
+                    region2_pointA, // First point which defines the rectangle
+                    region2_pointB, // Second point which defines the rectangle
+                    BLUE, // The color the rectangle is drawn in
+                    2); // Negative thickness means solid fill
 
+            position = FreightFrenzy.CapPosition.CAPRIGHT; // Record our analysis
+            if (avg1 <= CAP_THRES && avg2 > CAP_THRES){
+                position = FreightFrenzy.CapPosition.CAPLEFT;
+            }else if (avg2 <= CAP_THRES && avg1 > CAP_THRES){
+                position = FreightFrenzy.CapPosition.CAPMIDDLE;
+            }else if(avg1 <= CAP_THRES && avg2 <= CAP_THRES){
+                if (avg1 < avg2) {
+                    position = FreightFrenzy.CapPosition.CAPLEFT;
+                }else if (avg2 < avg1){
+                    position = FreightFrenzy.CapPosition.CAPMIDDLE;
+                }
+            }
             return input;
         }
 
