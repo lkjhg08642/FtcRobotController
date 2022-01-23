@@ -1,4 +1,4 @@
-//red side autonomous warehouse that doesent work at all
+//red side autonomous warehouse that kinda works
 package org.firstinspires.ftc.teamcode.auto_cheeses;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
@@ -18,8 +18,8 @@ import org.openftc.easyopencv.OpenCvCameraRotation;
 import org.openftc.easyopencv.OpenCvInternalCamera;
 import org.openftc.easyopencv.OpenCvPipeline;
 
-@Autonomous(name = "mozzarella cheese")
-public class red_warehouse extends LinearOpMode {
+@Autonomous(name = "red warehouse")
+public class MOZZARELLA_cheese extends LinearOpMode {
     private DcMotorEx frontLeft;
     private DcMotorEx bottomLeft;
     private DcMotorEx bottomRight;
@@ -50,7 +50,7 @@ public class red_warehouse extends LinearOpMode {
 
         LineMotor = hardwareMap.get(DcMotorEx.class, "LineMotor");
         intakeServo = hardwareMap.servo.get("intakeServo");
-        intakeServo.setPosition(0.21);
+        intakeServo.setPosition(0.25);
         ah = hardwareMap.servo.get("ah");
         ah.setPosition(0);
 
@@ -82,7 +82,7 @@ public class red_warehouse extends LinearOpMode {
         phoneCam.openCameraDeviceAsync(new OpenCvCamera.AsyncCameraOpenListener() {
             @Override
             public void onOpened() {
-                phoneCam.startStreaming(320, 240, OpenCvCameraRotation.SIDEWAYS_LEFT);
+                phoneCam.startStreaming(320, 240, OpenCvCameraRotation.SIDEWAYS_RIGHT);
             }
 
             @Override
@@ -91,7 +91,7 @@ public class red_warehouse extends LinearOpMode {
             }
         });
 
-        int level; //0 is high, 1 is mid, 2 is low
+        int level = 0; //0 is high, 1 is mid, 2 is low
 
         /*add other init stuff heres*/
         waitForStart();
@@ -101,31 +101,32 @@ public class red_warehouse extends LinearOpMode {
         if (opModeIsActive()) {
             sleep(1000);
             telemetry.addData("thing",pipeline.position); //shows position
-            telemetry.addData("thing", pipeline.avg1);
+            telemetry.addData("position", pipeline.avg1);
             telemetry.update();
 
             if(pipeline.position == FreightFrenzy.CapPosition.CAPLEFT){
                 level = 0;
             }else if(pipeline.position == FreightFrenzy.CapPosition.CAPMIDDLE){
                 level = 1;
-            }else{
+            }else if(pipeline.position == FreightFrenzy.CapPosition.CAPRIGHT){
                 level = 2;
             }
 
             move_fb(200,300,500);
             turn(90, "L", 400, 500);
-            move_fb(-10,400,250);
-            strafe(750,"R", 500,1000);
-            move_fb(100,400,250);
+            move_fb(-20,400,250);
+            strafe(900,"R", 300,2000);
+            move_fb(30,400,250);
 
             switch (level){
-                //high
-                case 2:
-                    lift(-700, 1, 1000);
+                //low
+                case 0:
+                    move_fb(30,400,250);
+                    lift(-450, 1, 1000);
                     ah.setPosition(0.6);
                     sleep(900);
                     ah.setPosition(0);
-                    lift(700,1, 0);
+                    lift(450,1, 0);
                     ah.setPosition(0);
                     sleep(1000);
                     break;
@@ -139,9 +140,9 @@ public class red_warehouse extends LinearOpMode {
                     ah.setPosition(0);
                     sleep(1000);
                     break;
-                //low
-                case 0:
-                    lift(-2000, 1, 1000);
+                //high
+                case 2:
+                    lift(-2000, 1, 1500);
                     ah.setPosition(0.9);
                     sleep(900);
                     ah.setPosition(0);
@@ -149,11 +150,16 @@ public class red_warehouse extends LinearOpMode {
                     sleep(1000);
                     break;
             }
-            move_fb(-100,400,250);
-            strafe(650,"L",700,250);
-            move_fb(-1200,700,500);
+            move_fb(-50,400,250);
+            strafe(590,"L",700,250);
+            move_fb(-1400,700,500);
+
+            //emergency code here
+            //strafe(200,"L",400,500);
         }
     }
+
+
     public void move_fb(int target, int velocity, int sleepTime){
         for (DcMotorEx motor : allMotors){
             motor.setTargetPosition(motor.getCurrentPosition() + target);
@@ -243,7 +249,7 @@ public class red_warehouse extends LinearOpMode {
         {
             CAPLEFT,
             CAPMIDDLE,
-            NO_CAP
+            CAPRIGHT
         }
 
         /*
@@ -253,9 +259,9 @@ public class red_warehouse extends LinearOpMode {
         static final Scalar GREEN = new Scalar(0, 255, 0);
 
         /*Point(x,y) is the place where the top left of the box is set!!*/
-        //tweak if u want
-        static final Point REGION1_TOPLEFT_ANCHOR_POINT = new Point(40,55);
-        static final Point REGION2_TOPLEFT_ANCHOR_POINT = new Point (260,55);
+        //tweak if u want 320 240
+        static final Point REGION1_TOPLEFT_ANCHOR_POINT = new Point(43,180);
+        static final Point REGION2_TOPLEFT_ANCHOR_POINT = new Point (225,180);
 
         //how big box is
         static final int REGION_WIDTH = 45;
@@ -287,7 +293,7 @@ public class red_warehouse extends LinearOpMode {
         int avg1,avg2;
 
         // Volatile since accessed by OpMode thread w/o synchronization
-        private volatile CapPosition position = CapPosition.NO_CAP;
+        private volatile CapPosition position = CapPosition.CAPRIGHT;
 
         /*
          * This function takes the RGB frame, converts to YCrCb,
@@ -330,13 +336,18 @@ public class red_warehouse extends LinearOpMode {
                     BLUE, // The color the rectangle is drawn in
                     2); // Negative thickness means solid fill
 
-            position = CapPosition.NO_CAP; // Record our analysis
-            if(avg1 <= CAP_THRES){
+            position = CapPosition.CAPRIGHT; // Record our analysis
+            if (avg1 <= CAP_THRES && avg2 > CAP_THRES){
                 position = CapPosition.CAPLEFT;
-            }else if (avg2 <= CAP_THRES){
+            }else if (avg2 <= CAP_THRES && avg1 > CAP_THRES){
                 position = CapPosition.CAPMIDDLE;
+            }else if(avg1 <= CAP_THRES && avg2 <= CAP_THRES){
+                if (avg1 < avg2) {
+                    position = CapPosition.CAPLEFT;
+                }else if (avg2 < avg1){
+                    position = CapPosition.CAPMIDDLE;
+                }
             }
-
             return input;
         }
 
