@@ -144,6 +144,7 @@ public class urmom extends LinearOpMode {
                 if (gamepad2.dpad_up) {
                     intakeMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
                     intakeMotor.setPower(0.6);
+                    ah.setPosition(ahIn);
                 } else if (gamepad2.dpad_down) {
                     intakeMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
                     intakeMotor.setPower(-0.6);
