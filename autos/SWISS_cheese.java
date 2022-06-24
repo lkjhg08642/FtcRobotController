@@ -3,6 +3,7 @@ import com.qualcomm.hardware.bosch.BNO055IMU;
 import com.qualcomm.hardware.bosch.JustLoggingAccelerationIntegrator;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.hardware.ColorRangeSensor;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
@@ -10,6 +11,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.AxesOrder;
 import org.firstinspires.ftc.robotcore.external.navigation.AxesReference;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Orientation;
 import org.firstinspires.ftc.teamcode.IMUstuff.TurnPIDController;
 import org.opencv.core.Core;
@@ -39,14 +41,13 @@ public class SWISS_cheese extends LinearOpMode {
     BNO055IMU imu;
     private Orientation lastAngles = new Orientation();
     private double currentAngle = 0.0;
-    double motorPower = 0;
 
     OpenCvInternalCamera phoneCam;
     FreightFrenzy pipeline;
 
     @Override
     public void runOpMode() {
-int cameraMonitorViewId = hardwareMap.appContext.getResources().getIdentifier("cameraMonitorViewId", "id", hardwareMap.appContext.getPackageName());
+        int cameraMonitorViewId = hardwareMap.appContext.getResources().getIdentifier("cameraMonitorViewId", "id", hardwareMap.appContext.getPackageName());
         phoneCam = OpenCvCameraFactory.getInstance().createInternalCamera(OpenCvInternalCamera.CameraDirection.BACK, cameraMonitorViewId);
         pipeline = new FreightFrenzy();
 
@@ -88,6 +89,7 @@ int cameraMonitorViewId = hardwareMap.appContext.getResources().getIdentifier("c
         bottomLeft.setDirection(DcMotorEx.Direction.REVERSE);
         intakeServo.setPosition(0.25);
         ah.setPosition(0.12);
+        ColorRangeSensor Det = hardwareMap.get(ColorRangeSensor.class, "Det");
 
         BNO055IMU.Parameters parameters = new BNO055IMU.Parameters();
         parameters.angleUnit           = BNO055IMU.AngleUnit.DEGREES;
@@ -103,12 +105,14 @@ int cameraMonitorViewId = hardwareMap.appContext.getResources().getIdentifier("c
         imu = hardwareMap.get(BNO055IMU.class, "imu");
         imu.initialize(parameters);
         double ahpos = 0.65;
+
         /*-----------------------------------------------------------------------------------------*/
         waitForStart();
         if (opModeIsActive()){
-            sleep(1000);
+            sleep(500);
             telemetry.addData("thing",pipeline.position); //shows position
             telemetry.addData("position", pipeline.avg1);
+            telemetry.addData("position", pipeline.avg2);
             telemetry.update();
 
             int level = 0; //0 is high, 1 is mid, 2 is low
@@ -126,42 +130,83 @@ int cameraMonitorViewId = hardwareMap.appContext.getResources().getIdentifier("c
                     ahpos = 0.7;
                     break;
                 case 1:
-                    lift(825, 1, 0);
+                    lift(775, 1, 0);
                     break;
                 case 2:
                     lift(1300, 1, 0);
                     break;
             }
-            move(200, -200, 200, -200, 700, 500);
-            move(1050,400,400,1050,500,1500);
-            ah.setPosition(ahpos);
-            sleep(1000);
-            ah.setPosition(0.12);
 
+            move(200, -200, 200, -200, 700, 250);
+            move(1025,350,350,1025,700,750);
+            ah.setPosition(ahpos);
+            sleep(750);
+            ah.setPosition(0.12);
             lift(0,0.5,0);
             move_fb(-50, 300, 250);
+            turnTo(280);
+            strafe(950,"R",800,250);
+            for (DcMotor motor : allMotors){
+                motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+                intakeMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+            }
+            ah.setPosition(0);
+            intakeServo.setPosition(0.33);
+            intakeMotor.setPower(-0.6);
+            for (DcMotor motor : allMotors){
+                motor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+                motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+            }
+            while(opModeIsActive() && Det.getDistance(DistanceUnit.CM) > 3){
+                for (DcMotor motor : allMotors){
+                    motor.setPower(-0.3);
+                    telemetry.addData("intaking","");
+                }
+            }
+            intakeMotor.setPower(0.6);
+            telemetry.addData("intook done","");
+            sleep(500);
+            intakeMotor.setPower(0);
+            intakeServo.setPosition(0.265);
+            ah();
+            sleep(500);
             turnTo(270);
-            //turn(45 ,"R", 350, 250);
-
-            strafe(300,"R",500,250);
-            move_fb(-1300,700,250);
+            movering();
+            turnTo(0);
+            lift(1300, 1, 0);
+            move_fb(600, 500, 250);
+            ah.setPosition(ahpos);
+            sleep(750);
+            ah.setPosition(0.12);
+            lift(0, 1, 0);
+            turnTo(90);
+            strafe(100,"L",600,250);
+            move_fb(1000, 700, 250);
         }
     }
 
-    public void move_fb(int target, int velocity, int sleepTime){
+    public void ah(){
+        for (DcMotor motor : allMotors){
+        motor.setTargetPosition(0);
+        motor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        motor.setPower(0.5);
+        }
+    }
+
+    public void movering(){
         for (DcMotorEx motor : allMotors){
-            motor.setTargetPosition(motor.getCurrentPosition() + target);
+            motor.setTargetPosition(0);
             motor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-            motor.setVelocity(velocity);
+            motor.setVelocity(500);
         }
         while(opModeIsActive() && frontRight.isBusy() && frontLeft.isBusy() && bottomLeft.isBusy() && bottomRight.isBusy()){
             idle();
         }
-        sleep(sleepTime);
+        sleep(750);
     }
+
     public void move(int fltarget, int frtarget, int brtarget, int bltarget, int velocity, int sleepTime){
         int[] targets = {fltarget, frtarget, brtarget, bltarget};
-
         int index = 0;
         for (DcMotorEx motor : allMotors){
             motor.setTargetPosition(motor.getCurrentPosition() + targets[index]);
@@ -174,58 +219,24 @@ int cameraMonitorViewId = hardwareMap.appContext.getResources().getIdentifier("c
         }
         sleep(sleepTime);
     }
+
+    public void strafe(int distance, String direction, int velocity, int sleepTime){
+        if (direction.equals("L")){
+            move(-distance, distance, -distance, distance, velocity, sleepTime);
+        }else{
+            move(distance, -distance, distance, -distance, velocity, sleepTime);
+        }
+    }
+
+    public void move_fb(int target, int velocity, int sleepTime) {
+        move(target, target, target, target, velocity, sleepTime);
+    }
+
     public void lift(int lifttarget, double speed, int sleepTime){
         LineMotor.setTargetPosition(lifttarget);
         LineMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
         LineMotor.setPower(speed);
         sleep(sleepTime);
-    }
-
-    public void strafe(int distance, String direction, int velocity, int sleepTime){
-        if (direction.equals("L")){
-            frontLeft.setTargetPosition(frontLeft.getCurrentPosition() + (-distance));
-            frontRight.setTargetPosition(frontRight.getCurrentPosition() + distance);
-            bottomLeft.setTargetPosition(bottomLeft.getCurrentPosition() + distance);
-            bottomRight.setTargetPosition(bottomRight.getCurrentPosition() + (-distance));
-        }else{
-            frontLeft.setTargetPosition(frontLeft.getCurrentPosition() + distance);
-            frontRight.setTargetPosition(frontRight.getCurrentPosition() + (-distance));
-            bottomLeft.setTargetPosition(bottomLeft.getCurrentPosition() + (-distance));
-            bottomRight.setTargetPosition(bottomRight.getCurrentPosition() + distance);
-        }
-
-        for (DcMotorEx motor : allMotors){
-            motor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-            motor.setVelocity(velocity);
-        }
-        while(opModeIsActive() && frontRight.isBusy() && frontLeft.isBusy() && bottomLeft.isBusy() && bottomRight.isBusy()){
-            idle();
-        }
-        sleep(sleepTime);
-    }
-
-    double oneDegree = 5.6;
-    public void turn(int degrees, String direction, int velocity, int sleepTime){
-        if (direction.equals("L")){
-            frontLeft.setTargetPosition(frontLeft.getCurrentPosition() + (int) (-degrees*oneDegree));
-            frontRight.setTargetPosition(frontRight.getCurrentPosition() + (int) (degrees*oneDegree));
-            bottomLeft.setTargetPosition(bottomLeft.getCurrentPosition() + (int) (-degrees*oneDegree));
-            bottomRight.setTargetPosition(bottomRight.getCurrentPosition() + (int) (degrees*oneDegree));
-        }else{
-            frontLeft.setTargetPosition(frontLeft.getCurrentPosition() + (int) (degrees*oneDegree));
-            frontRight.setTargetPosition(frontRight.getCurrentPosition() + (int) (-degrees*oneDegree));
-            bottomLeft.setTargetPosition(bottomLeft.getCurrentPosition() + (int) (degrees*oneDegree));
-            bottomRight.setTargetPosition(bottomRight.getCurrentPosition() + (int) (-degrees*oneDegree));
-        }
-        for (DcMotorEx motor : allMotors){
-            motor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-            motor.setVelocity(velocity);
-        }
-        while(opModeIsActive() && frontRight.isBusy() && frontLeft.isBusy() && bottomLeft.isBusy() && bottomRight.isBusy()){
-            idle();
-        }
-        sleep(sleepTime);
-
     }
 
     // resets currAngle Value
@@ -261,27 +272,24 @@ int cameraMonitorViewId = hardwareMap.appContext.getResources().getIdentifier("c
 
         double error = degrees;
 
-        while (opModeIsActive() && Math.abs(error) > 1) {
-            double motorPower = (error < 0 ? -0.3 : 0.3);
+        while (opModeIsActive() && Math.abs(error) > 2) {
+            double motorPower = (error < 0 ? -0.5 : 0.5);
             power(-motorPower, motorPower, -motorPower, motorPower);
             error = degrees - getAngle();
             telemetry.addData("error", error);
             telemetry.update();
         }
-
         allPower(0);
     }
 
     public void turnTo(double degrees){
         Orientation orientation = imu.getAngularOrientation(AxesReference.INTRINSIC, AxesOrder.ZYX, AngleUnit.DEGREES);
         double error = degrees - orientation.firstAngle;
-
         if (error > 180) {
             error -= 360;
         } else if (error < -180) {
             error += 360;
         }
-
         turn(error);
     }
 
@@ -328,7 +336,7 @@ int cameraMonitorViewId = hardwareMap.appContext.getResources().getIdentifier("c
         static final int REGION_HEIGHT = 35;
 
 
-        int CAP_THRES = 123;
+        int CAP_THRES = 124;
 
 
         Point region1_pointA = new Point(
