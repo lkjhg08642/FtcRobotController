@@ -109,6 +109,7 @@ public class SWISS_cheese extends LinearOpMode {
         /*-----------------------------------------------------------------------------------------*/
         waitForStart();
         if (opModeIsActive()){
+            //barcode setup
             sleep(500);
             telemetry.addData("thing",pipeline.position); //shows position
             telemetry.addData("position", pipeline.avg1);
@@ -136,13 +137,14 @@ public class SWISS_cheese extends LinearOpMode {
                     lift(1300, 1, 0);
                     break;
             }
-
+            //move, then turn, then lift, then dump
             move(200, -200, 200, -200, 700, 250);
             move(1025,350,350,1025,700,750);
             ah.setPosition(ahpos);
             sleep(750);
             ah.setPosition(0.12);
             lift(0,0.5,0);
+            //turn around then enter warehouse
             move_fb(-50, 300, 250);
             turnTo(280);
             strafe(950,"R",800,250);
@@ -150,6 +152,7 @@ public class SWISS_cheese extends LinearOpMode {
                 motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
                 intakeMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
             }
+            //setting up for intaking
             ah.setPosition(0);
             intakeServo.setPosition(0.33);
             intakeMotor.setPower(-0.6);
@@ -157,6 +160,7 @@ public class SWISS_cheese extends LinearOpMode {
                 motor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
                 motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
             }
+            //intake until freight detected
             while(opModeIsActive() && Det.getDistance(DistanceUnit.CM) > 3){
                 for (DcMotor motor : allMotors){
                     motor.setPower(-0.3);
@@ -165,6 +169,7 @@ public class SWISS_cheese extends LinearOpMode {
             }
             intakeMotor.setPower(0.6);
             telemetry.addData("intook done","");
+            //reset ramp & noodles to get ready for going back over warehouse
             sleep(500);
             intakeMotor.setPower(0);
             intakeServo.setPosition(0.265);
