@@ -87,7 +87,7 @@ public class SWISS_cheese extends LinearOpMode {
         intakeMotor.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
         frontLeft.setDirection(DcMotorEx.Direction.REVERSE);
         bottomLeft.setDirection(DcMotorEx.Direction.REVERSE);
-        intakeServo.setPosition(0.25);
+        intakeServo.setPosition(0.1);
         ah.setPosition(0.12);
         ColorRangeSensor Det = hardwareMap.get(ColorRangeSensor.class, "Det");
 
@@ -109,7 +109,6 @@ public class SWISS_cheese extends LinearOpMode {
         /*-----------------------------------------------------------------------------------------*/
         waitForStart();
         if (opModeIsActive()){
-            //barcode setup
             sleep(500);
             telemetry.addData("thing",pipeline.position); //shows position
             telemetry.addData("position", pipeline.avg1);
@@ -137,77 +136,58 @@ public class SWISS_cheese extends LinearOpMode {
                     lift(1300, 1, 0);
                     break;
             }
-            //move, then turn, then lift, then dump
-            move(200, -200, 200, -200, 700, 250);
+
+            move(175, -200, 200, -175, 700, 250);
             move(1025,350,350,1025,700,750);
             ah.setPosition(ahpos);
             sleep(750);
             ah.setPosition(0.12);
             lift(0,0.5,0);
-            //turn around then enter warehouse
             move_fb(-50, 300, 250);
             turnTo(280);
-            strafe(950,"R",800,250);
+            strafe(200,"R",800,250);
+            move_fb(-1200,600,250);
+            turnTo(300);
             for (DcMotor motor : allMotors){
                 motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
                 intakeMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
             }
-            //setting up for intaking
             ah.setPosition(0);
-            intakeServo.setPosition(0.33);
+            intakeServo.setPosition(0.13);
             intakeMotor.setPower(-0.6);
             for (DcMotor motor : allMotors){
                 motor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
                 motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
             }
-            //intake until freight detected
             while(opModeIsActive() && Det.getDistance(DistanceUnit.CM) > 3){
                 for (DcMotor motor : allMotors){
-                    motor.setPower(-0.3);
+                    motor.setPower(-0.2);
                     telemetry.addData("intaking","");
                 }
             }
             intakeMotor.setPower(0.6);
             telemetry.addData("intook done","");
-            //reset ramp & noodles to get ready for going back over warehouse
             sleep(500);
             intakeMotor.setPower(0);
-            intakeServo.setPosition(0.265);
-            ah();
-            sleep(500);
+            intakeServo.setPosition(0.1);
+            for (DcMotor motor : allMotors){
+                motor.setTargetPosition(0);
+                motor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+                motor.setPower(0.4);
+            }
             turnTo(270);
-            movering();
-            turnTo(0);
+            move_fb(1200,600,250);
             lift(1300, 1, 0);
-            move_fb(600, 500, 250);
+            turnTo(315);
+            move_fb(550, 500, 250);
             ah.setPosition(ahpos);
             sleep(750);
             ah.setPosition(0.12);
             lift(0, 1, 0);
-            turnTo(90);
-            strafe(100,"L",600,250);
-            move_fb(1000, 700, 250);
+            turnTo(270);
+            move_fb(-1200, 700, 250);
+            strafe(100,"R",600,250);
         }
-    }
-
-    public void ah(){
-        for (DcMotor motor : allMotors){
-        motor.setTargetPosition(0);
-        motor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        motor.setPower(0.5);
-        }
-    }
-
-    public void movering(){
-        for (DcMotorEx motor : allMotors){
-            motor.setTargetPosition(0);
-            motor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-            motor.setVelocity(500);
-        }
-        while(opModeIsActive() && frontRight.isBusy() && frontLeft.isBusy() && bottomLeft.isBusy() && bottomRight.isBusy()){
-            idle();
-        }
-        sleep(750);
     }
 
     public void move(int fltarget, int frtarget, int brtarget, int bltarget, int velocity, int sleepTime){
@@ -278,7 +258,7 @@ public class SWISS_cheese extends LinearOpMode {
         double error = degrees;
 
         while (opModeIsActive() && Math.abs(error) > 2) {
-            double motorPower = (error < 0 ? -0.5 : 0.5);
+            double motorPower = (error < 0 ? -0.35 : 0.35);
             power(-motorPower, motorPower, -motorPower, motorPower);
             error = degrees - getAngle();
             telemetry.addData("error", error);
@@ -333,8 +313,8 @@ public class SWISS_cheese extends LinearOpMode {
 
         /*Point(x,y) is the place where the top left of the box is set!!*/
         //tweak if u want
-        static final Point REGION1_TOPLEFT_ANCHOR_POINT = new Point(10,185);
-        static final Point REGION2_TOPLEFT_ANCHOR_POINT = new Point (200,185);
+        static final Point REGION1_TOPLEFT_ANCHOR_POINT = new Point(10,175);
+        static final Point REGION2_TOPLEFT_ANCHOR_POINT = new Point (200,175);
 
         //how big box is
         static final int REGION_WIDTH = 45;
