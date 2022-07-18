@@ -348,8 +348,8 @@ public class AMERICAN_cheese extends LinearOpMode {
 
         /*Point(x,y) is the place where the top left of the box is set!!*/
         //tweak if u want
-        static final Point REGION1_TOPLEFT_ANCHOR_POINT = new Point(10,180);
-        static final Point REGION2_TOPLEFT_ANCHOR_POINT = new Point (200,180);
+        static final Point REGION1_TOPLEFT_ANCHOR_POINT = new Point(10,175);
+        static final Point REGION2_TOPLEFT_ANCHOR_POINT = new Point (200,175);
 
         //how big box is
         static final int REGION_WIDTH = 45;
