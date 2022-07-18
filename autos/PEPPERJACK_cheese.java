@@ -88,7 +88,7 @@ public class PEPPERJACK_cheese extends LinearOpMode {
         intakeMotor.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
         frontLeft.setDirection(DcMotorEx.Direction.REVERSE);
         bottomLeft.setDirection(DcMotorEx.Direction.REVERSE);
-        intakeServo.setPosition(0.25);
+        intakeServo.setPosition(0.1);
         ah.setPosition(0.12);
 
         BNO055IMU.Parameters parameters = new BNO055IMU.Parameters();
@@ -106,13 +106,13 @@ public class PEPPERJACK_cheese extends LinearOpMode {
         imu.initialize(parameters);
 
         double ahpos = 0.65;
-
         /*-----------------------------------------------------------------------------------------*/
         waitForStart();
         if (opModeIsActive()){
             sleep(1000);
             telemetry.addData("thing",pipeline.position); //shows position
-            telemetry.addData("position", pipeline.avg1);
+            telemetry.addData("position1", pipeline.avg1);
+            telemetry.addData("position2", pipeline.avg2);
             telemetry.update();
 
             int level = 0; //0 is high, 1 is mid, 2 is low
@@ -123,22 +123,25 @@ public class PEPPERJACK_cheese extends LinearOpMode {
             }else if(pipeline.position == FreightFrenzy.CapPosition.CAPRIGHT){
                 level = 2;
             }
-            move_fb(80,200,500);
+            move_fb(300,200,100);
             Cap.setTargetPosition(1000);
             Cap.setMode(DcMotor.RunMode.RUN_TO_POSITION);
             Cap.setPower(1);
-            turnTo(279);
+            turnTo(300);
 
-            move_fb(-690,400, 750);
+            move_fb(-550,400, 750);
+            move_fb(-50,100, 250);
             //-700
 
             CaroMotor.setPower(-0.5);
-            sleep(6000);
+            sleep(5500);
             CaroMotor.setPower(0);
 
             turnTo(270);
-            move_fb(180,600,500);
-            strafe(900,"L",400,500);
+            strafe(100,"L",400,500);
+            move_fb(-100, 300, 250);
+            strafe(850,"L",400,500);
+            turnTo(270);
 
             switch (level){
                 //low
@@ -156,7 +159,7 @@ public class PEPPERJACK_cheese extends LinearOpMode {
             }
 
             //400
-            move_fb(515,500,0);
+            move_fb(600,500,0);
             move_fb(100,100,500);
 
             ah.setPosition(ahpos);
@@ -365,7 +368,9 @@ public class PEPPERJACK_cheese extends LinearOpMode {
         static final int REGION_HEIGHT = 35;
 
 
-        int CAP_THRES = 123;
+        int CAP_THRES = 124;
+        int bruh_cap = 132;
+        //132, 124
 
 
         Point region1_pointA = new Point(
@@ -434,9 +439,9 @@ public class PEPPERJACK_cheese extends LinearOpMode {
                     2); // Negative thickness means solid fill
 
             position = CapPosition.CAPRIGHT; // Record our analysis
-            if (avg1 <= CAP_THRES && avg2 > CAP_THRES){
+            if (avg1 <= bruh_cap && avg2 >= CAP_THRES){
                 position = CapPosition.CAPLEFT;
-            }else if (avg2 <= CAP_THRES && avg1 > CAP_THRES){
+            }else if (avg2 <= bruh_cap && avg1 >= CAP_THRES){
                 position = CapPosition.CAPMIDDLE;
             }else{
                 position = CapPosition.CAPRIGHT;
