@@ -110,17 +110,17 @@ public class SWISS_cheese extends LinearOpMode {
         waitForStart();
         if (opModeIsActive()){
             sleep(500);
-            telemetry.addData("thing",pipeline.position); //shows position
-            telemetry.addData("position", pipeline.avg1);
-            telemetry.addData("position", pipeline.avg2);
+            telemetry.addData("cap location", pipeline.location);
+            telemetry.addData("left%", pipeline.bruh());
+            telemetry.addData("middle%", pipeline.why());
             telemetry.update();
 
             int level = 0; //0 is high, 1 is mid, 2 is low
-            if(pipeline.position == FreightFrenzy.CapPosition.CAPLEFT){
+            if(pipeline.location == FreightFrenzy.Location.Left){
                 level = 0;
-            }else if(pipeline.position == FreightFrenzy.CapPosition.CAPMIDDLE){
+            }else if(pipeline.location == FreightFrenzy.Location.Middle){
                 level = 1;
-            }else if(pipeline.position == FreightFrenzy.CapPosition.CAPRIGHT){
+            }else{
                 level = 2;
             }
 
@@ -179,7 +179,7 @@ public class SWISS_cheese extends LinearOpMode {
             move_fb(1200,600,250);
             lift(1300, 1, 0);
             turnTo(315);
-            move_fb(550, 500, 250);
+            move_fb(625, 500, 250);
             ah.setPosition(ahpos);
             sleep(750);
             ah.setPosition(0.12);
@@ -292,117 +292,69 @@ public class SWISS_cheese extends LinearOpMode {
         bottomRight.setPower(rB);
     }
 
-    public static class FreightFrenzy extends OpenCvPipeline
-    {
-        /*
-         * An enum to define position
-         */
+    public static class FreightFrenzy extends OpenCvPipeline{
+        Mat mat = new Mat();
+        double leftValue;
+        double middleValue;
 
-        public enum CapPosition
-        {
-            CAPLEFT,
-            CAPMIDDLE,
-            CAPRIGHT
+        public enum Location{
+            Left,
+            Middle,
+            Right,
+            None
         }
 
-        /*
-         * Some color constants
-         */
-        static final Scalar BLUE = new Scalar(0, 0, 255);
-        static final Scalar GREEN = new Scalar(0, 255, 0);
+        private Location location;
 
-        /*Point(x,y) is the place where the top left of the box is set!!*/
-        //tweak if u want
-        static final Point REGION1_TOPLEFT_ANCHOR_POINT = new Point(10,175);
-        static final Point REGION2_TOPLEFT_ANCHOR_POINT = new Point (200,175);
+        static final Rect Left_ROI = new Rect(
+            new Point(10,175),
+            new Point(55,210));
 
-        //how big box is
-        static final int REGION_WIDTH = 45;
-        static final int REGION_HEIGHT = 35;
+        static final Rect Middle_ROI = new Rect(
+            new Point (200,175),
+            new Point (250,210));
 
-
-        int CAP_THRES = 124;
-
-
-        Point region1_pointA = new Point(
-                REGION1_TOPLEFT_ANCHOR_POINT.x,
-                REGION1_TOPLEFT_ANCHOR_POINT.y);
-        Point region1_pointB = new Point(
-                REGION1_TOPLEFT_ANCHOR_POINT.x + REGION_WIDTH,
-                REGION1_TOPLEFT_ANCHOR_POINT.y + REGION_HEIGHT);
-
-        Point region2_pointA = new Point(
-                REGION2_TOPLEFT_ANCHOR_POINT.x,
-                REGION2_TOPLEFT_ANCHOR_POINT.y);
-        Point region2_pointB = new Point(
-                REGION2_TOPLEFT_ANCHOR_POINT.x + REGION_WIDTH,
-                REGION2_TOPLEFT_ANCHOR_POINT.y + REGION_HEIGHT);
-        /*
-         * Working variables
-         */
-        Mat region1_Cb,region2_Cb;
-        Mat YCrCb = new Mat();
-        Mat Cb = new Mat();
-        int avg1,avg2;
-
-        // Volatile since accessed by OpMode thread w/o synchronization
-        private volatile CapPosition position = CapPosition.CAPRIGHT;
-
-        /*
-         * This function takes the RGB frame, converts to YCrCb,
-         * and extracts the Cb channel to the 'Cb' variable
-         */
-        void inputToCb(Mat input)
-        {
-            Imgproc.cvtColor(input, YCrCb, Imgproc.COLOR_RGB2YCrCb);
-            Core.extractChannel(YCrCb, Cb, 1);
-        }
+        static double Percent_Color_threshold = 0.6;
 
         @Override
-        public void init(Mat firstFrame)
-        {
-            inputToCb(firstFrame);
+        public Mat processFrame(Mat input){
+            Imgproc.cvtColor(input, mat, Imgproc.COLOR_RGB2HSV);
+            Scalar lowHLS = new Scalar(0, 20, 150);
+            Scalar highHLS = new Scalar(180, 100, 255);
+            //0, 23, 56
+            //180, 35, 90
 
-            region1_Cb = Cb.submat(new Rect(region1_pointA, region1_pointB));
-            region2_Cb = Cb.submat(new Rect(region2_pointA, region2_pointB));
-        }
+            Core.inRange(mat, lowHLS, highHLS, mat);
+            Mat left = mat.submat(Left_ROI);
+            Mat middle = mat.submat(Middle_ROI);
 
-        @Override
-        public Mat processFrame(Mat input)
-        {
-            inputToCb(input);
+            leftValue = Core.sumElems(left).val[0] / Left_ROI.area()/255;
+            middleValue = Core.sumElems(middle).val[0] / Middle_ROI.area()/255;
 
-            avg1 = (int) Core.mean(region1_Cb).val[0];
-            avg2 = (int) Core.mean(region2_Cb).val[0];
+            boolean capLeft = leftValue > Percent_Color_threshold;
+            boolean capMiddle = middleValue > Percent_Color_threshold;
 
-            Imgproc.rectangle(
-                    input, // Buffer to draw on
-                    region1_pointA, // First point which defines the rectangle
-                    region1_pointB, // Second point which defines the rectangle
-                    BLUE, // The color the rectangle is drawn in
-                    2); // Thickness of the rectangle lines
-
-            Imgproc.rectangle(
-                    input, // Buffer to draw on
-                    region2_pointA, // First point which defines the rectangle
-                    region2_pointB, // Second point which defines the rectangle
-                    BLUE, // The color the rectangle is drawn in
-                    2); // Negative thickness means solid fill
-
-            position = CapPosition.CAPRIGHT; // Record our analysis
-            if (avg1 <= CAP_THRES && avg2 > CAP_THRES){
-                position = CapPosition.CAPLEFT;
-            }else if (avg2 <= CAP_THRES && avg1 > CAP_THRES){
-                position = CapPosition.CAPMIDDLE;
+            if (capLeft && capMiddle){
+                if (leftValue > middleValue){
+                    location = Location.Left;
+                }else {
+                    location = Location.Right;
+                }
+            }else if(capLeft){
+                location = Location.Left;
+            }else if(capMiddle){
+                location = Location.Middle;
             }else{
-                position = CapPosition.CAPRIGHT;
+                location = Location.None;
             }
+
             return input;
         }
-
-        public int getAnalysis()
-        {
-            return avg1;
+        public double bruh(){
+            return Math.round(leftValue*100);
+        }
+        public double why(){
+            return Math.round(middleValue*100);
         }
     }
 }
