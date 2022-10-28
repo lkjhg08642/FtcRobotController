@@ -25,7 +25,9 @@ public class pp_teleop extends LinearOpMode {
 //        Servo leftArm = hardwareMap.servo.get("leftArm");
 //        Servo rightArm = hardwareMap.servo.get("rightArm");
 //        Servo gripper = hardwareMap.servo.get("gipper");
-//        Servo slider = hardwareMap.servo.get("slider");
+//        Servo leftSlider = hardwareMap.servo.get("rightSlider");
+//        Servo rightSlider = hardwareMap.servo.get("rightSlider");
+        //Remember to change the config names
         //Declaring Variables
 
         waitForStart();
