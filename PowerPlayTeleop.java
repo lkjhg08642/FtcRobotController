@@ -34,14 +34,14 @@ public class pp_teleop extends LinearOpMode {
 
         sliderLeft.setPosition(1);
         sliderRight.setPosition(0);
-        leftArm.setPosition(0);
+        leftArm.setPosition(1);
         rightArm.setPosition(1);
 
         //Declaring Variables
         boolean linkageUp = false;
         boolean armUp = false;
         double sliderPos = 0.475;
-        double armPos = 0.65;
+        double armPos = 0.425;
 
         waitForStart();
         while(opModeIsActive()) {
@@ -74,24 +74,23 @@ public class pp_teleop extends LinearOpMode {
             //Outtake Control
 
             //Linkage
-            if (gamepad2.dpad_up){
-                sliderLeft.setPosition(1-sliderPos);
+            if (gamepad2.dpad_up) {
+                sliderLeft.setPosition(1 - sliderPos);
                 sliderRight.setPosition(sliderPos);
                 linkageUp = true;
-            }
-            else if (gamepad2.dpad_down){
-                sliderLeft.setPosition(0);
-                sliderRight.setPosition(1);
+            } else if (gamepad2.dpad_down && armUp == false) {
+                sliderLeft.setPosition(1);
+                sliderRight.setPosition(0);
                 linkageUp = false;
             }
             //Arm
-            if (gamepad2.dpad_right){
+            if (gamepad2.dpad_right && linkageUp == true) {
                 leftArm.setPosition(armPos);
-                rightArm.setPosition(1-armPos);
+                rightArm.setPosition(armPos);
                 armUp = true;
             }
-            else /*(gamepad2.dpad_left)*/ {
-                leftArm.setPosition(0);
+            if (gamepad2.dpad_left) {
+                leftArm.setPosition(1);
                 rightArm.setPosition(1);
                 armUp = false;
             }
