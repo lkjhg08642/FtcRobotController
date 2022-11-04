@@ -19,19 +19,21 @@ public class speed extends LinearOpMode {
         sliderLeft = hardwareMap.servo.get("sliderLeft");
         leftOrm = hardwareMap.servo.get("leftOrm");
         rightOrm = hardwareMap.servo.get("rightOrm");
+        rightOrm.setDirection(Servo.Direction.REVERSE);
+
         waitForStart();
         while (opModeIsActive()) {
 //           leftIntake.setPower(1);
 //           rightIntake.setPower(-1);
-           sliderRight.setPosition(0);
-           sliderLeft.setPosition(1);
-//           if (gamepad1.triangle){
-//               leftOrm.setPosition(0.25);
-//               rightOrm.setPosition(0.75);
-//           }else{
-//               leftOrm.setPosition(0);
-//               rightOrm.setPosition(1);
-//           }
+//            sliderRight.setPosition(0);
+//            sliderLeft.setPosition(1);
+           if (gamepad1.triangle){
+               leftOrm.setPosition(0.4);
+               rightOrm.setPosition(0.4);
+           }else{
+               leftOrm.setPosition(1);
+               rightOrm.setPosition(1);
+           }
         }
     }
 }
