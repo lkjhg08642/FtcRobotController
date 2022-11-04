@@ -3,6 +3,7 @@ import com.qualcomm.hardware.bosch.BNO055IMU;
 import com.qualcomm.hardware.bosch.JustLoggingAccelerationIntegrator;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.ColorRangeSensor;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -29,10 +30,7 @@ public class Red_Right extends LinearOpMode {
     private DcMotorEx bottomLeft;
     private DcMotorEx bottomRight;
     private DcMotorEx frontRight;
-    private DcMotorEx LineMotor;
     private DcMotorEx[] allMotors = new DcMotorEx[4];
-    Servo intakeServo;
-    Servo ah;
 
     BNO055IMU imu;
     private Orientation lastAngles = new Orientation();
@@ -63,28 +61,41 @@ public class Red_Right extends LinearOpMode {
             }
         });
 
-        frontLeft = hardwareMap.get(DcMotorEx.class, "frontLeft");
+        frontLeft = hardwareMap.get(DcMotorEx.class, "topLeft");
         bottomLeft = hardwareMap.get(DcMotorEx.class, "bottomLeft");
         bottomRight = hardwareMap.get(DcMotorEx.class, "bottomRight");
-        frontRight = hardwareMap.get(DcMotorEx.class, "frontRight");
-        LineMotor = hardwareMap.get(DcMotorEx.class, "LineMotor");
+        frontRight = hardwareMap.get(DcMotorEx.class, "topRight");
         allMotors = new DcMotorEx[]{frontLeft, frontRight, bottomRight, bottomLeft};
-        DcMotor intakeMotor = hardwareMap.dcMotor.get("IntakeMotor");
-        intakeServo = hardwareMap.servo.get("intakeServo");
-        ah = hardwareMap.servo.get("ah");
 
         for (DcMotor motor : allMotors){
             motor.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
             motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         }
 
-        LineMotor.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
-        intakeMotor.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
-        frontLeft.setDirection(DcMotorEx.Direction.REVERSE);
-        bottomLeft.setDirection(DcMotorEx.Direction.REVERSE);
-        intakeServo.setPosition(0.1);
-        ah.setPosition(0.12);
-        ColorRangeSensor Det = hardwareMap.get(ColorRangeSensor.class, "Det");
+        frontLeft.setDirection(DcMotor.Direction.REVERSE);
+        bottomLeft.setDirection(DcMotor.Direction.REVERSE);
+
+        //Configuring Servos
+        CRServo leftIntake = hardwareMap.crservo.get("leftIntake");
+        CRServo rightIntake = hardwareMap.crservo.get("rightIntake");
+        Servo leftArm = hardwareMap.servo.get("leftOrm");
+        Servo rightArm = hardwareMap.servo.get("rightOrm");
+        Servo sliderLeft = hardwareMap.servo.get("sliderLeft");
+        Servo sliderRight = hardwareMap.servo.get("sliderRight");
+        Servo gripper = hardwareMap.servo.get("gripper");
+
+        rightArm.setDirection(Servo.Direction.REVERSE);
+
+        sliderLeft.setPosition(1);
+        sliderRight.setPosition(0);
+        leftArm.setPosition(1);
+        rightArm.setPosition(1);
+
+        //Declaring Variables
+        boolean linkageUp = false;
+        boolean armUp = false;
+        double sliderPos = 0.475;
+        double armPos = 0.425;
 
         BNO055IMU.Parameters parameters = new BNO055IMU.Parameters();
         parameters.angleUnit           = BNO055IMU.AngleUnit.DEGREES;
@@ -99,13 +110,12 @@ public class Red_Right extends LinearOpMode {
         // and named "imu".
         imu = hardwareMap.get(BNO055IMU.class, "imu");
         imu.initialize(parameters);
-        double ahpos = 0.65;
 
         /*-----------------------------------------------------------------------------------------*/
         waitForStart();
         //45.2849575 ticks per inch
         if(opModeIsActive()){
-            int park = 2;
+            int park;
             sleep(500);
             telemetry.addData("roi color", pipeline.location);
             telemetry.addData("certainty percent", pipeline.ROIVal);
@@ -118,11 +128,26 @@ public class Red_Right extends LinearOpMode {
                 park = 3;
             }
 
+            move_fb(200,500, 250);
             strafe(400,"R", 500, 250);
             move_fb(2715,1000,500);
             turnTo(90);
-            //deposit
-            sleep(1000);
+
+            gripper.setPosition(0);
+            sliderLeft.setPosition(1 - sliderPos);
+            sliderRight.setPosition(sliderPos);
+            sleep(750);
+            leftArm.setPosition(armPos);
+            rightArm.setPosition(armPos);
+            sleep(750);
+            gripper.setPosition(0.25);
+            sleep(750);
+            gripper.setPosition(0);
+            leftArm.setPosition(1);
+            rightArm.setPosition(1);
+            sliderLeft.setPosition(1);
+            sliderRight.setPosition(0);
+
             turnTo(0);
 
             move_fb(-1100,1000,500);
@@ -161,13 +186,6 @@ public class Red_Right extends LinearOpMode {
 
     public void move_fb(int target, int velocity, int sleepTime) {
         move(target, target, target, target, velocity, sleepTime);
-    }
-
-    public void lift(int lifttarget, double speed, int sleepTime){
-        LineMotor.setTargetPosition(lifttarget);
-        LineMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        LineMotor.setPower(speed);
-        sleep(sleepTime);
     }
 
     // resets currAngle Value
