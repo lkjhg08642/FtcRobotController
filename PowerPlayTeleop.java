@@ -48,23 +48,23 @@ public class pp_teleop extends LinearOpMode {
             //Drivetrain Controlling
             if (gamepad1.right_bumper) {
                 //fastMode
-                topRight.setPower(gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x);
-                topLeft.setPower(-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x);
-                bottomLeft.setPower(gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x);
-                bottomRight.setPower(-gamepad1.right_stick_y - gamepad1.right_stick_x - gamepad1.left_stick_x);
+                topRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x));
+                topLeft.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x));
+                bottomLeft.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x));
+                bottomRight.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x - gamepad1.left_stick_x));
 //                for (int i=0; i < 3; i++){
 //                    allMotors[i].setPower(gamepad1.right_stick_y);
             } else if (gamepad1.left_bumper) {
                 //Micro Controls
-                topRight.setPower((gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x) * 0.075);
-                topLeft.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x) * 0.075);
-                bottomLeft.setPower((gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x) * 0.075);
+                topRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x) * 0.075);
+                topLeft.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x) * 0.075);
+                bottomLeft.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x) * 0.075);
                 bottomRight.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x - gamepad1.left_stick_x) * 0.075);
             } else {
                 //Regular Speed
-                topRight.setPower((gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x) * 0.4);
-                topLeft.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x) * 0.4);
-                bottomLeft.setPower((gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x) * 0.4);
+                topRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x) * 0.4);
+                topLeft.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x) * 0.4);
+                bottomLeft.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x) * 0.4);
                 bottomRight.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x - gamepad1.left_stick_x) * 0.4);
             }
             //Intake Controls
