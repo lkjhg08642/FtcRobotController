@@ -5,8 +5,11 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
-import java.security.KeyStore;
+import java.text.Normalizer;
+
+import fi.iki.elonen.NanoHTTPD;
 
 @TeleOp (name="wow teleop")
 public class pp_teleop extends LinearOpMode {
@@ -71,12 +74,36 @@ public class pp_teleop extends LinearOpMode {
                 bottomRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x) * 0.4);
             }
             //Intake Controls
-            leftIntake.setPower(gamepad2.right_stick_y);
-            rightIntake.setPower(-gamepad2.right_stick_y);
+//            leftIntake.setPower(gamepad2.right_stick_y);
+//            rightIntake.setPower(-gamepad2.right_stick_y);
+            if(gamepad2.cross){
+                leftIntake.setPower(-1);
+                rightIntake.setPower(1);
+            }
 
-            //Outtake Control
+            //Outtake Controls
+            if (gamepad2.dpad_up){
+                gripper.setPosition(0.3);
+                timer(0.1);
+                sliderLeft.setPosition(1 - sliderPosUp);
+                sliderRight.setPosition(sliderPosUp);
+                timer(0.5);
+                leftArm.setPosition(armPosUp);
+                rightArm.setPosition(armPosUp);
+            }
+
+            if (gamepad2.dpad_right){
+                gripper.setPosition(0);
+                timer(0.2);
+                leftArm.setPosition(armPosDn);
+                rightArm.setPosition(armPosDn);
+                timer(0.5);
+                sliderLeft.setPosition(1 - sliderPosDn);
+                sliderRight.setPosition(sliderPosDn);
+            }
 
             //Linkage
+/*
             if (gamepad2.dpad_up) {
                 sliderLeft.setPosition(1 - sliderPosUp);
                 sliderRight.setPosition(sliderPosUp);
@@ -87,6 +114,7 @@ public class pp_teleop extends LinearOpMode {
 
                 linkageUp = false;
             }
+
             //Arm
             if (gamepad2.dpad_right && linkageUp == true) {
                 leftArm.setPosition(armPosUp);
@@ -105,6 +133,17 @@ public class pp_teleop extends LinearOpMode {
             if(gamepad2.circle){
                 gripper.setPosition(0);
             }
+ */
+        }
+
+    }
+    ElapsedTime tim = new ElapsedTime();
+    boolean weDoneYet = false;
+    public void timer(double time){
+        while (!weDoneYet && opModeIsActive()){
+            tim.reset();
+            while(opModeIsActive() && tim.milliseconds() < time*1000){}
+            weDoneYet = true;
         }
     }
 }
