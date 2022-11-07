@@ -28,30 +28,33 @@ public class pp_teleop extends LinearOpMode {
         Servo rightArm = hardwareMap.servo.get("rightOrm");
         Servo sliderLeft = hardwareMap.servo.get("sliderLeft");
         Servo sliderRight = hardwareMap.servo.get("sliderRight");
-
-
+        Servo gripper = hardwareMap.servo.get("gripper");
         rightArm.setDirection(Servo.Direction.REVERSE);
-
-        sliderLeft.setPosition(1);
-        sliderRight.setPosition(0);
-        leftArm.setPosition(1);
-        rightArm.setPosition(1);
 
         //Declaring Variables
         boolean linkageUp = false;
         boolean armUp = false;
-        double sliderPos = 0.475;
-        double armPos = 0.425;
+        boolean armAllDown = false;
+        double sliderPosUp = 0.475;
+        double sliderPosDn = 0.05;
+        double armPosUp = 0.575;
+        double armPosDn = 0.045;
+
+        sliderLeft.setPosition(1 - sliderPosDn);
+        sliderRight.setPosition(sliderPosDn);
+        leftArm.setPosition(armPosDn);
+        rightArm.setPosition(armPosDn);
+        gripper.setPosition(0);
 
         waitForStart();
         while(opModeIsActive()) {
             //Drivetrain Controlling
             if (gamepad1.right_bumper) {
                 //fastMode
-                topRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x));
-                topLeft.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x));
-                bottomLeft.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x));
-                bottomRight.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x - gamepad1.left_stick_x));
+                topRight.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x - gamepad1.left_stick_x));
+                topLeft.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x));
+                bottomLeft.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x));
+                bottomRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x));
 //                for (int i=0; i < 3; i++){
 //                    allMotors[i].setPower(gamepad1.right_stick_y);
             } else if (gamepad1.left_bumper) {
@@ -62,10 +65,10 @@ public class pp_teleop extends LinearOpMode {
                 bottomRight.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x - gamepad1.left_stick_x) * 0.075);
             } else {
                 //Regular Speed
-                topRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x) * 0.4);
-                topLeft.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x) * 0.4);
-                bottomLeft.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x) * 0.4);
-                bottomRight.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x - gamepad1.left_stick_x) * 0.4);
+                topRight.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x - gamepad1.left_stick_x) * 0.4);
+                topLeft.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x) * 0.4);
+                bottomLeft.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x) * 0.4);
+                bottomRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x) * 0.4);
             }
             //Intake Controls
             leftIntake.setPower(gamepad2.right_stick_y);
@@ -75,24 +78,32 @@ public class pp_teleop extends LinearOpMode {
 
             //Linkage
             if (gamepad2.dpad_up) {
-                sliderLeft.setPosition(1 - sliderPos);
-                sliderRight.setPosition(sliderPos);
+                sliderLeft.setPosition(1 - sliderPosUp);
+                sliderRight.setPosition(sliderPosUp);
                 linkageUp = true;
             } else if (gamepad2.dpad_down && armUp == false) {
-                sliderLeft.setPosition(1);
-                sliderRight.setPosition(0);
+                sliderLeft.setPosition(1 - sliderPosDn);
+                sliderRight.setPosition(sliderPosDn);
+
                 linkageUp = false;
             }
             //Arm
             if (gamepad2.dpad_right && linkageUp == true) {
-                leftArm.setPosition(armPos);
-                rightArm.setPosition(armPos);
+                leftArm.setPosition(armPosUp);
+                rightArm.setPosition(armPosUp);
                 armUp = true;
             }
-            if (gamepad2.dpad_left) {
-                leftArm.setPosition(1);
-                rightArm.setPosition(1);
+            if (gamepad2.dpad_left){
+                leftArm.setPosition(armPosDn);
+                rightArm.setPosition(armPosDn);
                 armUp = false;
+            }
+            //gripper
+            if(gamepad2.square){
+                gripper.setPosition(0.3);
+            }
+            if(gamepad2.circle){
+                gripper.setPosition(0);
             }
         }
     }
