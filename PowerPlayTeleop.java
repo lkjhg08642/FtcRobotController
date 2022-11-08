@@ -1,149 +1,173 @@
 package org.firstinspires.ftc.teamcode;
 
-import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import java.text.Normalizer;
+@TeleOp(name="wow teleop")
+public class pp_teleop extends OpMode {
+    //Lift positions for autonmated timing WIP
+    public enum LiftState{
+        LIFT_GRIPPER,
+        LIFT_SLIDES,
+        LIFT_ORMS,
+        LIFT_RELEASE,
+        LIFT_ORMSDN,
+        LIFT_SLIDESDN
+    }
+    LiftState liftState = LiftState.LIFT_GRIPPER;
 
-import fi.iki.elonen.NanoHTTPD;
+    //Declaring Variables
+    double sliderPosUp = 0.475;
+    double sliderPosDn = 0.05;
+    double armPosUp = 0.575;
+    double armPosDn = 0.045;
+    double gripTime = 0.4;
+    double liftTime = 0.75;
+    double releaseTime = 0.2;
+    double ormDnTime = 1;
 
-@TeleOp (name="wow teleop")
-public class pp_teleop extends LinearOpMode {
-    public void runOpMode(){
-        DcMotor allMotors[] = new DcMotor[4];
+    ElapsedTime gripperTimer = new ElapsedTime();
+    ElapsedTime slidesTimer = new ElapsedTime();
+    ElapsedTime releaseTimer = new ElapsedTime();
+    ElapsedTime ormDnTimer = new ElapsedTime();
+
+    CRServo leftIntake;
+    CRServo rightIntake;
+    Servo leftArm;
+    Servo rightArm;
+    Servo sliderLeft;
+    Servo sliderRight;
+    Servo gripper;
+
+    DcMotor topLeft;
+    DcMotor bottomLeft;
+    DcMotor topRight;
+    DcMotor bottomRight;
+
+    public void init() {
+        gripperTimer.reset();
+        slidesTimer.reset();
+        releaseTimer.reset();
+        ormDnTimer.reset();
+
         //Configuring Motors
-        DcMotor topLeft = hardwareMap.dcMotor.get("topLeft");
-        DcMotor bottomLeft = hardwareMap.dcMotor.get("bottomLeft");
-        DcMotor topRight = hardwareMap.dcMotor.get("topRight");
-        DcMotor bottomRight = hardwareMap.dcMotor.get("bottomRight");
+        topLeft = hardwareMap.dcMotor.get("topLeft");
+        bottomLeft = hardwareMap.dcMotor.get("bottomLeft");
+        topRight = hardwareMap.dcMotor.get("topRight");
+        bottomRight = hardwareMap.dcMotor.get("bottomRight");
 
-        topLeft.setDirection(DcMotor.Direction.REVERSE);
-        bottomLeft.setDirection(DcMotor.Direction.REVERSE);
+        topRight.setDirection(DcMotor.Direction.REVERSE);
+        bottomRight.setDirection(DcMotor.Direction.REVERSE);
+
+        DcMotor[] allMotors;
+        allMotors = new DcMotor[]{topLeft, topRight, bottomRight, bottomLeft};
+        for (DcMotor motor : allMotors){
+            motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        }
 
         //Configuring Servos
-        CRServo leftIntake = hardwareMap.crservo.get("leftIntake");
-        CRServo rightIntake = hardwareMap.crservo.get("rightIntake");
-        Servo leftArm = hardwareMap.servo.get("leftOrm");
-        Servo rightArm = hardwareMap.servo.get("rightOrm");
-        Servo sliderLeft = hardwareMap.servo.get("sliderLeft");
-        Servo sliderRight = hardwareMap.servo.get("sliderRight");
-        Servo gripper = hardwareMap.servo.get("gripper");
+        leftIntake = hardwareMap.crservo.get("leftIntake");
+        rightIntake = hardwareMap.crservo.get("rightIntake");
+        leftArm = hardwareMap.servo.get("leftOrm");
+        rightArm = hardwareMap.servo.get("rightOrm");
+        sliderLeft = hardwareMap.servo.get("sliderLeft");
+        sliderRight = hardwareMap.servo.get("sliderRight");
+        gripper = hardwareMap.servo.get("gripper");
         rightArm.setDirection(Servo.Direction.REVERSE);
 
-        //Declaring Variables
-        boolean linkageUp = false;
-        boolean armUp = false;
-        boolean armAllDown = false;
-        double sliderPosUp = 0.475;
-        double sliderPosDn = 0.05;
-        double armPosUp = 0.575;
-        double armPosDn = 0.045;
-
+        //Init Servo Positions
         sliderLeft.setPosition(1 - sliderPosDn);
         sliderRight.setPosition(sliderPosDn);
         leftArm.setPosition(armPosDn);
         rightArm.setPosition(armPosDn);
         gripper.setPosition(0);
-
-        waitForStart();
-        while(opModeIsActive()) {
-            //Drivetrain Controlling
-            if (gamepad1.right_bumper) {
-                //fastMode
-                topRight.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x - gamepad1.left_stick_x));
-                topLeft.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x));
-                bottomLeft.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x));
-                bottomRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x));
-//                for (int i=0; i < 3; i++){
-//                    allMotors[i].setPower(gamepad1.right_stick_y);
-            } else if (gamepad1.left_bumper) {
-                //Micro Controls
-                topRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x) * 0.075);
-                topLeft.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x) * 0.075);
-                bottomLeft.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x) * 0.075);
-                bottomRight.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x - gamepad1.left_stick_x) * 0.075);
-            } else {
-                //Regular Speed
-                topRight.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x - gamepad1.left_stick_x) * 0.4);
-                topLeft.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x) * 0.4);
-                bottomLeft.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x) * 0.4);
-                bottomRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x) * 0.4);
-            }
-            //Intake Controls
-//            leftIntake.setPower(gamepad2.right_stick_y);
-//            rightIntake.setPower(-gamepad2.right_stick_y);
-            if(gamepad2.cross){
-                leftIntake.setPower(-1);
-                rightIntake.setPower(1);
-            }
-
-            //Outtake Controls
-            if (gamepad2.dpad_up){
-                gripper.setPosition(0.3);
-                timer(0.1);
-                sliderLeft.setPosition(1 - sliderPosUp);
-                sliderRight.setPosition(sliderPosUp);
-                timer(0.5);
-                leftArm.setPosition(armPosUp);
-                rightArm.setPosition(armPosUp);
-            }
-
-            if (gamepad2.dpad_right){
-                gripper.setPosition(0);
-                timer(0.2);
-                leftArm.setPosition(armPosDn);
-                rightArm.setPosition(armPosDn);
-                timer(0.5);
-                sliderLeft.setPosition(1 - sliderPosDn);
-                sliderRight.setPosition(sliderPosDn);
-            }
-
-            //Linkage
-/*
-            if (gamepad2.dpad_up) {
-                sliderLeft.setPosition(1 - sliderPosUp);
-                sliderRight.setPosition(sliderPosUp);
-                linkageUp = true;
-            } else if (gamepad2.dpad_down && armUp == false) {
-                sliderLeft.setPosition(1 - sliderPosDn);
-                sliderRight.setPosition(sliderPosDn);
-
-                linkageUp = false;
-            }
-
-            //Arm
-            if (gamepad2.dpad_right && linkageUp == true) {
-                leftArm.setPosition(armPosUp);
-                rightArm.setPosition(armPosUp);
-                armUp = true;
-            }
-            if (gamepad2.dpad_left){
-                leftArm.setPosition(armPosDn);
-                rightArm.setPosition(armPosDn);
-                armUp = false;
-            }
-            //gripper
-            if(gamepad2.square){
-                gripper.setPosition(0.3);
-            }
-            if(gamepad2.circle){
-                gripper.setPosition(0);
-            }
- */
-        }
-
     }
-    ElapsedTime tim = new ElapsedTime();
-    boolean weDoneYet = false;
-    public void timer(double time){
-        while (!weDoneYet && opModeIsActive()){
-            tim.reset();
-            while(opModeIsActive() && tim.milliseconds() < time*1000){}
-            weDoneYet = true;
+
+    public void loop() {
+        //Intaking Controls
+        leftIntake.setPower(-gamepad2.right_stick_y);
+        rightIntake.setPower(gamepad2.right_stick_y);
+        //Outtaking Controls
+        switch (liftState) {
+            case LIFT_GRIPPER:
+                // Waiting for some input
+                if (gamepad2.dpad_up) {
+                    // dpad_up is pressed, start extending
+                    gripper.setPosition(0.3);
+                    gripperTimer.reset();
+                    liftState = LiftState.LIFT_SLIDES;
+                }
+                break;
+            case LIFT_SLIDES:
+                if (gripperTimer.seconds() >= gripTime){
+                    sliderLeft.setPosition(1 - sliderPosUp);
+                    sliderRight.setPosition(sliderPosUp);
+                    slidesTimer.reset();
+                    liftState = LiftState.LIFT_ORMS;
+                }
+                break;
+            case LIFT_ORMS:
+                if (slidesTimer.seconds() >= liftTime) {
+                    leftArm.setPosition(armPosUp);
+                    rightArm.setPosition(armPosUp);
+                    liftState = LiftState.LIFT_RELEASE;
+                }
+                break;
+            case LIFT_RELEASE:
+                if(gamepad2.dpad_down){
+                    gripper.setPosition(0);
+                    releaseTimer.reset();
+                    liftState = LiftState.LIFT_ORMSDN;
+                }
+                break;
+            case LIFT_ORMSDN:
+                if (releaseTimer.seconds() >= releaseTime){
+                    leftArm.setPosition(armPosDn);
+                    rightArm.setPosition(armPosDn);
+                    ormDnTimer.reset();
+                    liftState = LiftState.LIFT_SLIDESDN;
+                }
+                break;
+            case LIFT_SLIDESDN:
+                if (ormDnTimer.seconds() >= ormDnTime){
+                    sliderLeft.setPosition(1 - sliderPosDn);
+                    sliderRight.setPosition(sliderPosDn);
+                    liftState = LiftState.LIFT_GRIPPER;
+                }
+                break;
+            default:
+                // should never be reached, as liftState should never be null
+                liftState = LiftState.LIFT_GRIPPER;
+        }
+        // small optimization, instead of repeating ourselves in each
+        // lift state case besides LIFT_START for the cancel action,
+        // it's just handled here
+        if (gamepad1.y && liftState != LiftState.LIFT_GRIPPER) {
+            liftState = LiftState.LIFT_GRIPPER;
+        }
+        //Driver Controls
+        if (gamepad1.right_bumper) {
+            //Fast Mode
+            topRight.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x));
+            topLeft.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x));
+            bottomLeft.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x - gamepad1.left_stick_x));
+            bottomRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x));
+        } else if (gamepad1.left_bumper) {
+            //Micro Controls
+            topRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x) * 0.2);
+            topLeft.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x - gamepad1.left_stick_x) * 0.2);
+            bottomLeft.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x) * 0.2);
+            bottomRight.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x) * 0.2);
+        } else {
+            //Regular Speed
+            topRight.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x) * 0.6);
+            topLeft.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x) * 0.6);
+            bottomLeft.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x - gamepad1.left_stick_x) * 0.6);
+            bottomRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x) * 0.6);
         }
     }
 }
