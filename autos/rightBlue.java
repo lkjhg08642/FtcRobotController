@@ -25,7 +25,6 @@ import org.opencv.imgproc.Imgproc;
 import org.openftc.easyopencv.OpenCvCamera;
 import org.openftc.easyopencv.OpenCvCameraFactory;
 import org.openftc.easyopencv.OpenCvCameraRotation;
-import org.openftc.easyopencv.OpenCvInternalCamera;
 import org.openftc.easyopencv.OpenCvPipeline;
 import org.openftc.easyopencv.OpenCvWebcam;
 
@@ -74,10 +73,6 @@ public class rightBlue extends LinearOpMode {
         double sliderPosDn = 0.05;
         double armPosUp = 0.575;
         double armPosDn = 0.045;
-        double gripTime = 0.4;
-        double liftTime = 0.75;
-        double releaseTime = 0.2;
-        double ormDnTime = 1;
 
         //Init Servo Positions
         sliderLeft.setPosition(1 - sliderPosDn);
@@ -90,19 +85,19 @@ public class rightBlue extends LinearOpMode {
         int cameraMonitorViewId = hardwareMap.appContext.getResources().getIdentifier("cameraMonitorViewId", "id", hardwareMap.appContext.getPackageName());
         webcam = OpenCvCameraFactory.getInstance().createWebcam(hardwareMap.get(WebcamName.class, "webcam"), cameraMonitorViewId);
         pipeline = new Power_Play();
-         webcam.setPipeline(pipeline);
+        webcam.setPipeline(pipeline);
 
         webcam.setMillisecondsPermissionTimeout(2500); // Timeout for obtaining permission is configurable. Set before opening.
         webcam.openCameraDeviceAsync(new OpenCvCamera.AsyncCameraOpenListener(){
-             @Override
-             public void onOpened() {
-                 webcam.startStreaming(320, 240, OpenCvCameraRotation.UPSIDE_DOWN);
-             }
+            @Override
+            public void onOpened() {
+                webcam.startStreaming(320, 240, OpenCvCameraRotation.UPSIDE_DOWN);
+            }
 
-             @Override
-             public void onError(int errorCode) {
-             }
-         });
+            @Override
+            public void onError(int errorCode) {
+            }
+        });
 
         //Turning setup
 
@@ -139,8 +134,8 @@ public class rightBlue extends LinearOpMode {
             //Setting gripper
             gripper.setPosition(0.3);
             //Moving to the junction
-            move_fb(-1200,300,500);
-            strafe(2100,"L",500,500);
+            move_fb(-1200,750,500);
+            strafe(2100,"L",750,500);
             //Scoring preload
             sleep(400);
             sliderLeft.setPosition(1 - sliderPosUp);
@@ -158,10 +153,14 @@ public class rightBlue extends LinearOpMode {
             sliderRight.setPosition(sliderPosDn);
             turnTo(0);
             //Parking
-            strafe(600,"R",500,500);
+            strafe(600,"R",750,500);
             switch (park){
                 case 1:
 
+                case 2:
+                    move_fb(1200, 750, 500);
+                case 3:
+                    move_fb(2400, 740, 500);
             }
         }
     }
@@ -278,31 +277,32 @@ public class rightBlue extends LinearOpMode {
                 //new Point(45,30),
                 //new Point(120,200));
 
-                new Point(93, 140),
-                new Point(123, 190));
+                new Point(65, 150),
+                new Point(115, 220));
+
+        //320, 240
 
 
         //new Point(200,35),
         //new Point(300,200));
+        //bgr
         @Override
         public Mat processFrame(Mat input) {
-            Scalar lowRed = new Scalar(0, 0, 170);
-            Scalar highRed = new Scalar(30, 40, 190);
+            Scalar lowRed = new Scalar(0, 0, 100);
+            Scalar highRed = new Scalar(80, 90, 255);
 
-            Scalar lowGreen = new Scalar(80, 120, 40);
-            Scalar highGreen = new Scalar(255, 130, 75);
+            Scalar lowGreen = new Scalar(60, 90, 30);
+            Scalar highGreen = new Scalar(150, 225, 100);
 
             Scalar lowBlue = new Scalar(120, 45, 10);
-            Scalar highBlue = new Scalar(150, 75, 20);
+            Scalar highBlue = new Scalar(255, 100, 50);
 
             Imgproc.cvtColor(input, mat, Imgproc.COLOR_RGBA2BGR);
             Core.inRange(mat, lowGreen, highGreen, mat);
             Mat subMat = mat.submat(ROI);
             ROIVal = Core.sumElems(subMat).val[0] / ROI.area() / 255;
-            // telemetry.addData("val", ROIVal);
-            // telemetry.update();
-            // return mat;
-            if (ROIVal > 0.2) {
+//            return mat;
+            if (ROIVal > 0.3) {
                 location = Location.Green;
                 return mat;
             } else {
@@ -310,7 +310,7 @@ public class rightBlue extends LinearOpMode {
                 Core.inRange(mat, lowRed, highRed, mat);
                 Mat subMat1 = mat.submat(ROI);
                 ROIVal = Core.sumElems(subMat1).val[0] / ROI.area() / 255;
-                if (ROIVal > 0.4) {
+                if (ROIVal > 0.3) {
                     location = Location.Red;
                     return mat;
                 } else {
