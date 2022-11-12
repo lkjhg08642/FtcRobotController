@@ -28,8 +28,8 @@ import org.openftc.easyopencv.OpenCvCameraRotation;
 import org.openftc.easyopencv.OpenCvPipeline;
 import org.openftc.easyopencv.OpenCvWebcam;
 
-@Autonomous(name="B2 (Right) Auto")
-public class rightBlue extends LinearOpMode {
+@Autonomous(name="Right (B2/R2) Auto")
+public class right extends LinearOpMode {
     BNO055IMU imu;
     private Orientation lastAngles = new Orientation();
     private double currentAngle = 0.0;
@@ -44,13 +44,13 @@ public class rightBlue extends LinearOpMode {
 
     public void runOpMode() {
         //Configuring Motors
-        topLeft = hardwareMap.get(DcMotorEx.class,"topLeft");
-        bottomLeft = hardwareMap.get(DcMotorEx.class,"bottomLeft");
-        topRight = hardwareMap.get(DcMotorEx.class,"topRight");
-        bottomRight = hardwareMap.get(DcMotorEx.class,"bottomRight");
+        topLeft = hardwareMap.get(DcMotorEx.class, "topLeft");
+        bottomLeft = hardwareMap.get(DcMotorEx.class, "bottomLeft");
+        topRight = hardwareMap.get(DcMotorEx.class, "topRight");
+        bottomRight = hardwareMap.get(DcMotorEx.class, "bottomRight");
 
         allMotors = new DcMotorEx[]{topLeft, topRight, bottomRight, bottomLeft};
-        for (DcMotor motor : allMotors){
+        for (DcMotor motor : allMotors) {
             motor.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
             motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         }
@@ -70,13 +70,13 @@ public class rightBlue extends LinearOpMode {
 
         //Declaring Variables
         double sliderPosUp = 0.475;
-        double sliderPosDn = 0.05;
+        double sliderPosDn = 0.06;
         double armPosUp = 0.575;
         double armPosDn = 0.045;
 
         //Init Servo Positions
-        sliderLeft.setPosition(1 - sliderPosDn);
-        sliderRight.setPosition(sliderPosDn);
+        sliderLeft.setPosition(1);
+        sliderRight.setPosition(0);
         leftArm.setPosition(armPosDn);
         rightArm.setPosition(armPosDn);
         gripper.setPosition(0);
@@ -88,7 +88,7 @@ public class rightBlue extends LinearOpMode {
         webcam.setPipeline(pipeline);
 
         webcam.setMillisecondsPermissionTimeout(2500); // Timeout for obtaining permission is configurable. Set before opening.
-        webcam.openCameraDeviceAsync(new OpenCvCamera.AsyncCameraOpenListener(){
+        webcam.openCameraDeviceAsync(new OpenCvCamera.AsyncCameraOpenListener() {
             @Override
             public void onOpened() {
                 webcam.startStreaming(320, 240, OpenCvCameraRotation.UPSIDE_DOWN);
@@ -102,11 +102,11 @@ public class rightBlue extends LinearOpMode {
         //Turning setup
 
         BNO055IMU.Parameters parameters = new BNO055IMU.Parameters();
-        parameters.angleUnit           = BNO055IMU.AngleUnit.DEGREES;
-        parameters.accelUnit           = BNO055IMU.AccelUnit.METERS_PERSEC_PERSEC;
+        parameters.angleUnit = BNO055IMU.AngleUnit.DEGREES;
+        parameters.accelUnit = BNO055IMU.AccelUnit.METERS_PERSEC_PERSEC;
         parameters.calibrationDataFile = "BNO055IMUCalibration.json"; // see the calibration sample opmode
-        parameters.loggingEnabled      = true;
-        parameters.loggingTag          = "IMU";
+        parameters.loggingEnabled = true;
+        parameters.loggingTag = "IMU";
         parameters.accelerationIntegrationAlgorithm = new JustLoggingAccelerationIntegrator();
 
         // Retrieve and initialize the IMU. We expect the IMU to be attached to an I2C port
@@ -117,26 +117,34 @@ public class rightBlue extends LinearOpMode {
         int park;
 
         waitForStart();
-        if(opModeIsActive()){
+        if (opModeIsActive()) {
             //Color Detection
-            park = 2;
+            park = 3;
             sleep(1000);
             telemetry.addData("roi color", pipeline.location);
             telemetry.addData("certainty percent", pipeline.ROIVal);
+
             telemetry.update();
-            if(pipeline.location == Power_Play.Location.Red){
+            if (pipeline.location == Power_Play.Location.Red) {
                 park = 1;
-            }else if (pipeline.location == Power_Play.Location.Green){
+            } else if (pipeline.location == Power_Play.Location.Green) {
                 park = 2;
-            }else{
+            } else if (pipeline.location == Power_Play.Location.Blue) {
                 park = 3;
             }
-            //Setting gripper
+            telemetry.addData("Parking Location", park);
+            telemetry.update();
+            //Setting gripper & Slides
+            sliderLeft.setPosition(1 - sliderPosDn);
+            sliderRight.setPosition(sliderPosDn);
+            sleep(1000);
             gripper.setPosition(0.3);
             //Moving to the junction
-            move_fb(-1200,750,500);
-            strafe(2100,"L",750,500);
+            move_fb(-1200, 750, 500);
+            strafe(2100, "L", 750, 500);
+            move_fb(-25, 50, 500);
             //Scoring preload
+            turnTo(0);
             sleep(400);
             sliderLeft.setPosition(1 - sliderPosUp);
             sliderRight.setPosition(sliderPosUp);
@@ -153,14 +161,23 @@ public class rightBlue extends LinearOpMode {
             sliderRight.setPosition(sliderPosDn);
             turnTo(0);
             //Parking
-            strafe(600,"R",750,500);
-            switch (park){
-                case 1:
+            strafe(600, "R", 750, 500);
 
-                case 2:
-                    move_fb(1200, 750, 500);
-                case 3:
-                    move_fb(2400, 740, 500);
+            if (park == 2) {
+                move_fb(1200, 750, 500);
+                rightIntake.setPower(-1);
+                leftIntake.setPower(1);
+                sleep(2000);
+                turnTo(90);
+            }
+            else if (park == 3) {
+                move_fb(2300, 750, 500);
+                rightIntake.setPower(-1);
+                leftIntake.setPower(1);
+                sleep(2000);
+            }
+            else {
+                //Free Parking
             }
         }
     }
