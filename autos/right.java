@@ -153,7 +153,7 @@ public class right extends LinearOpMode {
             rightArm.setPosition(armPosUp);
             sleep(2000);
             gripper.setPosition(0);
-            sleep(1000);
+            sleep(1500);
             leftArm.setPosition(armPosDn);
             rightArm.setPosition(armPosDn);
             sleep(1000);
@@ -168,12 +168,19 @@ public class right extends LinearOpMode {
                 rightIntake.setPower(-1);
                 leftIntake.setPower(1);
                 sleep(2000);
-                turnTo(90);
+                turnTo(-270);
+                rightIntake.setPower(1);
+                leftIntake.setPower(-1);
+                sleep(2000);
             }
             else if (park == 3) {
                 move_fb(2300, 750, 500);
                 rightIntake.setPower(-1);
                 leftIntake.setPower(1);
+                sleep(2000);
+                turnTo(-270);
+                rightIntake.setPower(1);
+                leftIntake.setPower(-1);
                 sleep(2000);
             }
             else {
