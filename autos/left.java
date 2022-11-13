@@ -28,8 +28,8 @@ import org.openftc.easyopencv.OpenCvCameraRotation;
 import org.openftc.easyopencv.OpenCvPipeline;
 import org.openftc.easyopencv.OpenCvWebcam;
 
-@Autonomous(name="Right (B2/R2) Auto")
-public class right extends LinearOpMode {
+@Autonomous(name="Left (B1/R1) Auto")
+public class left extends LinearOpMode {
     BNO055IMU imu;
     private Orientation lastAngles = new Orientation();
     private double currentAngle = 0.0;
@@ -44,13 +44,13 @@ public class right extends LinearOpMode {
 
     public void runOpMode() {
         //Configuring Motors
-        topLeft = hardwareMap.get(DcMotorEx.class, "topLeft");
-        bottomLeft = hardwareMap.get(DcMotorEx.class, "bottomLeft");
-        topRight = hardwareMap.get(DcMotorEx.class, "topRight");
-        bottomRight = hardwareMap.get(DcMotorEx.class, "bottomRight");
+        topLeft = hardwareMap.get(DcMotorEx.class,"topLeft");
+        bottomLeft = hardwareMap.get(DcMotorEx.class,"bottomLeft");
+        topRight = hardwareMap.get(DcMotorEx.class,"topRight");
+        bottomRight = hardwareMap.get(DcMotorEx.class,"bottomRight");
 
         allMotors = new DcMotorEx[]{topLeft, topRight, bottomRight, bottomLeft};
-        for (DcMotor motor : allMotors) {
+        for (DcMotor motor : allMotors){
             motor.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
             motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         }
@@ -88,7 +88,7 @@ public class right extends LinearOpMode {
         webcam.setPipeline(pipeline);
 
         webcam.setMillisecondsPermissionTimeout(2500); // Timeout for obtaining permission is configurable. Set before opening.
-        webcam.openCameraDeviceAsync(new OpenCvCamera.AsyncCameraOpenListener() {
+        webcam.openCameraDeviceAsync(new OpenCvCamera.AsyncCameraOpenListener(){
             @Override
             public void onOpened() {
                 webcam.startStreaming(320, 240, OpenCvCameraRotation.UPSIDE_DOWN);
@@ -102,11 +102,11 @@ public class right extends LinearOpMode {
         //Turning setup
 
         BNO055IMU.Parameters parameters = new BNO055IMU.Parameters();
-        parameters.angleUnit = BNO055IMU.AngleUnit.DEGREES;
-        parameters.accelUnit = BNO055IMU.AccelUnit.METERS_PERSEC_PERSEC;
+        parameters.angleUnit           = BNO055IMU.AngleUnit.DEGREES;
+        parameters.accelUnit           = BNO055IMU.AccelUnit.METERS_PERSEC_PERSEC;
         parameters.calibrationDataFile = "BNO055IMUCalibration.json"; // see the calibration sample opmode
-        parameters.loggingEnabled = true;
-        parameters.loggingTag = "IMU";
+        parameters.loggingEnabled      = true;
+        parameters.loggingTag          = "IMU";
         parameters.accelerationIntegrationAlgorithm = new JustLoggingAccelerationIntegrator();
 
         // Retrieve and initialize the IMU. We expect the IMU to be attached to an I2C port
@@ -117,7 +117,7 @@ public class right extends LinearOpMode {
         int park;
 
         waitForStart();
-        if (opModeIsActive()) {
+        if(opModeIsActive()){
             //Color Detection
             park = 3;
             sleep(1000);
@@ -125,11 +125,11 @@ public class right extends LinearOpMode {
             telemetry.addData("certainty percent", pipeline.ROIVal);
 
             telemetry.update();
-            if (pipeline.location == Power_Play.Location.Red) {
+            if(pipeline.location == Power_Play.Location.Red){
                 park = 1;
-            } else if (pipeline.location == Power_Play.Location.Green) {
+            }else if (pipeline.location == Power_Play.Location.Green){
                 park = 2;
-            } else if (pipeline.location == Power_Play.Location.Blue) {
+            }else if (pipeline.location == Power_Play.Location.Blue){
                 park = 3;
             }
             telemetry.addData("Parking Location", park);
@@ -140,11 +140,12 @@ public class right extends LinearOpMode {
             sleep(1000);
             gripper.setPosition(0.3);
             //Moving to the junction
-            move_fb(-1200, 750, 500);
-            strafe(2100, "L", 750, 500);
-            move_fb(-25, 50, 500);
+            strafe(100,"L",100,500);
+            move_fb(900,750,500);
+            strafe(2100,"L",750,500);
+            turnTo(180);
             //Scoring preload
-            turnTo(0);
+            move_fb(-50,50,500);
             sleep(400);
             sliderLeft.setPosition(1 - sliderPosUp);
             sliderRight.setPosition(sliderPosUp);
@@ -159,31 +160,29 @@ public class right extends LinearOpMode {
             sleep(1000);
             sliderLeft.setPosition(1 - sliderPosDn);
             sliderRight.setPosition(sliderPosDn);
-            turnTo(0);
             //Parking
-            strafe(600, "R", 750, 500);
-
-            if (park == 2) {
+            strafe(600,"L",750,500);
+            if (park == 1){
+                move_fb(2400,750,500);
+                rightIntake.setPower(-1);
+                leftIntake.setPower(1);
+                sleep(2000);
+                turnTo(90);
+                rightIntake.setPower(1);
+                leftIntake.setPower(-1);
+                sleep(2000);
+            }
+            else if (park == 2){
                 move_fb(1200, 750, 500);
                 rightIntake.setPower(-1);
                 leftIntake.setPower(1);
                 sleep(2000);
-                turnTo(-270);
+                turnTo(90);
                 rightIntake.setPower(1);
                 leftIntake.setPower(-1);
                 sleep(2000);
             }
-            else if (park == 3) {
-                move_fb(2300, 750, 500);
-                rightIntake.setPower(-1);
-                leftIntake.setPower(1);
-                sleep(2000);
-                turnTo(-270);
-                rightIntake.setPower(1);
-                leftIntake.setPower(-1);
-                sleep(2000);
-            }
-            else {
+            else{
                 //Free Parking
             }
         }
@@ -326,7 +325,7 @@ public class right extends LinearOpMode {
             Mat subMat = mat.submat(ROI);
             ROIVal = Core.sumElems(subMat).val[0] / ROI.area() / 255;
 //            return mat;
-            if (ROIVal > 0.3) {
+            if (ROIVal > 0.175) {
                 location = Location.Green;
                 return mat;
             } else {
