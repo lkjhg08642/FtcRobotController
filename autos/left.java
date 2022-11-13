@@ -140,12 +140,13 @@ public class left extends LinearOpMode {
             sleep(1000);
             gripper.setPosition(0.3);
             //Moving to the junction
-            strafe(100,"L",100,500);
+            strafe(300,"L",100,500);
             move_fb(900,750,500);
-            strafe(2100,"L",750,500);
             turnTo(180);
+            strafe(1775,"R",750,500);
             //Scoring preload
-            move_fb(-50,50,500);
+            move_fb(50,50,500);
+            turnTo(0);
             sleep(400);
             sliderLeft.setPosition(1 - sliderPosUp);
             sliderRight.setPosition(sliderPosUp);
