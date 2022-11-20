@@ -7,8 +7,9 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-@TeleOp(name="FSM Teleop")
-public class FSMTeleop extends OpMode {
+@TeleOp(name="wow teleop")
+public class pp_teleop extends OpMode {
+    //Setting Lift States
     public enum LiftState{
         LIFT_GRIPPER,
         LIFT_SLIDES,
@@ -21,9 +22,9 @@ public class FSMTeleop extends OpMode {
 
     //Declaring Variables
     double sliderPosUp = 0.475;
-    double sliderPosDn = 0.05;
-    double armPosUp = 0.575;
-    double armPosDn = 0.045;
+    double sliderPosDn = 0.025;
+    double armPosUp = 0.55;
+    double armPosDn = 0.040;
     double gripTime = 0.6;
     double liftTime = 0.45;
     double releaseTime = 0.4;
@@ -35,6 +36,7 @@ public class FSMTeleop extends OpMode {
     ElapsedTime releaseTimer = new ElapsedTime();
     ElapsedTime ormDnTimer = new ElapsedTime();
 
+    //Declaring Servos and Motors
     CRServo leftIntake;
     CRServo rightIntake;
     Servo leftArm;
@@ -47,6 +49,7 @@ public class FSMTeleop extends OpMode {
     DcMotor bottomLeft;
     DcMotor topRight;
     DcMotor bottomRight;
+
     public void init() {
         gripperTimer.reset();
         slidesTimer.reset();
@@ -87,20 +90,25 @@ public class FSMTeleop extends OpMode {
     }
 
     public void loop() {
+        //Automated Outtaking
         switch (liftState) {
             case LIFT_GRIPPER:
                 // Waiting for some input
+                //Medium Junction
                 if (gamepad2.left_bumper && gamepad2.dpad_up){
                     lift = 1;
                     gripper.setPosition(0.3);
                     gripperTimer.reset();
                     liftState = LiftState.LIFT_SLIDES;
-                }else if (gamepad2.right_bumper && gamepad2.dpad_up){
+                }
+                //Low Junction
+                else if (gamepad2.right_bumper && gamepad2.dpad_up){
                     lift = 2;
                     gripper.setPosition(0.3);
                     gripperTimer.reset();
                     liftState = LiftState.LIFT_SLIDES;
                 }
+                //High Junction
                 else if (gamepad2.dpad_up){
                     lift = 3;
                     gripper.setPosition(0.3);
@@ -113,7 +121,8 @@ public class FSMTeleop extends OpMode {
                     if (lift == 3){
                         sliderLeft.setPosition(1 - sliderPosUp);
                         sliderRight.setPosition(sliderPosUp);
-                    }else{
+                    }
+                    else{
                         sliderLeft.setPosition(0.55);
                         sliderRight.setPosition(0.45);
                     }
@@ -127,13 +136,15 @@ public class FSMTeleop extends OpMode {
                         leftArm.setPosition(armPosUp);
                         rightArm.setPosition(armPosUp);
                         liftState = LiftState.LIFT_RELEASE;
-                    } else if (lift == 2) {
+                    }
+                    else if (lift == 2) {
                         leftArm.setPosition(0.375);
                         rightArm.setPosition(0.375);
                         leftArm.setPosition(armPosDn);
                         rightArm.setPosition(armPosDn);
                         liftState = LiftState.LIFT_RELEASE;
-                    } else if (lift == 1) {
+                    }
+                    else if (lift == 1) {
                         leftArm.setPosition(0.5);
                         rightArm.setPosition(0.5);
                         leftArm.setPosition(armPosDn);
@@ -157,7 +168,8 @@ public class FSMTeleop extends OpMode {
                         ormDnTimer.reset();
                         liftState = LiftState.LIFT_SLIDESDN;
                     }
-                }else{
+                }
+                else{
                     if (releaseTimer.seconds() >= releaseTime){
                         sliderLeft.setPosition(0.55);
                         sliderRight.setPosition(0.45);
@@ -178,7 +190,8 @@ public class FSMTeleop extends OpMode {
                         sliderRight.setPosition(sliderPosDn);
                         liftState = LiftState.LIFT_GRIPPER;
                     }
-                }else{
+                }
+                else{
                     if (ormDnTimer.seconds() >= 1){
                         sliderLeft.setPosition(1 - sliderPosDn);
                         sliderRight.setPosition(sliderPosDn);
@@ -196,7 +209,7 @@ public class FSMTeleop extends OpMode {
         if (gamepad1.y && liftState != LiftState.LIFT_GRIPPER) {
             liftState = LiftState.LIFT_GRIPPER;
         }
-
+        //Driver Controls
         if (gamepad1.right_bumper) {
             //Fast Mode
             topRight.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x));
@@ -216,7 +229,7 @@ public class FSMTeleop extends OpMode {
             bottomLeft.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x - gamepad1.left_stick_x) * 0.6);
             bottomRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x) * 0.6);
         }
-
+        //Intaking Controls
         if (gamepad2.a){
             leftIntake.setPower(1);
             rightIntake.setPower(-1);
