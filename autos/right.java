@@ -70,9 +70,9 @@ public class right extends LinearOpMode {
 
         //Declaring Variables
         double sliderPosUp = 0.475;
-        double sliderPosDn = 0.06;
-        double armPosUp = 0.575;
-        double armPosDn = 0.045;
+        double sliderPosDn = 0.025;
+        double armPosUp = 0.55;
+        double armPosDn = 0.040;
 
         //Init Servo Positions
         sliderLeft.setPosition(1);
@@ -134,7 +134,7 @@ public class right extends LinearOpMode {
             }
             telemetry.addData("Parking Location", park);
             telemetry.update();
-            //Setting gripper & Slides
+            //Setting Slides
             sliderLeft.setPosition(1 - sliderPosDn);
             sliderRight.setPosition(sliderPosDn);
             sleep(1000);
@@ -165,23 +165,9 @@ public class right extends LinearOpMode {
 
             if (park == 2) {
                 move_fb(1200, 750, 500);
-                rightIntake.setPower(-1);
-                leftIntake.setPower(1);
-                sleep(2000);
-                turnTo(-270);
-                rightIntake.setPower(1);
-                leftIntake.setPower(-1);
-                sleep(2000);
             }
             else if (park == 3) {
                 move_fb(2300, 750, 500);
-                rightIntake.setPower(-1);
-                leftIntake.setPower(1);
-                sleep(2000);
-                turnTo(-270);
-                rightIntake.setPower(1);
-                leftIntake.setPower(-1);
-                sleep(2000);
             }
             else {
                 //Free Parking
@@ -250,7 +236,7 @@ public class right extends LinearOpMode {
         double error = degrees;
 
         while (opModeIsActive() && Math.abs(error) > 2) {
-            double motorPower = (error < 0 ? -0.35 : 0.35);
+            double motorPower = (error < 0 ? -0.2 : 0.2);
             power(-motorPower, motorPower, -motorPower, motorPower);
             error = degrees - getAngle();
             telemetry.addData("error", error);
