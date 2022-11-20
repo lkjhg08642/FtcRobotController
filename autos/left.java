@@ -70,9 +70,9 @@ public class left extends LinearOpMode {
 
         //Declaring Variables
         double sliderPosUp = 0.475;
-        double sliderPosDn = 0.06;
-        double armPosUp = 0.575;
-        double armPosDn = 0.045;
+        double sliderPosDn = 0.025;
+        double armPosUp = 0.55;
+        double armPosDn = 0.040;
 
         //Init Servo Positions
         sliderLeft.setPosition(1);
@@ -145,8 +145,8 @@ public class left extends LinearOpMode {
             turnTo(180);
             strafe(1775,"R",750,500);
             //Scoring preload
-            move_fb(50,50,500);
-            turnTo(0);
+            turnTo(180);
+            move_fb(-100,50,500);
             sleep(400);
             sliderLeft.setPosition(1 - sliderPosUp);
             sliderRight.setPosition(sliderPosUp);
@@ -165,23 +165,9 @@ public class left extends LinearOpMode {
             strafe(600,"L",750,500);
             if (park == 1){
                 move_fb(2400,750,500);
-                rightIntake.setPower(-1);
-                leftIntake.setPower(1);
-                sleep(2000);
-                turnTo(90);
-                rightIntake.setPower(1);
-                leftIntake.setPower(-1);
-                sleep(2000);
             }
             else if (park == 2){
                 move_fb(1200, 750, 500);
-                rightIntake.setPower(-1);
-                leftIntake.setPower(1);
-                sleep(2000);
-                turnTo(90);
-                rightIntake.setPower(1);
-                leftIntake.setPower(-1);
-                sleep(2000);
             }
             else{
                 //Free Parking
@@ -250,7 +236,7 @@ public class left extends LinearOpMode {
         double error = degrees;
 
         while (opModeIsActive() && Math.abs(error) > 2) {
-            double motorPower = (error < 0 ? -0.35 : 0.35);
+            double motorPower = (error < 0 ? -0.2 : 0.2);
             power(-motorPower, motorPower, -motorPower, motorPower);
             error = degrees - getAngle();
             telemetry.addData("error", error);
