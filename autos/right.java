@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.autos;
 
 import androidx.annotation.NonNull;
 
@@ -69,10 +69,10 @@ public class right extends LinearOpMode {
         leftArm.setDirection(Servo.Direction.REVERSE);
 
         //Declaring Variables
-        double sliderPosUp = 0.475;
-        double sliderPosDn = 0.025;
+        double sliderPosUp = 0.475; //0.475
+        double sliderPosDn = 0; // 0.01
         double armPosUp = 0.52;
-        double armPosDn = 0.0175;
+        double armPosDn = 0.01;
 
         //Init Servo Positions
         sliderLeft.setPosition(1);
