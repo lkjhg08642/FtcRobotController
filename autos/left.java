@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.autos;
 
 import androidx.annotation.NonNull;
 
@@ -69,16 +69,17 @@ public class left extends LinearOpMode {
         leftArm.setDirection(Servo.Direction.REVERSE);
 
         //Declaring Variables
-        double sliderPosUp = 0.475;
-        double sliderPosDn = 0.025;
+        double sliderPosUp = 0.475; //0.475
+        double sliderPosDn = 0; // 0.01
         double armPosUp = 0.52;
-        double armPosDn = 0.0175;
+        double armPosDn = 0.01;
+
 
         //Init Servo Positions
         sliderLeft.setPosition(1);
         sliderRight.setPosition(0);
-        leftArm.setPosition(armPosDn);
-        rightArm.setPosition(armPosDn);
+        //leftArm.setPosition(armPosDn);
+        //rightArm.setPosition(armPosDn);
         gripper.setPosition(0);
 
         //Pipline Setup
@@ -138,7 +139,7 @@ public class left extends LinearOpMode {
             sliderLeft.setPosition(1 - sliderPosDn);
             sliderRight.setPosition(sliderPosDn);
             sleep(1000);
-            gripper.setPosition(0.3);
+            gripper.setPosition(0.35);
             //Moving to the junction
             strafe(300,"L",100,500);
             move_fb(900,750,500);
@@ -146,7 +147,6 @@ public class left extends LinearOpMode {
             strafe(1775,"R",750,500);
             //Scoring preload
             turnTo(180);
-            move_fb(-100,50,500);
             sleep(400);
             sliderLeft.setPosition(1 - sliderPosUp);
             sliderRight.setPosition(sliderPosUp);
