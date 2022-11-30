@@ -22,9 +22,13 @@ public class pp_teleop extends OpMode {
 
     //Declaring Variables
     double sliderPosUp = 0.475;
-    double sliderPosDn = 0.025;
-    double armPosUp = 0.52;
-    double armPosDn = 0.0175;
+    double sliderMedPosUp = 0.2;
+    double sliderPosDn = 0.05;
+
+    double armPosUp = 0.565;
+    double armPosMedUp = 0.77;
+    double armPosDn = 0.045;
+
     double gripTime = 0.6;
     double liftTime = 0.45;
     double releaseTime = 0.4;
@@ -95,23 +99,19 @@ public class pp_teleop extends OpMode {
         switch (liftState) {
             case LIFT_GRIPPER:
                 // Waiting for some input
-                //Medium Junction
-                if (gamepad2.left_bumper && gamepad2.dpad_up){
-                    lift = 1;
-                    gripper.setPosition(0.3);
-                    gripperTimer.reset();
-                    liftState = LiftState.LIFT_SLIDES;
-                }
-                //Low Junction
-                else if (gamepad2.right_bumper && gamepad2.dpad_up){
-                    lift = 2;
-                    gripper.setPosition(0.3);
-                    gripperTimer.reset();
-                    liftState = LiftState.LIFT_SLIDES;
-                }
-                //High Junction
-                else if (gamepad2.dpad_up){
-                    lift = 3;
+                if (gamepad2.dpad_up){
+                    //Deciding for High,Middle or Low Junction
+                    if (gamepad2.left_bumper){
+                        //Low
+                        lift = 1;
+                    } else if (gamepad2.right_bumper){
+                        //Low
+                        lift = 2;
+                    }
+                    else{
+                        //High
+                        lift = 3;
+                    }
                     gripper.setPosition(0.3);
                     gripperTimer.reset();
                     liftState = LiftState.LIFT_SLIDES;
@@ -119,14 +119,12 @@ public class pp_teleop extends OpMode {
                 break;
             case LIFT_SLIDES:
                 if (gripperTimer.seconds() >= gripTime){
-                    if (lift == 3){
-                        sliderLeft.setPosition(1 - sliderPosUp);
-                        sliderRight.setPosition(sliderPosUp);
-                    }
-                    else{
-                        sliderLeft.setPosition(0.55);
-                        sliderRight.setPosition(0.45);
-                    }
+                    sliderLeft.setPosition(1 - sliderPosUp);
+                    sliderRight.setPosition(sliderPosUp);
+//                    else if (lift == 2){
+//                        sliderLeft.setPosition(1 - sliderMedPosUp);
+//                        sliderRight.setPosition(sliderMedPosUp);
+//                    }
                     slidesTimer.reset();
                     liftState = LiftState.LIFT_ORMS;
                 }
@@ -139,10 +137,8 @@ public class pp_teleop extends OpMode {
                         liftState = LiftState.LIFT_RELEASE;
                     }
                     else if (lift == 2) {
-                        leftArm.setPosition(0.375);
-                        rightArm.setPosition(0.375);
-                        leftArm.setPosition(armPosDn);
-                        rightArm.setPosition(armPosDn);
+                        leftArm.setPosition(armPosMedUp);
+                        rightArm.setPosition(armPosMedUp);
                         liftState = LiftState.LIFT_RELEASE;
                     }
                     else if (lift == 1) {
@@ -162,26 +158,11 @@ public class pp_teleop extends OpMode {
                 }
                 break;
             case LIFT_ORMSDN:
-                if (lift == 3){
-                    if (releaseTimer.seconds() >= releaseTime){
-                        leftArm.setPosition(armPosDn);
-                        rightArm.setPosition(armPosDn);
-                        ormDnTimer.reset();
-                        liftState = LiftState.LIFT_SLIDESDN;
-                    }
-                }
-                else{
-                    if (releaseTimer.seconds() >= releaseTime){
-                        sliderLeft.setPosition(0.55);
-                        sliderRight.setPosition(0.45);
-                        releaseTimer.reset();
-                        if (releaseTimer.seconds() >= 0.4){
-                            leftArm.setPosition(armPosDn);
-                            rightArm.setPosition(armPosDn);
-                        }
-                        ormDnTimer.reset();
-                        liftState = LiftState.LIFT_SLIDESDN;
-                    }
+                if (releaseTimer.seconds() >= releaseTime){
+                    leftArm.setPosition(armPosDn);
+                    rightArm.setPosition(armPosDn);
+                    ormDnTimer.reset();
+                    liftState = LiftState.LIFT_SLIDESDN;
                 }
                 break;
             case LIFT_SLIDESDN:
