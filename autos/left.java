@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.autos;
+package org.firstinspires.ftc.teamcode;
 
 import androidx.annotation.NonNull;
 
@@ -69,17 +69,18 @@ public class left extends LinearOpMode {
         leftArm.setDirection(Servo.Direction.REVERSE);
 
         //Declaring Variables
-        double sliderPosUp = 0.475; //0.475
-        double sliderPosDn = 0; // 0.01
-        double armPosUp = 0.52;
-        double armPosDn = 0.01;
+        double sliderPosUp = 0.475;
+        double sliderPosDn = 0.05;
 
+        double armPosUp = 0.565;
+        double armPosMedUp = 0.7;
+        double armPosDn = 0.035;
 
         //Init Servo Positions
         sliderLeft.setPosition(1);
         sliderRight.setPosition(0);
-        //leftArm.setPosition(armPosDn);
-        //rightArm.setPosition(armPosDn);
+        leftArm.setPosition(armPosDn);
+        rightArm.setPosition(armPosDn);
         gripper.setPosition(0);
 
         //Pipline Setup
@@ -144,21 +145,22 @@ public class left extends LinearOpMode {
             strafe(300,"L",100,500);
             move_fb(900,750,500);
             turnTo(180);
-            strafe(1775,"R",750,500);
+            strafe(1800,"R",750,500);
             //Scoring preload
             turnTo(180);
+            move_fb(-50,50,500);
             sleep(400);
             sliderLeft.setPosition(1 - sliderPosUp);
             sliderRight.setPosition(sliderPosUp);
             sleep(750);
             leftArm.setPosition(armPosUp);
             rightArm.setPosition(armPosUp);
-            sleep(2000);
+            sleep(3000);
             gripper.setPosition(0);
             sleep(1500);
             leftArm.setPosition(armPosDn);
             rightArm.setPosition(armPosDn);
-            sleep(1000);
+            sleep(2000);
             sliderLeft.setPosition(1 - sliderPosDn);
             sliderRight.setPosition(sliderPosDn);
             //Parking
@@ -167,9 +169,10 @@ public class left extends LinearOpMode {
                 move_fb(2400,750,500);
             }
             else if (park == 2){
-                move_fb(1200, 750, 500);
+                move_fb(1000, 750, 500);
             }
             else{
+                move_fb(100,300,500);
                 //Free Parking
             }
         }
