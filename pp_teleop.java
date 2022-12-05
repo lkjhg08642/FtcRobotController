@@ -22,11 +22,11 @@ public class pp_teleop extends OpMode {
 
     //Declaring Variables
     double sliderPosUp = 0.475;
-    double sliderMedPosUp = 0.2;
+    double sliderMedPosUp = 0.3;
     double sliderPosDn = 0.05;
 
     double armPosUp = 0.565;
-    double armPosMedUp = 0.765                                                              ;
+    double armPosMedUp = 0.72;
     double armPosDn = 0.035;
 
     double gripTime = 0.6;
@@ -101,17 +101,21 @@ public class pp_teleop extends OpMode {
                 // Waiting for some input
                 if (gamepad2.dpad_up){
                     //Deciding for High,Middle or Low Junction
-                    if (gamepad2.left_bumper){
-                        //Low
-                        lift = 1;
-                    } else if (gamepad2.right_bumper){
-                        //Low
-                        lift = 2;
-                    }
-                    else{
-                        //High
-                        lift = 3;
-                    }
+                    //High
+                    lift = 3;
+                    gripper.setPosition(0.3);
+                    gripperTimer.reset();
+                    liftState = LiftState.LIFT_SLIDES;
+                }
+                if (gamepad2.left_bumper){
+                    //Low
+                    lift = 2;
+                    gripper.setPosition(0.3);
+                    gripperTimer.reset();
+                    liftState = LiftState.LIFT_SLIDES;
+                } else if (gamepad2.right_bumper){
+                    //Low
+                    lift = 1;
                     gripper.setPosition(0.3);
                     gripperTimer.reset();
                     liftState = LiftState.LIFT_SLIDES;
@@ -119,14 +123,18 @@ public class pp_teleop extends OpMode {
                 break;
             case LIFT_SLIDES:
                 if (gripperTimer.seconds() >= gripTime){
-                    sliderLeft.setPosition(1 - sliderPosUp);
-                    sliderRight.setPosition(sliderPosUp);
-//                    else if (lift == 2){
-//                        sliderLeft.setPosition(1 - sliderMedPosUp);
-//                        sliderRight.setPosition(sliderMedPosUp);
-//                    }
-                    slidesTimer.reset();
-                    liftState = LiftState.LIFT_ORMS;
+                    if (lift ==3){
+                        sliderLeft.setPosition(1 - sliderPosUp);
+                        sliderRight.setPosition(sliderPosUp);
+                        slidesTimer.reset();
+                        liftState = LiftState.LIFT_ORMS;
+                    }else{
+                        sliderLeft.setPosition(1 - sliderMedPosUp);
+                        sliderRight.setPosition(sliderMedPosUp);
+                        slidesTimer.reset();
+                        liftState = LiftState.LIFT_ORMS;
+                    }
+
                 }
                 break;
             case LIFT_ORMS:
@@ -142,10 +150,8 @@ public class pp_teleop extends OpMode {
                         liftState = LiftState.LIFT_RELEASE;
                     }
                     else if (lift == 1) {
-                        leftArm.setPosition(0.5);
-                        rightArm.setPosition(0.5);
-                        leftArm.setPosition(armPosDn);
-                        rightArm.setPosition(armPosDn);
+                        leftArm.setPosition(0.87);
+                        rightArm.setPosition(0.87);
                         liftState = LiftState.LIFT_RELEASE;
                     }
                 }
@@ -155,6 +161,24 @@ public class pp_teleop extends OpMode {
                     gripper.setPosition(0);
                     releaseTimer.reset();
                     liftState = LiftState.LIFT_ORMSDN;
+                }
+                if (gamepad2.dpad_up){
+                    sliderLeft.setPosition(1 - sliderPosUp);
+                    sliderRight.setPosition(sliderPosUp);
+                    leftArm.setPosition(armPosUp);
+                    rightArm.setPosition(armPosUp);
+                }
+                if (gamepad2.left_bumper){
+                    sliderLeft.setPosition(1 - sliderMedPosUp);
+                    sliderRight.setPosition(sliderMedPosUp);
+                    leftArm.setPosition(armPosMedUp);
+                    rightArm.setPosition(armPosMedUp);
+                }
+                if (gamepad2.right_bumper){
+                    sliderLeft.setPosition(1 - sliderMedPosUp);
+                    sliderRight.setPosition(sliderMedPosUp);
+                    leftArm.setPosition(0.87);
+                    rightArm.setPosition(0.87);
                 }
                 break;
             case LIFT_ORMSDN:
