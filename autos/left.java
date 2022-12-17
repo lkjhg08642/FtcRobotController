@@ -72,9 +72,8 @@ public class left extends LinearOpMode {
         double sliderPosUp = 0.475;
         double sliderPosDn = 0.05;
 
-        double armPosUp = 0.565;
-        double armPosMedUp = 0.7;
-        double armPosDn = 0.035;
+        double armPosUp = 0.475;
+        double armPosDn = 0.012;
 
         //Init Servo Positions
         sliderLeft.setPosition(1);
