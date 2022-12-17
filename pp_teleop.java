@@ -25,15 +25,16 @@ public class pp_teleop extends OpMode {
     double sliderMedPosUp = 0.3;
     double sliderPosDn = 0.05;
 
-    double armPosUp = 0.565;
-    double armPosMedUp = 0.72;
-    double armPosDn = 0.035;
+    double armPosUp = 0.475;
+    double armPosMedUp = 0.615;
+    double armPosLowUp = 0.735;
+    double armPosDn = 0.02;
 
     double gripTime = 0.6;
     double liftTime = 0.45;
     double releaseTime = 0.4;
-    double ormDnTime = 0.55;
-    double lift = 1;
+    double ormDnTime = 0.35;
+    double lift = 0.95;
 
     ElapsedTime gripperTimer = new ElapsedTime();
     ElapsedTime slidesTimer = new ElapsedTime();
@@ -83,7 +84,7 @@ public class pp_teleop extends OpMode {
         sliderLeft = hardwareMap.servo.get("sliderLeft");
         sliderRight = hardwareMap.servo.get("sliderRight");
         gripper = hardwareMap.servo.get("gripper");
-        leftArm.setDirection(Servo.Direction.REVERSE);
+        rightArm.setDirection(Servo.Direction.REVERSE);
 
         //Init Servo Position
         sliderLeft.setPosition(1 - sliderPosDn);
@@ -150,8 +151,8 @@ public class pp_teleop extends OpMode {
                         liftState = LiftState.LIFT_RELEASE;
                     }
                     else if (lift == 1) {
-                        leftArm.setPosition(0.87);
-                        rightArm.setPosition(0.87);
+                        leftArm.setPosition(armPosLowUp);
+                        rightArm.setPosition(armPosLowUp);
                         liftState = LiftState.LIFT_RELEASE;
                     }
                 }
@@ -177,8 +178,8 @@ public class pp_teleop extends OpMode {
                 if (gamepad2.right_bumper){
                     sliderLeft.setPosition(1 - sliderMedPosUp);
                     sliderRight.setPosition(sliderMedPosUp);
-                    leftArm.setPosition(0.87);
-                    rightArm.setPosition(0.87);
+                    leftArm.setPosition(armPosLowUp);
+                    rightArm.setPosition(armPosLowUp);
                 }
                 break;
             case LIFT_ORMSDN:
