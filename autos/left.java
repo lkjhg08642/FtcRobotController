@@ -66,7 +66,7 @@ public class left extends LinearOpMode {
         Servo gripper = hardwareMap.servo.get("gripper");
         Servo sliderLeft = hardwareMap.servo.get("sliderLeft");
         Servo sliderRight = hardwareMap.servo.get("sliderRight");
-        leftArm.setDirection(Servo.Direction.REVERSE);
+        rightArm.setDirection(Servo.Direction.REVERSE);
 
         //Declaring Variables
         double sliderPosUp = 0.475;
