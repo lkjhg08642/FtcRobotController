@@ -72,9 +72,8 @@ public class right extends LinearOpMode {
         double sliderPosUp = 0.475;
         double sliderPosDn = 0.05;
 
-        double armPosUp = 0.565;
-        double armPosMedUp = 0.7;
-        double armPosDn = 0.035;
+        double armPosUp = 0.475;
+        double armPosDn = 0.012;
 
         //Init Servo Positions
         sliderLeft.setPosition(1);
@@ -143,8 +142,8 @@ public class right extends LinearOpMode {
             gripper.setPosition(0.35);
             //Moving to the junction
             move_fb(-1200, 750, 500);
-            strafe(2050, "L", 750, 500);
-            move_fb(-55, 50, 500);
+            strafe(2100, "L", 750, 500);
+            move_fb(-25, 50, 500);
             //Scoring preload
             turnTo(0);
             sleep(400);
@@ -153,7 +152,7 @@ public class right extends LinearOpMode {
             sleep(750);
             leftArm.setPosition(armPosUp);
             rightArm.setPosition(armPosUp);
-            sleep(3000);
+            sleep(2000);
             gripper.setPosition(0);
             sleep(1500);
             leftArm.setPosition(armPosDn);
@@ -166,7 +165,7 @@ public class right extends LinearOpMode {
             strafe(600, "R", 750, 500);
 
             if (park == 2) {
-                move_fb(1100, 750, 500);
+                move_fb(1200, 750, 500);
             }
             else if (park == 3) {
                 move_fb(2300, 750, 500);
