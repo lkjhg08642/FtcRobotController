@@ -21,8 +21,8 @@ public class testRunAuto extends LinearOpMode {
 
         //setting up trajectory 1
         Trajectory traj = drive.trajectoryBuilder(startPose)
-                .splineToSplineHeading(new Pose2d(-24, -37), Math.toRadians(0))
-                .splineTo(new Vector2d(0, -36), Math.toRadians(180))
+                .splineToSplineHeading(new Pose2d(-55, -37), Math.toRadians(0))
+                .splineToSplineHeading(new Pose2d(-38, -36), Math.toRadians(180))
                 .build();
 
         drive.followTrajectory(traj);
