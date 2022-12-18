@@ -63,10 +63,10 @@ public class DriveConstants {
      * small and gradually increase them later after everything is working. All distance units are
      * inches.
      */
-    public static double MAX_VEL = 30; //TODO default strafer is 52
-    public static double MAX_ACCEL = 30;
-    public static double MAX_ANG_VEL = 47.1; //TODO should be Math.toRadians()
-    public static double MAX_ANG_ACCEL = Math.toRadians(331); //TODO should be around 180
+    public static double MAX_VEL = 40;
+    public static double MAX_ACCEL = 28;
+    public static double MAX_ANG_VEL = Math.toRadians(180);
+    public static double MAX_ANG_ACCEL = Math.toRadians(180);
 
 
     public static double encoderTicksToInches(double ticks) {
