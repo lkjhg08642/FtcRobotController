@@ -9,24 +9,36 @@ import com.qualcomm.robotcore.hardware.Servo;
 public class speed extends LinearOpMode {
     Servo sliderRight;
     Servo sliderLeft;
-    Servo leftOrm;
-    Servo rightOrm;
 
     @Override
     public void runOpMode() {
         CRServo leftIntake = hardwareMap.crservo.get("leftIntake");
         CRServo rightIntake = hardwareMap.crservo.get("rightIntake");
-        sliderRight = hardwareMap.servo.get("sliderRight");
+        Servo leftArm = hardwareMap.servo.get("leftOrm");
+        Servo rightArm = hardwareMap.servo.get("rightOrm");
         sliderLeft = hardwareMap.servo.get("sliderLeft");
-        leftOrm = hardwareMap.servo.get("leftOrm");
-        rightOrm = hardwareMap.servo.get("rightOrm");
-        rightOrm.setDirection(Servo.Direction.REVERSE);
+        sliderRight = hardwareMap.servo.get("sliderRight");
+        Servo gripper = hardwareMap.servo.get("gripper");
+        rightArm.setDirection(Servo.Direction.REVERSE);
 
-        leftOrm.setPosition(0);
-        rightOrm.setPosition(0);
+        //Variables
+        double sliderPosUp = 0.475;
+        double sliderMedPosUp = 0.3;
+        double sliderPosDn = 0.05;
 
-        sliderLeft.setPosition(1-0.05);
-        sliderRight.setPosition(0.05);
+        double armPosUp = 0.475;
+        double armPosMedUp = 0.615;
+        double armLowPosUp = 0.7275;
+        double armPosDn = 0.012;
+        double armCyclePosUp = 0.83;
+        double armCycleDown = 0.87;
+
+        //Init Servo Position
+        sliderLeft.setPosition(1 - sliderPosDn);
+        sliderRight.setPosition(sliderPosDn);
+        leftArm.setPosition(armPosDn);
+        rightArm.setPosition(armPosDn);
+        gripper.setPosition(0);
 
         waitForStart();
         while (opModeIsActive()) {
@@ -35,19 +47,31 @@ public class speed extends LinearOpMode {
 //            sliderRight.setPosition(0);
 //            sliderLeft.setPosition(1);
             if (gamepad1.triangle) {
-                leftOrm.setPosition(0.4);
-                rightOrm.setPosition(0.4);
+                sliderLeft.setPosition(1 - sliderMedPosUp);
+                sliderRight.setPosition(sliderMedPosUp);
+                sleep(1000);
+                leftArm.setPosition(armCyclePosUp);
+                rightArm.setPosition(armCyclePosUp);
+
             }
+
+            if (gamepad1.b) {
+                leftArm.setPosition(armCycleDown);
+                rightArm.setPosition(armCycleDown);
+
+            }
+
             if (gamepad1.dpad_up) {
-                leftOrm.setPosition(leftOrm.getPosition() + 0.001);
-                rightOrm.setPosition(rightOrm.getPosition() + 0.001);
+                leftArm.setPosition(leftArm.getPosition() + 0.0001);
+                rightArm.setPosition(rightArm.getPosition() + 0.0001);
             }
+
             if (gamepad1.dpad_down) {
-                leftOrm.setPosition(leftOrm.getPosition() - 0.001);
-                rightOrm.setPosition(rightOrm.getPosition() - 0.001);
+                leftArm.setPosition(leftArm.getPosition() - 0.0001);
+                rightArm.setPosition(rightArm.getPosition() - 0.0001);
             }
-            telemetry.addData("left value", leftOrm.getPosition());
-            telemetry.addData("right value", rightOrm.getPosition());
+            telemetry.addData("left value", leftArm.getPosition());
+            telemetry.addData("right value", rightArm.getPosition());
             telemetry.update();
         }
     }
