@@ -20,18 +20,19 @@ public class testRunAuto extends LinearOpMode {
         drive.setPoseEstimate(startPose);
 
         //setting up trajectory 1
-        Trajectory traj = drive.trajectoryBuilder(startPose)
-                .splineToLinearHeading(new Pose2d(-55, -33), Math.toRadians(180))
+        Trajectory toHigh1 = drive.trajectoryBuilder(startPose)
+                .splineToLinearHeading(new Pose2d(-60, -12), Math.toRadians(270))
                 .build();
 
-        drive.followTrajectory(traj);
-
-        Trajectory traj1 = drive.trajectoryBuilder(startPose)
-                .splineToSplineHeading(new Pose2d(-34, -24), Math.toRadians(90))
-                .splineToConstantHeading(new Vector2d(-34, -12), Math.toRadians(90))
-                .splineToSplineHeading(new Pose2d(-16, -12, Math.toRadians(225)), Math.toRadians(180))
+        Trajectory toHigh2 = drive.trajectoryBuilder(toHigh1.end())
+                .lineToLinearHeading(new Pose2d(-15,-10, Math.toRadians(310)))
                 .build();
 
-        drive.followTrajectory(traj1);
+        Trajectory toHigh3 = drive.trajectoryBuilder(toHigh2.end())
+                .back(5)
+                .build();
+
+        drive.followTrajectory(toHigh1);
+        drive.followTrajectory(toHigh2);
     }
 }
