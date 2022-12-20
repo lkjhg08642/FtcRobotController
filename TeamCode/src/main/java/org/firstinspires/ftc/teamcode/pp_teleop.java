@@ -27,6 +27,7 @@ public class pp_teleop extends OpMode {
 
     double armPosUp = 0.475;
     double armPosMedUp = 0.615;
+    double armLowPosUp = 0.7275;
     double armPosDn = 0.012;
 
     double gripTime = 0.6;
@@ -150,8 +151,8 @@ public class pp_teleop extends OpMode {
                         liftState = LiftState.LIFT_RELEASE;
                     }
                     else if (lift == 1) {
-                        leftArm.setPosition(0.7275);
-                        rightArm.setPosition(0.7275);
+                        leftArm.setPosition(armLowPosUp);
+                        rightArm.setPosition(armLowPosUp);
                         liftState = LiftState.LIFT_RELEASE;
                     }
                 }
@@ -177,8 +178,8 @@ public class pp_teleop extends OpMode {
                 if (gamepad2.right_bumper){
                     sliderLeft.setPosition(1 - sliderMedPosUp);
                     sliderRight.setPosition(sliderMedPosUp);
-                    leftArm.setPosition(0.725);
-                    rightArm.setPosition(0.725);
+                    leftArm.setPosition(armLowPosUp);
+                    rightArm.setPosition(armLowPosUp);
                 }
                 break;
             case LIFT_ORMSDN:
