@@ -184,6 +184,8 @@ public class pp_teleop extends OpMode {
                 break;
             case LIFT_ORMSDN:
                 if (releaseTimer.seconds() >= releaseTime){
+                    sliderLeft.setPosition(1 - sliderPosUp);
+                    sliderRight.setPosition(sliderPosUp);
                     leftArm.setPosition(armPosDn);
                     rightArm.setPosition(armPosDn);
                     ormDnTimer.reset();

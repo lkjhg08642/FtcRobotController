@@ -52,7 +52,7 @@ public class blueRight extends LinearOpMode {
         double gripClamped = 0.35;
 
         OpenCvWebcam webcam;
-        right.Power_Play pipeline;
+        Power_Play pipeline;
 
         //Init Servo Positions
         sliderLeft.setPosition(1);
@@ -64,7 +64,7 @@ public class blueRight extends LinearOpMode {
         //Pipline Setup
         int cameraMonitorViewId = hardwareMap.appContext.getResources().getIdentifier("cameraMonitorViewId", "id", hardwareMap.appContext.getPackageName());
         webcam = OpenCvCameraFactory.getInstance().createWebcam(hardwareMap.get(WebcamName.class, "webcam"), cameraMonitorViewId);
-        pipeline = new right.Power_Play();
+        pipeline = new Power_Play();
         webcam.setPipeline(pipeline);
 
         webcam.setMillisecondsPermissionTimeout(2500); // Timeout for obtaining permission is configurable. Set before opening.
@@ -89,11 +89,11 @@ public class blueRight extends LinearOpMode {
         telemetry.addData("certainty percent", pipeline.ROIVal);
 
         telemetry.update();
-        if (pipeline.location == right.Power_Play.Location.Red) {
+        if (pipeline.location == Power_Play.Location.Red) {
             park = 1;
-        } else if (pipeline.location == right.Power_Play.Location.Green) {
+        } else if (pipeline.location == Power_Play.Location.Green) {
             park = 2;
-        } else if (pipeline.location == right.Power_Play.Location.Blue) {
+        } else if (pipeline.location == Power_Play.Location.Blue) {
             park = 3;
         }
         telemetry.addData("Parking Location", park);
@@ -172,7 +172,7 @@ public class blueRight extends LinearOpMode {
             Blue
         }
 
-        public right.Power_Play.Location location;
+        private Location location;
 
         static final Rect ROI = new Rect(
                 //new Point(45,30),
@@ -204,7 +204,7 @@ public class blueRight extends LinearOpMode {
             ROIVal = Core.sumElems(subMat).val[0] / ROI.area() / 255;
 //            return mat;
             if (ROIVal > 0.3) {
-                location = right.Power_Play.Location.Green;
+                location = Location.Green;
                 return mat;
             } else {
                 Imgproc.cvtColor(input, mat, Imgproc.COLOR_RGBA2BGR);
@@ -212,21 +212,17 @@ public class blueRight extends LinearOpMode {
                 Mat subMat1 = mat.submat(ROI);
                 ROIVal = Core.sumElems(subMat1).val[0] / ROI.area() / 255;
                 if (ROIVal > 0.3) {
-                    location = right.Power_Play.Location.Red;
+                    location = Location.Red;
                     return mat;
                 } else {
                     Imgproc.cvtColor(input, mat, Imgproc.COLOR_RGBA2BGR);
                     Core.inRange(mat, lowBlue, highBlue, mat);
                     Mat subMat2 = mat.submat(ROI);
                     ROIVal = Core.sumElems(subMat2).val[0] / ROI.area() / 255;
-                    location = right.Power_Play.Location.Blue;
+                    location = Location.Blue;
                     return mat;
                 }
             }
-        }
-
-        public double bruh() {
-            return Math.round(ROIVal * 100);
         }
     }
 }
