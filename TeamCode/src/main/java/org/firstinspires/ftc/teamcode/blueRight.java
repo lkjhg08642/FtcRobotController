@@ -83,21 +83,21 @@ public class blueRight extends LinearOpMode {
         if (isStopRequested()) return;
 
         //Color Detection
-//        int park = 3;
-//        sleep(1000);
-//        telemetry.addData("roi color", pipeline.location);
-//        telemetry.addData("certainty percent", pipeline.ROIVal);
-//
-//        telemetry.update();
-//        if (pipeline.location == right.Power_Play.Location.Red) {
-//            park = 1;
-//        } else if (pipeline.location == right.Power_Play.Location.Green) {
-//            park = 2;
-//        } else if (pipeline.location == right.Power_Play.Location.Blue) {
-//            park = 3;
-//        }
-//        telemetry.addData("Parking Location", park);
-//        telemetry.update();
+        int park = 3;
+        sleep(1000);
+        telemetry.addData("roi color", pipeline.location);
+        telemetry.addData("certainty percent", pipeline.ROIVal);
+
+        telemetry.update();
+        if (pipeline.location == right.Power_Play.Location.Red) {
+            park = 1;
+        } else if (pipeline.location == right.Power_Play.Location.Green) {
+            park = 2;
+        } else if (pipeline.location == right.Power_Play.Location.Blue) {
+            park = 3;
+        }
+        telemetry.addData("Parking Location", park);
+        telemetry.update();
         //TODO: fix issue of the location variable not being detected
 
         //Starting Position
@@ -172,7 +172,7 @@ public class blueRight extends LinearOpMode {
             Blue
         }
 
-        private right.Power_Play.Location location;
+        public right.Power_Play.Location location;
 
         static final Rect ROI = new Rect(
                 //new Point(45,30),
