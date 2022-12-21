@@ -22,7 +22,15 @@
     </loaded-modules>
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="44eee76e-4d87-44d0-afe0-86adaa454985" name="Changes" comment="" />
+    <list default="true" id="44eee76e-4d87-44d0-afe0-86adaa454985" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/MeepMeepTesting/.gitignore" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MeepMeepTesting/build.gradle" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MeepMeepTesting/src/main/java/com/example/meepmeeptesting/MeepMeepTesting.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/blueRight.java" beforeDir="false" afterPath="$PROJECT_DIR$/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/blueRight.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pp_teleop.java" beforeDir="false" afterPath="$PROJECT_DIR$/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pp_teleop.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/settings.gradle" beforeDir="false" afterPath="$PROJECT_DIR$/settings.gradle" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
