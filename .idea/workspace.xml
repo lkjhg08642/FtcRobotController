@@ -19,6 +19,9 @@
       <module name="penguin-teamcode.TeamCode.main" />
       <module name="penguin-teamcode.TeamCode.unitTest" />
       <module name="penguin-teamcode.TeamCode.androidTest" />
+      <module name="penguin-teamcode.MeepMeepTesting" />
+      <module name="penguin-teamcode.MeepMeepTesting.test" />
+      <module name="penguin-teamcode.MeepMeepTesting.main" />
     </loaded-modules>
   </component>
   <component name="ChangeListManager">
@@ -92,7 +95,6 @@
       <option name="PM_INSTALL_OPTIONS" value="" />
       <option name="ALL_USERS" value="false" />
       <option name="ALWAYS_INSTALL_WITH_PM" value="false" />
-      <option name="CLEAR_APP_STORAGE" value="false" />
       <option name="DYNAMIC_FEATURES_DISABLED_LIST" value="" />
       <option name="ACTIVITY_EXTRA_FLAGS" value="" />
       <option name="MODE" value="default_activity" />
@@ -132,7 +134,6 @@
         <option name="STARTUP_CPU_PROFILING_CONFIGURATION_NAME" value="Java/Kotlin Method Sample (legacy)" />
         <option name="STARTUP_NATIVE_MEMORY_PROFILING_ENABLED" value="false" />
         <option name="NATIVE_MEMORY_SAMPLE_RATE_BYTES" value="2048" />
-        <option name="PROFILING_MODE" value="NOT_SET" />
       </Profilers>
       <option name="DEEP_LINK" value="" />
       <option name="ACTIVITY_CLASS" value="" />
@@ -142,19 +143,6 @@
         <option name="Android.Gradle.BeforeRunTask" enabled="true" />
       </method>
     </configuration>
-    <configuration name="meepmeep-run" type="Application" factoryName="Application">
-      <option name="ALTERNATIVE_JRE_PATH" value="$APPLICATION_HOME_DIR$/jre" />
-      <option name="ALTERNATIVE_JRE_PATH_ENABLED" value="true" />
-      <option name="MAIN_CLASS_NAME" value="com.example.meepmeeptesting.MeepMeepTesting" />
-      <module name="penguin-teamcode.MeepMeepTesting.main" />
-      <method v="2">
-        <option name="Make" enabled="true" />
-      </method>
-    </configuration>
-    <list>
-      <item itemvalue="Android App.TeamCode" />
-      <item itemvalue="Application.meepmeep-run" />
-    </list>
   </component>
   <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
   <component name="TaskManager">
@@ -185,5 +173,6 @@
         </entry>
       </map>
     </option>
+    <option name="oldMeFiltersMigrated" value="true" />
   </component>
 </project>

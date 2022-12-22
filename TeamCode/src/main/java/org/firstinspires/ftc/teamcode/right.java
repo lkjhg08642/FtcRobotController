@@ -282,7 +282,7 @@ public class right extends LinearOpMode {
             Blue
         }
 
-        public Location location;
+        private Location location;
 
         static final Rect ROI = new Rect(
                 //new Point(45,30),
