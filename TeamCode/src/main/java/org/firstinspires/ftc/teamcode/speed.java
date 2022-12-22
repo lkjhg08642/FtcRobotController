@@ -31,14 +31,14 @@ public class speed extends LinearOpMode {
         double armLowPosUp = 0.7275;
         double armPosDn = 0.012;
         double armCyclePosUp = 0.83;
-        double armCyclePosDn = 0.8675;
+        double armCycleDown = 0.87;
 
         //Init Servo Position
         sliderLeft.setPosition(1 - sliderPosDn);
         sliderRight.setPosition(sliderPosDn);
         leftArm.setPosition(armPosDn);
         rightArm.setPosition(armPosDn);
-        gripper.setPosition(0.2);
+        gripper.setPosition(0);
 
         waitForStart();
         while (opModeIsActive()) {
@@ -56,8 +56,8 @@ public class speed extends LinearOpMode {
             }
 
             if (gamepad1.b) {
-                leftArm.setPosition(armCyclePosDn);
-                rightArm.setPosition(armCyclePosDn);
+                leftArm.setPosition(armCycleDown);
+                rightArm.setPosition(armCycleDown);
 
             }
 

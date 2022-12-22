@@ -19,9 +19,6 @@
       <module name="penguin-teamcode.TeamCode.main" />
       <module name="penguin-teamcode.TeamCode.unitTest" />
       <module name="penguin-teamcode.TeamCode.androidTest" />
-      <module name="penguin-teamcode.MeepMeepTesting" />
-      <module name="penguin-teamcode.MeepMeepTesting.test" />
-      <module name="penguin-teamcode.MeepMeepTesting.main" />
     </loaded-modules>
   </component>
   <component name="ChangeListManager">
@@ -146,6 +143,19 @@
         <option name="Android.Gradle.BeforeRunTask" enabled="true" />
       </method>
     </configuration>
+    <configuration name="meepmeep-run" type="Application" factoryName="Application">
+      <option name="ALTERNATIVE_JRE_PATH" value="$APPLICATION_HOME_DIR$/jre" />
+      <option name="ALTERNATIVE_JRE_PATH_ENABLED" value="true" />
+      <option name="MAIN_CLASS_NAME" value="com.example.meepmeeptesting.MeepMeepTesting" />
+      <module name="penguin-teamcode.MeepMeepTesting.main" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <list>
+      <item itemvalue="Android App.TeamCode" />
+      <item itemvalue="Application.meepmeep-run" />
+    </list>
   </component>
   <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
   <component name="TaskManager">
