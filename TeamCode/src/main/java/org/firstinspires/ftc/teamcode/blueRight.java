@@ -46,8 +46,7 @@ public class blueRight extends LinearOpMode {
         double armPosMedUp = 0.615;
         double armLowPosUp = 0.7275;
         double armCyclePosUp = 0.83;
-        //TODO: mess with armCyclePosDn to find the optimal position
-        double armCyclePosDn = 0.87;
+        double armCyclePosDn = 0.8725;
         double armPosDn = 0.012;
         double gripClamped = 0.35;
 
@@ -131,9 +130,13 @@ public class blueRight extends LinearOpMode {
                 })
                 .build();
 
-        //Setting up trajectory for cycles
-        Trajectory cycleOne1 = drive.trajectoryBuilder(toHigh3.end())
-                .lineToLinearHeading(new Pose2d(-11.75,-47.25,Math.toRadians(90)))
+        Trajectory toHigh4 = drive.trajectoryBuilder(toHigh3.end())
+                .forward(2)
+                .build();
+
+        //Setting up trajectory for cycle 1
+        Trajectory cycleOne1 = drive.trajectoryBuilder(toHigh4.end())
+                .lineToLinearHeading(new Pose2d(-15.75,-51,Math.toRadians(90)))
                 .addTemporalMarker(1,()-> {
                     leftArm.setPosition(armCyclePosUp);
                     rightArm.setPosition(armCyclePosUp);
@@ -145,20 +148,84 @@ public class blueRight extends LinearOpMode {
                 .build();
 
         Trajectory cycleOne2  = drive.trajectoryBuilder(cycleOne1.end())
-                .back(4)
-                //TODO: Mess with the distance to find the optimal value
+                .back(2.15)
                 .addDisplacementMarker(()-> {
                     leftArm.setPosition(armCyclePosDn);
                     rightArm.setPosition(armCyclePosDn);
                 })
                 .build();
 
+        Trajectory cycleOne3  = drive.trajectoryBuilder(cycleOne2.end())
+                .addDisplacementMarker(() -> {
+                    sliderLeft.setPosition(1-sliderPosUp);
+                    sliderRight.setPosition(sliderPosUp);
+                })
+                .forward(2.25)
+                .addDisplacementMarker(() -> {
+                    leftArm.setPosition(armPosMedUp-0.025);
+                    rightArm.setPosition((armPosMedUp-0.025));
+                })
+                //TODO: Mess with the speed of this forward
+                .build();
+
+        Trajectory cycleOne4  = drive.trajectoryBuilder(cycleOne3.end())
+                .lineToLinearHeading(new Pose2d(-12,-41.25,Math.toRadians(315)))
+                .addDisplacementMarker(2,()->{
+                    sliderLeft.setPosition(1 - sliderMedPosUp);
+                    sliderRight.setPosition(sliderMedPosUp);
+                })
+                .build();
+
+        //Setting up trajectory for cycle 2
+        Trajectory cycleTwo1 = drive.trajectoryBuilder(cycleOne4.end())
+            .back(3.25)
+            .addDisplacementMarker(() -> {
+                gripper.setPosition(0.2);
+            })
+            .build();
+
+        Trajectory cycleTwo2  = drive.trajectoryBuilder(cycleOne1.end())
+                .lineToLinearHeading(new Pose2d(-15.75,-49,Math.toRadians(90)))
+                .addDisplacementMarker(1,()-> {
+                    sliderLeft.setPosition(1 - sliderMedPosUp);
+                    sliderRight.setPosition(sliderMedPosUp);
+                    leftArm.setPosition(0.78);
+                    rightArm.setPosition(0.78);
+                })
+                .build();
+
+        Trajectory cycleTwo3 = drive.trajectoryBuilder(cycleTwo2.end())
+            .back(2.15)
+            .addDisplacementMarker(()-> {
+                leftArm.setPosition(0.8125);
+                rightArm.setPosition(0.8125);
+            })
+            .build();
+
+        Trajectory cycleTwo4 = drive.trajectoryBuilder(cycleTwo2.end())
+                .addDisplacementMarker(() -> {
+                    sliderLeft.setPosition(1-sliderPosUp);
+                    sliderRight.setPosition(sliderPosUp);
+                })
+                .forward(2.15)
+                .addDisplacementMarker(() -> {
+                    leftArm.setPosition(armLowPosUp);
+                    rightArm.setPosition(armLowPosUp);
+                })
+                .build();
+
         drive.followTrajectory(toHigh1);
         drive.followTrajectory(toHigh2);
         drive.followTrajectory(toHigh3);
+        drive.followTrajectory(toHigh4);
+
         drive.followTrajectory(cycleOne1);
         drive.followTrajectory(cycleOne2);
 
+        drive.followTrajectory(cycleTwo1);
+        sleep(1000);
+        drive.followTrajectory(cycleTwo2);
+        drive.followTrajectory(cycleTwo3);
     }
 
     //More Camera Stuff
