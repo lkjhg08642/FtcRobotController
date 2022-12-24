@@ -46,7 +46,6 @@ public class blueRight extends LinearOpMode {
         double armPosMedUp = 0.615;
         double armLowPosUp = 0.7275;
         double armCyclePosUp = 0.83;
-        //TODO: mess with armCyclePosDn to find the optimal position
         double armCyclePosDn = 0.8725;
         double armPosDn = 0.012;
         double gripClamped = 0.35;
@@ -136,7 +135,7 @@ public class blueRight extends LinearOpMode {
 
         //Setting up trajectory for cycle 1
         Trajectory cycleOne1 = drive.trajectoryBuilder(toHigh4.end())
-                .lineToLinearHeading(new Pose2d(-15.75,-50,Math.toRadians(90)))
+                .lineToLinearHeading(new Pose2d(-15.75,-51,Math.toRadians(90)))
                 .addTemporalMarker(1,()-> {
                     leftArm.setPosition(armCyclePosUp);
                     rightArm.setPosition(armCyclePosUp);
@@ -160,7 +159,7 @@ public class blueRight extends LinearOpMode {
                     sliderLeft.setPosition(1-sliderPosUp);
                     sliderRight.setPosition(sliderPosUp);
                 })
-                .forward(4.25)
+                .forward(2.25)
                 .addDisplacementMarker(() -> {
                     leftArm.setPosition(armPosMedUp-0.025);
                     rightArm.setPosition((armPosMedUp-0.025));
@@ -207,7 +206,7 @@ public class blueRight extends LinearOpMode {
                     sliderLeft.setPosition(1-sliderPosUp);
                     sliderRight.setPosition(sliderPosUp);
                 })
-                .forward(3.15)
+                .forward(2.15)
                 .addDisplacementMarker(() -> {
                     leftArm.setPosition(armLowPosUp);
                     rightArm.setPosition(armLowPosUp);
