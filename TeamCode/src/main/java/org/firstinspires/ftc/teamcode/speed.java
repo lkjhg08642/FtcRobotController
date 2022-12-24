@@ -46,13 +46,15 @@ public class speed extends LinearOpMode {
 //           rightIntake.setPower(-1);
 //            sliderRight.setPosition(0);
 //            sliderLeft.setPosition(1);
-            if (gamepad1.triangle) {
-                sliderLeft.setPosition(1 - sliderMedPosUp);
-                sliderRight.setPosition(sliderMedPosUp);
+            if (gamepad1.a) {
+                sliderLeft.setPosition(1 - sliderPosUp);
+                sliderRight.setPosition(sliderPosUp);
                 sleep(1000);
                 leftArm.setPosition(armCyclePosUp);
                 rightArm.setPosition(armCyclePosUp);
-
+                sleep(1000);
+                sliderLeft.setPosition(1 - sliderPosDn);
+                sliderRight.setPosition(sliderPosDn);
             }
 
             if (gamepad1.b) {
