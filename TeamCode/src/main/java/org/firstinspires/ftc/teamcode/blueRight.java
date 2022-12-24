@@ -97,6 +97,7 @@ public class blueRight extends LinearOpMode {
         }
         telemetry.addData("Parking Location", park);
         telemetry.update();
+        //TODO: fix issue of the location variable not being detected
 
         //Starting Position
         Pose2d startPose = new Pose2d(-66, -38.75, Math.toRadians(270));
@@ -125,7 +126,7 @@ public class blueRight extends LinearOpMode {
         Trajectory toHigh3 = drive.trajectoryBuilder(toHigh2.end())
                 .back(3)
                 .addDisplacementMarker(() -> {
-                    gripper.setPosition(0.2);
+                    gripper.setPosition(0);
                 })
                 .build();
 
@@ -140,7 +141,7 @@ public class blueRight extends LinearOpMode {
                     leftArm.setPosition(armCyclePosUp);
                     rightArm.setPosition(armCyclePosUp);
                 })
-                .addTemporalMarker(3,()-> {
+                .addTemporalMarker(3,()->{
                     sliderLeft.setPosition(1 - sliderMedPosUp);
                     sliderRight.setPosition(sliderMedPosUp);
                 })
@@ -220,11 +221,6 @@ public class blueRight extends LinearOpMode {
 
         drive.followTrajectory(cycleOne1);
         drive.followTrajectory(cycleOne2);
-        sleep(1000);
-        gripper.setPosition(gripClamped);
-        sleep(1000);
-        drive.followTrajectory(cycleOne3);
-        drive.followTrajectory(cycleOne4);
 
         drive.followTrajectory(cycleTwo1);
         sleep(1000);
