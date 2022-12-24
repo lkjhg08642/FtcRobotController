@@ -15,10 +15,11 @@ public class MeepMeepTesting {
                 .setConstraints(40, 28, Math.toRadians(90), Math.toRadians(180), 10.5)
                 .followTrajectorySequence(drive ->
                         drive.trajectorySequenceBuilder(new Pose2d(-66, -38.75, Math.toRadians(270)))
-                                .splineToLinearHeading(new Pose2d(-55, -33), Math.toRadians(180))
-                                .splineToSplineHeading(new Pose2d(-34, -24), Math.toRadians(90))
-                                .splineToConstantHeading(new Vector2d(-34, -12), Math.toRadians(90))
-                                .splineToSplineHeading(new Pose2d(-16, -12, Math.toRadians(225)), Math.toRadians(180))
+                                .splineToLinearHeading(new Pose2d(-60, -12), Math.toRadians(270))
+                                .lineToLinearHeading(new Pose2d(-15,-10, Math.toRadians(310)))
+                                .back(3)
+                                .lineToLinearHeading(new Pose2d(-11.75,-47.25,Math.toRadians(90)))
+                                .back(4)
                                 .build()
                 );
 
