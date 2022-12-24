@@ -175,17 +175,17 @@ public class blueRight extends LinearOpMode {
                     sliderRight.setPosition(sliderMedPosUp);
                 })
                 .build();
-
+/*
         //Setting up trajectory for cycle 2
         Trajectory cycleTwo1 = drive.trajectoryBuilder(cycleOne4.end())
             .back(3.25)
             .addDisplacementMarker(() -> {
-                gripper.setPosition(0.2);
+                gripper.setPosition(0);
             })
             .build();
 
-        Trajectory cycleTwo2  = drive.trajectoryBuilder(cycleOne1.end())
-                .lineToLinearHeading(new Pose2d(-15.75,-49,Math.toRadians(90)))
+        Trajectory cycleTwo2  = drive.trajectoryBuilder(cycleTwo1.end())
+                .lineToLinearHeading(new Pose2d(-15.75,-51,Math.toRadians(90)))
                 .addDisplacementMarker(1,()-> {
                     sliderLeft.setPosition(1 - sliderMedPosUp);
                     sliderRight.setPosition(sliderMedPosUp);
@@ -213,19 +213,51 @@ public class blueRight extends LinearOpMode {
                     rightArm.setPosition(armLowPosUp);
                 })
                 .build();
+ */
 
+        telemetry.addData("high1","");
+        telemetry.update();
         drive.followTrajectory(toHigh1);
+        telemetry.addData("high2","");
+        telemetry.update();
         drive.followTrajectory(toHigh2);
+        telemetry.addData("high3","");
+        telemetry.update();
         drive.followTrajectory(toHigh3);
+        telemetry.addData("high4","");
+        telemetry.update();
         drive.followTrajectory(toHigh4);
 
+        telemetry.addData("One - 1","");
+        telemetry.update();
         drive.followTrajectory(cycleOne1);
+        telemetry.addData("One - 2","");
+        telemetry.update();
         drive.followTrajectory(cycleOne2);
-
+        telemetry.addData("One - 2","");
+        telemetry.update();
+        drive.followTrajectory(cycleOne3);
+        telemetry.addData("One - 3","");
+        telemetry.update();
+        //drive.followTrajectory(cycleOne4);
+        telemetry.addData("One - 4","");
+        telemetry.update();
+        gripper.setPosition(0.35);
+        sleep(10000);
+/*
         drive.followTrajectory(cycleTwo1);
         sleep(1000);
+        telemetry.addData("Two - 2","");
+        telemetry.update();
         drive.followTrajectory(cycleTwo2);
+        telemetry.addData("Two - 3","");
+        telemetry.update();
         drive.followTrajectory(cycleTwo3);
+        telemetry.addData("Two - 4","");
+        telemetry.update();
+        drive.followTrajectory(cycleTwo4);
+
+ */
     }
 
     //More Camera Stuff
