@@ -105,6 +105,7 @@ public class blueRight extends LinearOpMode {
 
         //setting up trajectory to deposit preload
         Trajectory toHigh1 = drive.trajectoryBuilder(startPose)
+                //Moves to the center left of the field and grips the cone
                 .addTemporalMarker(1, () ->{
                     gripper.setPosition(gripClamped);
                 })
@@ -112,6 +113,7 @@ public class blueRight extends LinearOpMode {
                 .build();
 
         Trajectory toHigh2 = drive.trajectoryBuilder(toHigh1.end())
+                //Moves to the center of the field down and left of the high junction, while raising arms and slides
                 .lineToLinearHeading(new Pose2d(-15,-10, Math.toRadians(310)))
                 .addDisplacementMarker(5, () -> {
                     sliderLeft.setPosition(1 - sliderPosUp);
@@ -124,6 +126,7 @@ public class blueRight extends LinearOpMode {
                 .build();
 
         Trajectory toHigh3 = drive.trajectoryBuilder(toHigh2.end())
+                //Moves forward and deposits the cone
                 .back(3)
                 .addDisplacementMarker(() -> {
                     gripper.setPosition(0);
@@ -131,11 +134,13 @@ public class blueRight extends LinearOpMode {
                 .build();
 
         Trajectory toHigh4 = drive.trajectoryBuilder(toHigh3.end())
+                //Moves backwards to avoid hitting the junctions later
                 .forward(2)
                 .build();
 
         //Setting up trajectory for cycle 1
         Trajectory cycleOne1 = drive.trajectoryBuilder(toHigh4.end())
+                //Moves to in front of the cone stack while setting arms to a little over the stack cones
                 .lineToLinearHeading(new Pose2d(-15.75,-51,Math.toRadians(90)))
                 .addTemporalMarker(1,()-> {
                     leftArm.setPosition(armCyclePosUp);
@@ -148,6 +153,7 @@ public class blueRight extends LinearOpMode {
                 .build();
 
         Trajectory cycleOne2  = drive.trajectoryBuilder(cycleOne1.end())
+                //Moves forward and moves arms down & grips cone (its where the trajectory is run)
                 .back(2.15)
                 .addDisplacementMarker(()-> {
                     leftArm.setPosition(armCyclePosDn);
@@ -156,6 +162,7 @@ public class blueRight extends LinearOpMode {
                 .build();
 
         Trajectory cycleOne3  = drive.trajectoryBuilder(cycleOne2.end())
+                //Lifts slides and lift cone from the stack
                 .addDisplacementMarker(() -> {
                     sliderLeft.setPosition(1-sliderPosUp);
                     sliderRight.setPosition(sliderPosUp);
@@ -169,6 +176,7 @@ public class blueRight extends LinearOpMode {
                 .build();
 
         Trajectory cycleOne4  = drive.trajectoryBuilder(cycleOne3.end())
+                //Move to the medium junction and readjust slides
                 .lineToLinearHeading(new Pose2d(-12,-41.25,Math.toRadians(315)))
                 .addDisplacementMarker(2,()->{
                     sliderLeft.setPosition(1 - sliderMedPosUp);
@@ -180,15 +188,15 @@ public class blueRight extends LinearOpMode {
         Trajectory cycleTwo1 = drive.trajectoryBuilder(cycleOne4.end())
             .back(3.25)
             .addDisplacementMarker(() -> {
-                gripper.setPosition(0.2);
+                gripper.setPosition(0);
             })
             .build();
 
-        Trajectory cycleTwo2  = drive.trajectoryBuilder(cycleOne1.end())
-                .lineToLinearHeading(new Pose2d(-15.75,-49,Math.toRadians(90)))
-                .addDisplacementMarker(1,()-> {
-                    sliderLeft.setPosition(1 - sliderMedPosUp);
-                    sliderRight.setPosition(sliderMedPosUp);
+        Trajectory cycleTwo2  = drive.trajectoryBuilder(cycleTwo1.end())
+                .lineToLinearHeading(new Pose2d(-15.75,-51,Math.toRadians(90)))
+                .addDisplacementMarker(()-> {
+                    sliderLeft.setPosition(1 - sliderPosUp);
+                    sliderRight.setPosition(sliderPosUp);
                     leftArm.setPosition(0.78);
                     rightArm.setPosition(0.78);
                 })
@@ -214,18 +222,49 @@ public class blueRight extends LinearOpMode {
                 })
                 .build();
 
+
+        telemetry.addData("high1","");
+        telemetry.update();
         drive.followTrajectory(toHigh1);
+        telemetry.addData("high2","");
+        telemetry.update();
         drive.followTrajectory(toHigh2);
+        telemetry.addData("high3","");
+        telemetry.update();
         drive.followTrajectory(toHigh3);
+        telemetry.addData("high4","");
+        telemetry.update();
         drive.followTrajectory(toHigh4);
 
+        telemetry.addData("One - 1","");
+        telemetry.update();
         drive.followTrajectory(cycleOne1);
+        telemetry.addData("One - 2","");
+        telemetry.update();
         drive.followTrajectory(cycleOne2);
+        telemetry.addData("One - 2","");
+        telemetry.update();
+        drive.followTrajectory(cycleOne3);
+        telemetry.addData("One - 3","");
+        telemetry.update();
+        //drive.followTrajectory(cycleOne4);
+        telemetry.addData("One - 4","");
+        telemetry.update();
+        gripper.setPosition(0.35);
+        sleep(10000);
 
         drive.followTrajectory(cycleTwo1);
         sleep(1000);
+        telemetry.addData("Two - 2","");
+        telemetry.update();
         drive.followTrajectory(cycleTwo2);
+        telemetry.addData("Two - 3","");
+        telemetry.update();
         drive.followTrajectory(cycleTwo3);
+        telemetry.addData("Two - 4","");
+        telemetry.update();
+        drive.followTrajectory(cycleTwo4);
+
     }
 
     //More Camera Stuff
