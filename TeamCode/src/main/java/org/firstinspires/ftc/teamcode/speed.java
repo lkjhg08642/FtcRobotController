@@ -30,8 +30,8 @@ public class speed extends LinearOpMode {
         double armPosMedUp = 0.615;
         double armLowPosUp = 0.7275;
         double armPosDn = 0.012;
-        double armCyclePosUp = 0.83;
-        double armCycleDown = 0.87;
+        double armCyclePosUp = 0.77;
+        double armCycleDown = 0.79;
 
         //Init Servo Position
         sliderLeft.setPosition(1 - sliderPosDn);
