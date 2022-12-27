@@ -84,6 +84,10 @@ public class redLeft extends LinearOpMode {
             //Color Detection
             int park = 3;
             sleep(1000);
+            telemetry.addData("roi color", pipeline.location);
+            telemetry.addData("certainty percent", pipeline.ROIVal);
+
+            telemetry.update();
             if (pipeline.location == Power_Play.Location.Red) {
                 park = 1;
             } else if (pipeline.location == Power_Play.Location.Green) {
@@ -91,13 +95,9 @@ public class redLeft extends LinearOpMode {
             } else if (pipeline.location == Power_Play.Location.Blue) {
                 park = 3;
             }
-
-            telemetry.addData("roi color", pipeline.location);
-            telemetry.addData("certainty percent", pipeline.ROIVal);
             telemetry.addData("Parking Location", park);
             telemetry.update();
 
-            //Starting Position
             Pose2d startPose = new Pose2d(66, -38.75, Math.toRadians(90));
             drive.setPoseEstimate(startPose);
 
@@ -111,7 +111,7 @@ public class redLeft extends LinearOpMode {
                     .addTemporalMarker(1, () ->{
                         gripper.setPosition(gripClamped);
                     })
-                    .splineToLinearHeading(new Pose2d(60, -12), Math.toRadians(90))
+                    .splineToLinearHeading(new Pose2d(60, -12), Math.toRadians(180))
                     .build();
 
             Trajectory toHigh2 = drive.trajectoryBuilder(toHigh1.end())
@@ -143,7 +143,7 @@ public class redLeft extends LinearOpMode {
             //Setting up trajectory for cycle 1
             Trajectory cycleOne1 = drive.trajectoryBuilder(toHigh4.end())
                     //Moves to in front of the cone stack while setting arms to a little over the stack cones
-                    .lineToLinearHeading(new Pose2d(15.5,-49.25, Math.toRadians(170)))
+                    .lineToLinearHeading(new Pose2d(15.5,-49.25,Math.toRadians(270)))
                     .addTemporalMarker(1,()-> {
                         gripper.setPosition(0.15);
                         leftArm.setPosition(armCyclePosUp);
@@ -173,7 +173,7 @@ public class redLeft extends LinearOpMode {
                     .forward(2.25)
                     .addDisplacementMarker(() -> {
                         leftArm.setPosition(armPosMedUp-0.025);
-                        rightArm.setPosition(armPosMedUp-0.025);
+                        rightArm.setPosition((armPosMedUp-0.025));
                     })
                     //TODO: Mess with the speed of this forward
                     .build();
@@ -266,49 +266,49 @@ public class redLeft extends LinearOpMode {
 
             drive.followTrajectory(strafe);
             drive.followTrajectory(toHigh1);
-//            drive.followTrajectory(toHigh2);
-//            drive.followTrajectory(toHigh3);
-//            drive.followTrajectory(toHigh4);
-//
-//            drive.followTrajectory(cycleOne1);
-//            drive.followTrajectory(cycleOne2);
-//            sleep(500);
-//            gripper.setPosition(gripClamped);
-//            sleep(500);
-//            drive.followTrajectory(cycleOne3);
-//            drive.followTrajectory(cycleOne4);
-//
-//            drive.followTrajectory(cycleTwo1);
-//            drive.followTrajectory(cycleTwo2);
-//            drive.followTrajectory(cycleTwo3);
-//            sleep(500);
-//            gripper.setPosition(gripClamped);
-//            sleep(500);
-//            drive.followTrajectory(cycleTwo4);
-//            drive.followTrajectory(cycleTwo5);
-//            sleep(500);
-//            gripper.setPosition(0);
-//            sleep(500);
-//
-//            if (park == 1) {
-//                drive.followTrajectory(parkOne1);
-//                drive.followTrajectory(parkOne2);
-//            }
-//            else if (park == 3) {
-//                drive.followTrajectory(parkThree1);
-//                drive.followTrajectory(parkThree2);
-//            }
-//
-//            else {
-//                drive.turn(Math.toRadians(45));
-//                leftArm.setPosition(armPosDn);
-//                rightArm.setPosition(armPosDn);
-//                sleep(2000);
-//                sliderLeft.setPosition(1 - sliderPosDn);
-//                sliderRight.setPosition(sliderPosDn);
-//
-//            }
-//            sleep(500);
+            drive.followTrajectory(toHigh2);
+            drive.followTrajectory(toHigh3);
+            drive.followTrajectory(toHigh4);
+
+            drive.followTrajectory(cycleOne1);
+            drive.followTrajectory(cycleOne2);
+            sleep(500);
+            gripper.setPosition(gripClamped);
+            sleep(500);
+            drive.followTrajectory(cycleOne3);
+            drive.followTrajectory(cycleOne4);
+
+            drive.followTrajectory(cycleTwo1);
+            drive.followTrajectory(cycleTwo2);
+            drive.followTrajectory(cycleTwo3);
+            sleep(500);
+            gripper.setPosition(gripClamped);
+            sleep(500);
+            drive.followTrajectory(cycleTwo4);
+            drive.followTrajectory(cycleTwo5);
+            sleep(500);
+            gripper.setPosition(0);
+            sleep(500);
+
+            if (park == 1) {
+                drive.followTrajectory(parkOne1);
+                drive.followTrajectory(parkOne2);
+            }
+            else if (park == 3) {
+                drive.followTrajectory(parkThree1);
+                drive.followTrajectory(parkThree2);
+            }
+
+            else {
+                drive.turn(Math.toRadians(225));
+                leftArm.setPosition(armPosDn);
+                rightArm.setPosition(armPosDn);
+                sleep(2000);
+                sliderLeft.setPosition(1 - sliderPosDn);
+                sliderRight.setPosition(sliderPosDn);
+
+            }
+            sleep(500);
         }
     }
 
@@ -326,8 +326,18 @@ public class redLeft extends LinearOpMode {
         public Location location;
 
         static final Rect ROI = new Rect(
+                //new Point(45,30),
+                //new Point(120,200));
+
                 new Point(65, 150),
                 new Point(115, 220));
+
+        //320, 240
+
+
+        //new Point(200,35),
+        //new Point(300,200));
+        //bgr
         @Override
         public Mat processFrame(Mat input) {
             Scalar lowRed = new Scalar(0, 0, 100);
