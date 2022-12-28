@@ -45,8 +45,8 @@ public class blueRight extends LinearOpMode {
         double armPosUp = 0.475;
         double armPosMedUp = 0.615;
         double armLowPosUp = 0.7275;
-        double armCyclePosUp = 0.77;
-        double armCyclePosDn = 0.79;
+        double armCyclePosUp = 0.775;
+        double armCyclePosDn = 0.8;
         double armPosDn = 0.012;
         double gripClamped = 0.35;
 
@@ -127,7 +127,7 @@ public class blueRight extends LinearOpMode {
 
             Trajectory toHigh3 = drive.trajectoryBuilder(toHigh2.end())
                     //Moves forward and deposits the cone
-                    .back(2)
+                    .back(3)
                     .addDisplacementMarker(() -> {
                         gripper.setPosition(0);
                     })
@@ -141,7 +141,7 @@ public class blueRight extends LinearOpMode {
             //Setting up trajectory for cycle 1
             Trajectory cycleOne1 = drive.trajectoryBuilder(toHigh4.end())
                     //Moves to in front of the cone stack while setting arms to a little over the stack cones
-                    .lineToLinearHeading(new Pose2d(-15.5,-49.25,Math.toRadians(90)))
+                    .lineToLinearHeading(new Pose2d(-16.5,-49.25,Math.toRadians(90)))
                     .addTemporalMarker(1,()-> {
                         gripper.setPosition(0.15);
                         leftArm.setPosition(armCyclePosUp);
@@ -155,7 +155,7 @@ public class blueRight extends LinearOpMode {
 
             Trajectory cycleOne2  = drive.trajectoryBuilder(cycleOne1.end())
                     //Moves forward and moves arms down & grips cone (its where the trajectory is run)
-                    .back(1.75)
+                    .back(2)
                     .addDisplacementMarker(()-> {
                         leftArm.setPosition(armCyclePosDn);
                         rightArm.setPosition(armCyclePosDn);
@@ -200,7 +200,7 @@ public class blueRight extends LinearOpMode {
                         leftArm.setPosition(armCyclePosUp);
                         rightArm.setPosition(armCyclePosUp);
                     })
-                    .lineToLinearHeading(new Pose2d(-15.75,-51,Math.toRadians(90)))
+                    .lineToLinearHeading(new Pose2d(-16.5,-51,Math.toRadians(90)))
                     .build();
 
             Trajectory cycleTwo3 = drive.trajectoryBuilder(cycleTwo2.end())
@@ -224,7 +224,7 @@ public class blueRight extends LinearOpMode {
                     .build();
 
             Trajectory cycleTwo5 = drive.trajectoryBuilder(cycleTwo4.end())
-                    .splineTo(new Vector2d (-11.5,-35.25), Math.toRadians(45))
+                    .splineTo(new Vector2d (-12.5,-36.5), Math.toRadians(40))
                     .addDisplacementMarker(3,() -> {
                         sliderLeft.setPosition(1-sliderMedPosUp);
                         sliderRight.setPosition(sliderMedPosUp);
@@ -232,7 +232,7 @@ public class blueRight extends LinearOpMode {
                     .build();
 
             Trajectory parkOne1 = drive.trajectoryBuilder(cycleTwo5.end())
-                    .back(3)
+                    .forward(3)
                     .addDisplacementMarker(5,() -> {
                         leftArm.setPosition(armPosDn);
                         rightArm.setPosition(armPosDn);
@@ -243,7 +243,7 @@ public class blueRight extends LinearOpMode {
                         sliderLeft.setPosition(1 - sliderPosDn);
                         sliderRight.setPosition(sliderPosDn);
                     })
-                    .splineToLinearHeading(new Pose2d(-12,-10),Math.toRadians(90))
+                    .splineToLinearHeading(new Pose2d(-6,-10),Math.toRadians(90))
                     .build();
 
             Trajectory parkThree1 = drive.trajectoryBuilder(cycleTwo5.end())
@@ -259,7 +259,7 @@ public class blueRight extends LinearOpMode {
                         sliderLeft.setPosition(1 - sliderPosDn);
                         sliderRight.setPosition(sliderPosDn);
                     })
-                    .lineToLinearHeading(new Pose2d(-12,-63.5,Math.toRadians(90)))
+                    .lineToLinearHeading(new Pose2d(-12,-65.5,Math.toRadians(90)))
                     .build();
 
             drive.followTrajectory(toHigh1);
