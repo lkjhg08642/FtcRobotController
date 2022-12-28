@@ -178,7 +178,7 @@ public class blueRight extends LinearOpMode {
 
             Trajectory cycleOne4  = drive.trajectoryBuilder(cycleOne3.end())
                     //Move to the medium junction and readjust slides
-                    .lineToLinearHeading(new Pose2d(-12,-41.25,Math.toRadians(312)))
+                    .lineToLinearHeading(new Pose2d(-12,-41.25, Math.toRadians(312)))
                     .addDisplacementMarker(2,()->{
                         sliderLeft.setPosition(1 - sliderMedPosUp);
                         sliderRight.setPosition(sliderMedPosUp);
