@@ -97,7 +97,6 @@ public class blueRight extends LinearOpMode {
             }
             telemetry.addData("Parking Location", park);
             telemetry.update();
-            //TODO: fix issue of the location variable not being detected
 
             //Starting Position
             Pose2d startPose = new Pose2d(-64.75, -41, Math.toRadians(270));
@@ -126,7 +125,7 @@ public class blueRight extends LinearOpMode {
 
             Trajectory toHigh3 = drive.trajectoryBuilder(toHigh2.end())
                     //Moves forward and deposits the cone
-                    .back(3)
+                    .back(2)
                     .addDisplacementMarker(() -> {
                         gripper.setPosition(0);
                     })
@@ -160,7 +159,7 @@ public class blueRight extends LinearOpMode {
                         rightArm.setPosition(armCyclePosDn);
                     })
                     .build();
-
+//clamp
             Trajectory cycleOne3  = drive.trajectoryBuilder(cycleOne2.end())
                     //Lifts slides and lift cone from the stack
                     .addDisplacementMarker(() -> {
@@ -177,7 +176,7 @@ public class blueRight extends LinearOpMode {
 
             Trajectory cycleOne4  = drive.trajectoryBuilder(cycleOne3.end())
                     //Move to the medium junction and readjust slides
-                    .lineToLinearHeading(new Pose2d(-8.5,-41.25, Math.toRadians(315)))
+                    .lineToLinearHeading(new Pose2d(-7.5,-41.5, Math.toRadians(315)))
                     .addDisplacementMarker(2,()->{
                         sliderLeft.setPosition(1 - sliderMedPosUp);
                         sliderRight.setPosition(sliderMedPosUp);
@@ -199,7 +198,7 @@ public class blueRight extends LinearOpMode {
                         leftArm.setPosition(armCyclePosUp);
                         rightArm.setPosition(armCyclePosUp);
                     })
-                    .lineToLinearHeading(new Pose2d(-11.25,-50.25,Math.toRadians(90)))
+                    .lineToLinearHeading(new Pose2d(-10.75,-50.25,Math.toRadians(90)))
                     .build();
 
             Trajectory cycleTwo3 = drive.trajectoryBuilder(cycleTwo2.end())
@@ -209,7 +208,7 @@ public class blueRight extends LinearOpMode {
                         rightArm.setPosition(0.8175);
                     })
                     .build();
-
+//clamp
             Trajectory cycleTwo4 = drive.trajectoryBuilder(cycleTwo3.end())
                     .addDisplacementMarker(() -> {
                         sliderLeft.setPosition(1-sliderPosUp);
@@ -223,13 +222,13 @@ public class blueRight extends LinearOpMode {
                     .build();
 
             Trajectory cycleTwo5 = drive.trajectoryBuilder(cycleTwo4.end())
-                    .splineTo(new Vector2d (-12.5,-36.5), Math.toRadians(40))
+                    .splineTo(new Vector2d (-7,-36.5), Math.toRadians(40))
                     .addDisplacementMarker(3,() -> {
                         sliderLeft.setPosition(1-sliderMedPosUp);
                         sliderRight.setPosition(sliderMedPosUp);
                     })
                     .build();
-
+//release
             Trajectory parkOne1 = drive.trajectoryBuilder(cycleTwo5.end())
                     .forward(3)
                     .addDisplacementMarker(5,() -> {
@@ -258,7 +257,7 @@ public class blueRight extends LinearOpMode {
                         sliderLeft.setPosition(1 - sliderPosDn);
                         sliderRight.setPosition(sliderPosDn);
                     })
-                    .lineToLinearHeading(new Pose2d(-12,-65.5,Math.toRadians(90)))
+                    .lineToLinearHeading(new Pose2d(-12,-62,Math.toRadians(90)))
                     .build();
 
             drive.followTrajectory(toHigh1);
@@ -275,6 +274,7 @@ public class blueRight extends LinearOpMode {
             drive.followTrajectory(cycleOne4);
 
             drive.followTrajectory(cycleTwo1);
+            sleep(500);
             drive.followTrajectory(cycleTwo2);
             drive.followTrajectory(cycleTwo3);
             sleep(500);

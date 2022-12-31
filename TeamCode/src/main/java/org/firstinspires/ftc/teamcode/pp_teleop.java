@@ -27,13 +27,13 @@ public class pp_teleop extends OpMode {
 
     double armPosUp = 0.475;
     double armPosMedUp = 0.615;
-    double armLowPosUp = 0.7275;
+    double armLowPosUp = 0.73;
     double armPosDn = 0.012;
 
     double gripTime = 0.6;
     double liftTime = 0.45;
     double releaseTime = 0.4;
-    double ormDnTime = 0.55;
+    double ormDnTime = 0.75;
     double lift = 1;
 
     ElapsedTime gripperTimer = new ElapsedTime();
