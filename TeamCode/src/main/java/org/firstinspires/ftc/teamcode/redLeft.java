@@ -45,9 +45,8 @@ public class redLeft extends LinearOpMode {
         double armPosUp = 0.475;
         double armPosMedUp = 0.615;
         double armLowPosUp = 0.7275;
-
-        double armCyclePosUp = 0.775;
-        double armCyclePosDn = 0.79;
+        double armCyclePosUp = 0.765;
+        double armCyclePosDn = 0.8;
         double armPosDn = 0.012;
         double gripClamped = 0.35;
 
@@ -79,12 +78,191 @@ public class redLeft extends LinearOpMode {
         rightArm.setPosition(armPosDn);
         gripper.setPosition(0);
 
+        Pose2d startPose = new Pose2d(64.25, -31.75, Math.toRadians(90));
+        drive.setPoseEstimate(startPose);
+
+
+        //setting up trajectory to deposit preload
+        Trajectory strafe = drive.trajectoryBuilder(startPose)
+                //Moves forward and deposits the cone
+                .strafeLeft(2)
+                .build();
+        Trajectory toHigh1 = drive.trajectoryBuilder(strafe.end())
+                //Moves to the center left of the field and grips the cone
+                .addTemporalMarker(1, () ->{
+                    gripper.setPosition(gripClamped);
+                })
+                .splineToLinearHeading(new Pose2d(56.25, -14.25), Math.toRadians(90))
+                .build();
+
+        Trajectory toHigh2 = drive.trajectoryBuilder(toHigh1.end())
+                //Moves to the center of the field down and left of the high junction, while raising arms and slides
+                .lineToLinearHeading(new Pose2d(11.75,-10.5, Math.toRadians(225)))
+                .addDisplacementMarker(5, () -> {
+                    sliderLeft.setPosition(1 - sliderPosUp);
+                    sliderRight.setPosition(sliderPosUp);
+                })
+                .addDisplacementMarker(25, () -> {
+                    leftArm.setPosition(armPosUp);
+                    rightArm.setPosition(armPosUp);
+                })
+                .build();
+
+        Trajectory toHigh3 = drive.trajectoryBuilder(toHigh2.end())
+                //Moves forward and deposits the cone
+                .back(2)
+                .addDisplacementMarker(() -> {
+                    gripper.setPosition(0);
+                })
+                .build();
+
+        Trajectory toHigh4 = drive.trajectoryBuilder(toHigh3.end())
+                //Moves backwards to avoid hitting the junctions later
+                .forward(4)
+                .build();
+
+        //Setting up trajectory for cycle 1
+        Trajectory cycleOne1 = drive.trajectoryBuilder(toHigh4.end())
+                //Moves to in front of the cone stack while setting arms to a little over the stack cones
+                .lineToLinearHeading(new Pose2d(11.25,-50.5,Math.toRadians(90)))
+                .addTemporalMarker(1,()-> {
+                    gripper.setPosition(0.15);
+                    leftArm.setPosition(armCyclePosUp);
+                    rightArm.setPosition(armCyclePosUp);
+                })
+                .addTemporalMarker(3,()->{
+                    sliderLeft.setPosition(1 - sliderPosDn);
+                    sliderRight.setPosition(sliderPosDn);
+                })
+                .build();
+
+        Trajectory cycleOne2  = drive.trajectoryBuilder(cycleOne1.end())
+                //Moves forward and moves arms down & grips cone (its where the trajectory is run)
+                .back(2)
+                .addDisplacementMarker(()-> {
+                    leftArm.setPosition(armCyclePosDn);
+                    rightArm.setPosition(armCyclePosDn);
+                })
+                .build();
+
+        Trajectory cycleOne3  = drive.trajectoryBuilder(cycleOne2.end())
+                //Lifts slides and lift cone from the stack
+                .addDisplacementMarker(() -> {
+                    sliderLeft.setPosition(1-sliderPosUp);
+                    sliderRight.setPosition(sliderPosUp);
+                })
+                .forward(2.25)
+                .addDisplacementMarker(() -> {
+                    leftArm.setPosition(armPosMedUp-0.025);
+                    rightArm.setPosition((armPosMedUp-0.025));
+                })
+                //TODO: Mess with the speed of this forward
+                .build();
+
+        Trajectory cycleOne4  = drive.trajectoryBuilder(cycleOne3.end())
+                //Move to the medium junction and readjust slides
+                .lineToLinearHeading(new Pose2d(7.5,-41.5,Math.toRadians(230)))
+                .addDisplacementMarker(2,()->{
+                    sliderLeft.setPosition(1 - sliderMedPosUp);
+                    sliderRight.setPosition(sliderMedPosUp);
+                })
+                .build();
+
+        //Setting up trajectory for cycle 2
+        Trajectory cycleTwo1 = drive.trajectoryBuilder(cycleOne4.end())
+                .back(2.25)
+                .addDisplacementMarker(() -> {
+                    gripper.setPosition(0);
+                })
+                .build();
+
+        Trajectory cycleTwo2  = drive.trajectoryBuilder(cycleTwo1.end())
+                .addDisplacementMarker(1,() -> {
+                    sliderLeft.setPosition(1 - sliderPosDn);
+                    sliderRight.setPosition(sliderPosDn);
+                    leftArm.setPosition(armCyclePosUp);
+                    rightArm.setPosition(armCyclePosUp);
+                })
+                .lineToLinearHeading(new Pose2d(10,-51,Math.toRadians(90)))
+                .build();
+
+        Trajectory cycleTwo3 = drive.trajectoryBuilder(cycleTwo2.end())
+                .back(2.15)
+                .addDisplacementMarker(()-> {
+                    leftArm.setPosition(0.8175);
+                    rightArm.setPosition(0.8175);
+                })
+                .build();
+
+        Trajectory cycleTwo4 = drive.trajectoryBuilder(cycleTwo3.end())
+                .addDisplacementMarker(() -> {
+                    sliderLeft.setPosition(1-sliderPosUp);
+                    sliderRight.setPosition(sliderPosUp);
+                })
+                .forward(2.15)
+                .addDisplacementMarker(() -> {
+                    leftArm.setPosition(armLowPosUp);
+                    rightArm.setPosition(armLowPosUp);
+                })
+                .build();
+
+        Trajectory cycleTwo5 = drive.trajectoryBuilder(cycleTwo4.end())
+                .splineTo(new Vector2d (6,-35.5), Math.toRadians(135))
+                .addDisplacementMarker(3,() -> {
+                    sliderLeft.setPosition(1-sliderMedPosUp);
+                    sliderRight.setPosition(sliderMedPosUp);
+                })
+                .build();
+
+        Trajectory parkOne1 = drive.trajectoryBuilder(cycleTwo5.end())
+                .back(3)
+                .addDisplacementMarker(5,() -> {
+                    leftArm.setPosition(armPosDn);
+                    rightArm.setPosition(armPosDn);
+                })
+                .build();
+
+        Trajectory parkOne2 = drive.trajectoryBuilder(parkOne1.end())
+                .addTemporalMarker(2,() -> {
+                    sliderLeft.setPosition(1 - sliderPosDn);
+                    sliderRight.setPosition(sliderPosDn);
+                })
+                .lineToLinearHeading(new Pose2d(10.5,-59.5,Math.toRadians(90)))
+                .build();
+
+        Trajectory parkTwo1 = drive.trajectoryBuilder(cycleTwo5.end())
+                .back(3)
+                .addDisplacementMarker(5,() -> {
+                    leftArm.setPosition(armPosDn);
+                    rightArm.setPosition(armPosDn);
+                })
+                .build();
+
+        Trajectory parkTwo2 = drive.trajectoryBuilder(parkTwo1.end())
+                .lineToLinearHeading(new Pose2d(10.5,-37.75,Math.toRadians(90)))
+                .build();
+
+        Trajectory parkThree1 = drive.trajectoryBuilder(cycleTwo5.end())
+                .back(3)
+                .addDisplacementMarker(5,() -> {
+                    leftArm.setPosition(armPosDn);
+                    rightArm.setPosition(armPosDn);
+                })
+                .build();
+        Trajectory parkThree2 = drive.trajectoryBuilder(parkThree1.end())
+                .addTemporalMarker(2,() -> {
+                    sliderLeft.setPosition(1 - sliderPosDn);
+                    sliderRight.setPosition(sliderPosDn);
+                })
+                .splineToLinearHeading(new Pose2d(10.5,-10),Math.toRadians(90))
+                .build();
+
         waitForStart();
 
         if (opModeIsActive()) {
             //Color Detection
-            int park = 3;
-            sleep(1000);
+            int park = 0;
+            sleep(500);
             telemetry.addData("roi color", pipeline.location);
             telemetry.addData("certainty percent", pipeline.ROIVal);
 
@@ -98,171 +276,6 @@ public class redLeft extends LinearOpMode {
             }
             telemetry.addData("Parking Location", park);
             telemetry.update();
-
-            Pose2d startPose = new Pose2d(66, -31.5, Math.toRadians(90));
-            drive.setPoseEstimate(startPose);
-
-
-            //setting up trajectory to deposit preload
-            Trajectory strafe = drive.trajectoryBuilder(startPose)
-                    //Moves forward and deposits the cone
-                    .strafeLeft(2)
-                    .build();
-            Trajectory toHigh1 = drive.trajectoryBuilder(strafe.end())
-                    //Moves to the center left of the field and grips the cone
-                    .addTemporalMarker(1, () ->{
-                        gripper.setPosition(gripClamped);
-                    })
-                    .splineToLinearHeading(new Pose2d(60, -12), Math.toRadians(90))
-                    .build();
-
-            Trajectory toHigh2 = drive.trajectoryBuilder(toHigh1.end())
-                    //Moves to the center of the field down and left of the high junction, while raising arms and slides
-                    .lineToLinearHeading(new Pose2d(13,-8, Math.toRadians(220)))
-                    .addDisplacementMarker(5, () -> {
-                        sliderLeft.setPosition(1 - sliderPosUp);
-                        sliderRight.setPosition(sliderPosUp);
-                    })
-                    .addDisplacementMarker(25, () -> {
-                        leftArm.setPosition(armPosUp);
-                        rightArm.setPosition(armPosUp);
-                    })
-                    .build();
-
-            Trajectory toHigh3 = drive.trajectoryBuilder(toHigh2.end())
-                    //Moves forward and deposits the cone
-                    .back(3)
-                    .addDisplacementMarker(() -> {
-                        gripper.setPosition(0);
-                    })
-                    .build();
-
-            Trajectory toHigh4 = drive.trajectoryBuilder(toHigh3.end())
-                    //Moves backwards to avoid hitting the junctions later
-                    .forward(2)
-                    .build();
-
-            //Setting up trajectory for cycle 1
-            Trajectory cycleOne1 = drive.trajectoryBuilder(toHigh4.end())
-                    //Moves to in front of the cone stack while setting arms to a little over the stack cones
-                    .lineToLinearHeading(new Pose2d(14,-49.25,Math.toRadians(90)))
-                    .addTemporalMarker(1,()-> {
-                        gripper.setPosition(0.15);
-                        leftArm.setPosition(armCyclePosUp);
-                        rightArm.setPosition(armCyclePosUp);
-                    })
-                    .build();
-
-            Trajectory cycleOne2  = drive.trajectoryBuilder(cycleOne1.end())
-                    //Moves forward and moves arms down & grips cone (its where the trajectory is run)
-                    .addDisplacementMarker(()-> {
-                        sliderLeft.setPosition(1 - sliderPosDn);
-                        sliderRight.setPosition(sliderPosDn);
-                        leftArm.setPosition(armCyclePosDn);
-                        rightArm.setPosition(armCyclePosDn);
-                    })
-                    .back(2)
-                    .build();
-
-            Trajectory cycleOne3  = drive.trajectoryBuilder(cycleOne2.end())
-                    //Lifts slides and lift cone from the stack
-                    .addDisplacementMarker(() -> {
-                        sliderLeft.setPosition(1-sliderPosUp);
-                        sliderRight.setPosition(sliderPosUp);
-                    })
-                    .forward(2.25)
-                    .addDisplacementMarker(() -> {
-                        leftArm.setPosition(armPosMedUp-0.025);
-                        rightArm.setPosition((armPosMedUp-0.025));
-                    })
-                    //TODO: Mess with the speed of this forward
-                    .build();
-
-            Trajectory cycleOne4  = drive.trajectoryBuilder(cycleOne3.end())
-                    //Move to the medium junction and readjust slides
-                    .lineToLinearHeading(new Pose2d(12,-41.25,Math.toRadians(235)))
-                    .addDisplacementMarker(2,()->{
-                        sliderLeft.setPosition(1 - sliderMedPosUp);
-                        sliderRight.setPosition(sliderMedPosUp);
-                    })
-                    .build();
-
-            //Setting up trajectory for cycle 2
-            Trajectory cycleTwo1 = drive.trajectoryBuilder(cycleOne4.end())
-                    .back(3.25)
-                    .addDisplacementMarker(() -> {
-                        gripper.setPosition(0);
-                    })
-                    .build();
-
-            Trajectory cycleTwo2  = drive.trajectoryBuilder(cycleTwo1.end())
-                    .addDisplacementMarker(2,() -> {
-                        leftArm.setPosition(armCyclePosUp);
-                        rightArm.setPosition(armCyclePosUp);
-                    })
-                    .lineToLinearHeading(new Pose2d(14,-49.25,Math.toRadians(90)))
-                    .build();
-
-            Trajectory cycleTwo3 = drive.trajectoryBuilder(cycleTwo2.end())
-                    .addDisplacementMarker(()-> {
-                        sliderLeft.setPosition(1 - sliderPosDn);
-                        sliderRight.setPosition(sliderPosDn);
-                        leftArm.setPosition(0.8175);
-                        rightArm.setPosition(0.8175);
-                    })
-                    .back(2.15)
-                    .build();
-
-            Trajectory cycleTwo4 = drive.trajectoryBuilder(cycleTwo3.end())
-                    .addDisplacementMarker(() -> {
-                        sliderLeft.setPosition(1-sliderPosUp);
-                        sliderRight.setPosition(sliderPosUp);
-                    })
-                    .forward(2.15)
-                    .addDisplacementMarker(() -> {
-                        leftArm.setPosition(armLowPosUp);
-                        rightArm.setPosition(armLowPosUp);
-                    })
-                    .build();
-
-            Trajectory cycleTwo5 = drive.trajectoryBuilder(cycleTwo4.end())
-                    .splineTo(new Vector2d (11.5,-30.75), Math.toRadians(135))
-                    .addDisplacementMarker(3,() -> {
-                        sliderLeft.setPosition(1-sliderMedPosUp);
-                        sliderRight.setPosition(sliderMedPosUp);
-                    })
-                    .build();
-
-            Trajectory parkOne1 = drive.trajectoryBuilder(cycleTwo5.end())
-                    .back(3)
-                    .addDisplacementMarker(5,() -> {
-                        leftArm.setPosition(armPosDn);
-                        rightArm.setPosition(armPosDn);
-                    })
-                    .build();
-            Trajectory parkOne2 = drive.trajectoryBuilder(parkOne1.end())
-                    .addTemporalMarker(2,() -> {
-                        sliderLeft.setPosition(1 - sliderPosDn);
-                        sliderRight.setPosition(sliderPosDn);
-                    })
-                    .splineToLinearHeading(new Pose2d(12,-10),Math.toRadians(90))
-                    .build();
-
-            Trajectory parkThree1 = drive.trajectoryBuilder(cycleTwo5.end())
-                    .back(3)
-                    .addDisplacementMarker(5,() -> {
-                        leftArm.setPosition(armPosDn);
-                        rightArm.setPosition(armPosDn);
-                    })
-                    .build();
-
-            Trajectory parkThree2 = drive.trajectoryBuilder(parkThree1.end())
-                    .addTemporalMarker(2,() -> {
-                        sliderLeft.setPosition(1 - sliderPosDn);
-                        sliderRight.setPosition(sliderPosDn);
-                    })
-                    .lineToLinearHeading(new Pose2d(12,-58.5,Math.toRadians(90)))
-                    .build();
 
             drive.followTrajectory(strafe);
             drive.followTrajectory(toHigh1);
@@ -293,20 +306,15 @@ public class redLeft extends LinearOpMode {
             if (park == 1) {
                 drive.followTrajectory(parkOne1);
                 drive.followTrajectory(parkOne2);
-            }
-            else if (park == 3) {
-                drive.followTrajectory(parkThree1);
-                drive.followTrajectory(parkThree2);
-            }
-
-            else {
-                drive.turn(Math.toRadians(225));
-                leftArm.setPosition(armPosDn);
-                rightArm.setPosition(armPosDn);
-                sleep(2000);
+            }else if (park == 2){
+                drive.followTrajectory(parkTwo1);
+                drive.followTrajectory(parkTwo2);
+                sleep(500);
                 sliderLeft.setPosition(1 - sliderPosDn);
                 sliderRight.setPosition(sliderPosDn);
-
+            }else if (park == 3) {
+                drive.followTrajectory(parkThree1);
+                drive.followTrajectory(parkThree2);
             }
             sleep(500);
         }
