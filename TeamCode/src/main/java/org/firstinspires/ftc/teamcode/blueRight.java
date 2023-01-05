@@ -82,42 +82,42 @@ public class blueRight extends LinearOpMode {
         Pose2d startPose = new Pose2d(-64.75, -41, Math.toRadians(270));
         drive.setPoseEstimate(startPose);
         //setting up trajectory to deposit preload
+
         Trajectory toHigh1 = drive.trajectoryBuilder(startPose)
-                //Moves to the center left of the field and grips the cone
+                //Moves to the center of the field down and left of the high junction, while raising arms and slides
                 .addTemporalMarker(1, () ->{
                     gripper.setPosition(gripClamped);
                 })
-                .splineToLinearHeading(new Pose2d(-56.25, -14.25), Math.toRadians(270))
-                .build();
-
-        Trajectory toHigh2 = drive.trajectoryBuilder(toHigh1.end())
-                //Moves to the center of the field down and left of the high junction, while raising arms and slides
-                .lineToLinearHeading(new Pose2d(-12.75,-10.5, Math.toRadians(315)))
-                .addDisplacementMarker(5, () -> {
+                .splineToSplineHeading(new Pose2d(-60.25, -16.25), Math.toRadians(270))
+                .splineTo(new Vector2d(-36.25,-12.5),Math.toRadians(0))
+                .splineToSplineHeading(new Pose2d(-27.25,-12.5),Math.toRadians(315))
+                .splineToConstantHeading(new Vector2d(-9.75,-13.5), Math.toRadians(315))
+                //TODO:Not turning properly. Need to fix
+                .addTemporalMarker(5, () -> {
                     sliderLeft.setPosition(1 - sliderPosUp);
                     sliderRight.setPosition(sliderPosUp);
                 })
-                .addDisplacementMarker(25, () -> {
+                .addTemporalMarker(7, () -> {
                     leftArm.setPosition(armPosUp);
                     rightArm.setPosition(armPosUp);
                 })
                 .build();
 
-        Trajectory toHigh3 = drive.trajectoryBuilder(toHigh2.end())
+        Trajectory toHigh2 = drive.trajectoryBuilder(toHigh1.end())
                 //Moves forward and deposits the cone
-                .back(2)
+                .back(5)
                 .addDisplacementMarker(() -> {
                     gripper.setPosition(0);
                 })
                 .build();
 
-        Trajectory toHigh4 = drive.trajectoryBuilder(toHigh3.end())
+        Trajectory toHigh3 = drive.trajectoryBuilder(toHigh2.end())
                 //Moves backwards to avoid hitting the junctions later
-                .forward(4)
+                .forward(6)
                 .build();
 
         //Setting up trajectory for cycle 1
-        Trajectory cycleOne1 = drive.trajectoryBuilder(toHigh4.end())
+        Trajectory cycleOne1 = drive.trajectoryBuilder(toHigh3.end())
                 //Moves to in front of the cone stack while setting arms to a little over the stack cones
                 .lineToLinearHeading(new Pose2d(-11.25,-50.25,Math.toRadians(90)))
                 .addTemporalMarker(1,()-> {
@@ -151,7 +151,6 @@ public class blueRight extends LinearOpMode {
                     leftArm.setPosition(armPosMedUp-0.025);
                     rightArm.setPosition((armPosMedUp-0.025));
                 })
-                //TODO: Mess with the speed of this forward
                 .build();
 
         Trajectory cycleOne4  = drive.trajectoryBuilder(cycleOne3.end())
@@ -272,30 +271,30 @@ public class blueRight extends LinearOpMode {
             telemetry.update();
 
             drive.followTrajectory(toHigh1);
+            drive.turn(315);
             drive.followTrajectory(toHigh2);
             drive.followTrajectory(toHigh3);
-            drive.followTrajectory(toHigh4);
 
             drive.followTrajectory(cycleOne1);
             drive.followTrajectory(cycleOne2);
-            sleep(500);
+            sleep(250);
             gripper.setPosition(gripClamped);
-            sleep(500);
+            sleep(250);
             drive.followTrajectory(cycleOne3);
             drive.followTrajectory(cycleOne4);
 
             drive.followTrajectory(cycleTwo1);
-            sleep(500);
+            sleep(250);
             drive.followTrajectory(cycleTwo2);
             drive.followTrajectory(cycleTwo3);
-            sleep(500);
+            sleep(250);
             gripper.setPosition(gripClamped);
-            sleep(500);
+            sleep(250);
             drive.followTrajectory(cycleTwo4);
             drive.followTrajectory(cycleTwo5);
-            sleep(500);
+            sleep(250);
             gripper.setPosition(0);
-            sleep(500);
+            sleep(250);
 
             if (park == 1) {
                 drive.followTrajectory(parkOne1);
