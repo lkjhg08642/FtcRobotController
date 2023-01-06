@@ -82,50 +82,41 @@ public class blueRight extends LinearOpMode {
         Pose2d startPose = new Pose2d(-64.75, -41, Math.toRadians(270));
         drive.setPoseEstimate(startPose);
         //setting up trajectory to deposit preload
-
         Trajectory toHigh1 = drive.trajectoryBuilder(startPose)
-                //Moves to the center of the field down and left of the high junction, while raising arms and slides
+                //Moves to the center left of the field and grips the cone
                 .addTemporalMarker(1, () ->{
                     gripper.setPosition(gripClamped);
                 })
-                .splineToSplineHeading(new Pose2d(-60.25, -16.25), Math.toRadians(270))
-                .splineTo(new Vector2d(-36.25,-12.5),Math.toRadians(0))
-                .splineTo(new Vector2d(-27.25,-12.5),Math.toRadians(45))
-                .splineTo(new Vector2d(-9.75,-13.5), Math.toRadians(45))
-                //TODO:Not turning properly. Need to fix
-                .addTemporalMarker(5, () -> {
+                .splineToLinearHeading(new Pose2d(-56.25, -14.25), Math.toRadians(270))
+                .build();
+        Trajectory toHigh2 = drive.trajectoryBuilder(toHigh1.end())
+                //Moves to the center of the field down and left of the high junction, while raising arms and slides
+                .lineToLinearHeading(new Pose2d(-12.75,-10.5, Math.toRadians(315)))
+                .addDisplacementMarker(5, () -> {
                     sliderLeft.setPosition(1 - sliderPosUp);
                     sliderRight.setPosition(sliderPosUp);
                 })
-                .addTemporalMarker(7, () -> {
+                .addDisplacementMarker(25, () -> {
                     leftArm.setPosition(armPosUp);
                     rightArm.setPosition(armPosUp);
                 })
                 .build();
-
-        Trajectory toHigh2 = drive.trajectoryBuilder(toHigh1.end())
+        Trajectory toHigh3 = drive.trajectoryBuilder(toHigh2.end())
                 //Moves forward and deposits the cone
-                .back(5)
+                .back(2)
                 .addDisplacementMarker(() -> {
                     gripper.setPosition(0);
                 })
                 .build();
-
-        Trajectory toHigh3 = drive.trajectoryBuilder(toHigh2.end())
+        Trajectory toHigh4 = drive.trajectoryBuilder(toHigh3.end())
                 //Moves backwards to avoid hitting the junctions later
-                .forward(6)
+                .forward(4)
                 .build();
-
         //Setting up trajectory for cycle 1
-        Trajectory cycleOne1 = drive.trajectoryBuilder(toHigh3.end())
+        Trajectory cycleOne1 = drive.trajectoryBuilder(toHigh4.end())
                 //Moves to in front of the cone stack while setting arms to a little over the stack cones
                 .lineToLinearHeading(new Pose2d(-11.25,-50.25,Math.toRadians(90)))
                 .addTemporalMarker(1,()-> {
-                    gripper.setPosition(0.15);
-                    leftArm.setPosition(armCyclePosUp);
-                    rightArm.setPosition(armCyclePosUp);
-                })
-                .addTemporalMarker(3,()->{
                     sliderLeft.setPosition(1 - sliderPosDn);
                     sliderRight.setPosition(sliderPosDn);
                 })
@@ -273,6 +264,7 @@ public class blueRight extends LinearOpMode {
             drive.followTrajectory(toHigh1);
             drive.followTrajectory(toHigh2);
             drive.followTrajectory(toHigh3);
+            drive.followTrajectory(toHigh4);
 
             drive.followTrajectory(cycleOne1);
             drive.followTrajectory(cycleOne2);
