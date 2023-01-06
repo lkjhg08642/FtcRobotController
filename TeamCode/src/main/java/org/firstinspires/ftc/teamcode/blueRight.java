@@ -90,8 +90,8 @@ public class blueRight extends LinearOpMode {
                 })
                 .splineToSplineHeading(new Pose2d(-60.25, -16.25), Math.toRadians(270))
                 .splineTo(new Vector2d(-36.25,-12.5),Math.toRadians(0))
-                .splineToSplineHeading(new Pose2d(-27.25,-12.5),Math.toRadians(315))
-                .splineToConstantHeading(new Vector2d(-9.75,-13.5), Math.toRadians(315))
+                .splineTo(new Vector2d(-27.25,-12.5),Math.toRadians(45))
+                .splineTo(new Vector2d(-9.75,-13.5), Math.toRadians(45))
                 //TODO:Not turning properly. Need to fix
                 .addTemporalMarker(5, () -> {
                     sliderLeft.setPosition(1 - sliderPosUp);
@@ -271,7 +271,6 @@ public class blueRight extends LinearOpMode {
             telemetry.update();
 
             drive.followTrajectory(toHigh1);
-            drive.turn(315);
             drive.followTrajectory(toHigh2);
             drive.followTrajectory(toHigh3);
 
