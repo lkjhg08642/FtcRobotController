@@ -170,8 +170,6 @@ public class blueRight extends LinearOpMode {
                     sliderRight.setPosition(sliderPosDn);
                 })
                 .lineToLinearHeading(new Pose2d(-11,-50.25,Math.toRadians(90)))
-
-                .back(2.25)
                 .addTemporalMarker(() -> {
                     leftArm.setPosition(0.8275);
                     rightArm.setPosition(0.8275);
