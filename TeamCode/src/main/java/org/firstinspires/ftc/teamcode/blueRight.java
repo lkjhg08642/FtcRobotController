@@ -44,7 +44,7 @@ public class blueRight extends LinearOpMode {
         double sliderPosDn = 0.05;
 
         double armPosUp = 0.5;
-        double armPosMedUp = 0.665;
+        double armPosMedUp = 0.66;
         double armLowPosUp = 0.76;
         double armCyclePosUp = 0.78;
         double armCyclePosDn = 0.82;
@@ -236,7 +236,7 @@ public class blueRight extends LinearOpMode {
                     sliderLeft.setPosition(1-sliderMedPosUp);
                     sliderRight.setPosition(sliderMedPosUp);
                 })
-                .splineTo(new Vector2d (-6.5,-37.75), Math.toRadians(40))
+                .splineTo(new Vector2d (-6.75,-38), Math.toRadians(40))
                 .addTemporalMarker(() -> {
                     gripper.setPosition(0);
                 })
