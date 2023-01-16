@@ -274,18 +274,18 @@ public class redLeft extends LinearOpMode {
                 .build();
 
         Trajectory parkTwo2 = drive.trajectoryBuilder(parkTwo1.end())
-                .lineToLinearHeading(new Pose2d(10.5,-37.75,Math.toRadians(90)))
+                .lineToLinearHeading(new Pose2d(12.5,-37.75,Math.toRadians(90)))
                 .build();
 
         Trajectory parkThree1 = drive.trajectoryBuilder(cycleThree.end())
                 .back(3)
-                .addDisplacementMarker(5,() -> {
+                .addDisplacementMarker(1,() -> {
                     leftArm.setPosition(armPosDn);
                     rightArm.setPosition(armPosDn);
                 })
                 .build();
         Trajectory parkThree2 = drive.trajectoryBuilder(parkThree1.end())
-                .addTemporalMarker(2,() -> {
+                .addDisplacementMarker(2,() -> {
                     sliderLeft.setPosition(1 - sliderPosDn);
                     sliderRight.setPosition(sliderPosDn);
                 })
