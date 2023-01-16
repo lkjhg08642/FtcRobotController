@@ -54,19 +54,6 @@ public class bruh_pealse extends LinearOpMode {
     }
 
     public static class FreightFrenzy extends OpenCvPipeline {
-        /*
-         * An enum to define position
-         */
-
-        public enum CapPosition {
-            CAPLEFT,
-            CAPMIDDLE,
-            CAPRIGHT
-        }
-
-        /*
-         * Some color constants
-         */
         static final Scalar BLUE = new Scalar(0, 0, 255);
 
         /*Point(x,y) is the place where the top left of the box is set!!*/
@@ -78,49 +65,19 @@ public class bruh_pealse extends LinearOpMode {
         static final int REGION_HEIGHT = 70;
 
 
-        int CAP_THRES = 124;
-
-
         Point region1_pointA = new Point(
                 REGION1_TOPLEFT_ANCHOR_POINT.x,
                 REGION1_TOPLEFT_ANCHOR_POINT.y);
         Point region1_pointB = new Point(
                 REGION1_TOPLEFT_ANCHOR_POINT.x + REGION_WIDTH,
                 REGION1_TOPLEFT_ANCHOR_POINT.y + REGION_HEIGHT);
-
-        /*
-         * Working variables
-         */
-        Mat region1_Cb, region2_Cb;
-        Mat YCrCb = new Mat();
-        Mat Cb = new Mat();
-        int avg1, avg2;
-
-        // Volatile since accessed by OpMode thread w/o synchronization
-        private volatile CapPosition position = CapPosition.CAPRIGHT;
-
-        /*
-         * This function takes the RGB frame, converts to YCrCb,
-         * and extracts the Cb channel to the 'Cb' variable
-         */
-        void inputToCb(Mat input) {
-            Imgproc.cvtColor(input, YCrCb, Imgproc.COLOR_RGB2YCrCb);
-            Core.extractChannel(YCrCb, Cb, 1);
-        }
-
         @Override
         public void init(Mat firstFrame) {
-            inputToCb(firstFrame);
 
-            region1_Cb = Cb.submat(new Rect(region1_pointA, region1_pointB));
         }
 
         @Override
         public Mat processFrame(Mat input) {
-            inputToCb(input);
-
-            avg1 = (int) Core.mean(region1_Cb).val[0];
-            avg2 = (int) Core.mean(region2_Cb).val[0];
 
             Imgproc.rectangle(
                     input, // Buffer to draw on
@@ -129,19 +86,7 @@ public class bruh_pealse extends LinearOpMode {
                     BLUE, // The color the rectangle is drawn in
                     2); // Thickness of the rectangle lines
 
-            position = CapPosition.CAPRIGHT; // Record our analysis
-            if (avg1 <= CAP_THRES && avg2 > CAP_THRES) {
-                position = CapPosition.CAPLEFT;
-            } else if (avg2 <= CAP_THRES && avg1 > CAP_THRES) {
-                position = CapPosition.CAPMIDDLE;
-            } else {
-                position = CapPosition.CAPRIGHT;
-            }
             return input;
-        }
-
-        public int getAnalysis() {
-            return avg1;
         }
     }
 }
