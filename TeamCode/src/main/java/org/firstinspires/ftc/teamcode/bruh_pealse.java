@@ -74,8 +74,8 @@ public class bruh_pealse extends LinearOpMode {
         static final Point REGION1_TOPLEFT_ANCHOR_POINT = new Point(65, 150);
 
         //how big box is
-        static final int REGION_WIDTH = 45;
-        static final int REGION_HEIGHT = 35;
+        static final int REGION_WIDTH = 50;
+        static final int REGION_HEIGHT = 70;
 
 
         int CAP_THRES = 124;
@@ -128,7 +128,7 @@ public class bruh_pealse extends LinearOpMode {
                     region1_pointB, // Second point which defines the rectangle
                     BLUE, // The color the rectangle is drawn in
                     2); // Thickness of the rectangle lines
-            
+
             position = CapPosition.CAPRIGHT; // Record our analysis
             if (avg1 <= CAP_THRES && avg2 > CAP_THRES) {
                 position = CapPosition.CAPLEFT;
