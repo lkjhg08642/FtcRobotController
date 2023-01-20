@@ -51,7 +51,7 @@ public class bruh_pealse extends LinearOpMode {
         waitForStart();
 
         if (opModeIsActive()) {
-
+            sleep(5000);
         }
     }
 
