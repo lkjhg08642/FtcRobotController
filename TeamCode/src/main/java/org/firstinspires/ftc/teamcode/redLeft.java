@@ -110,8 +110,6 @@ public class redLeft extends LinearOpMode {
                 .build();
 
 
-
-
         //Setting up trajectory for cycle 1
         TrajectorySequence cycleOne = drive.trajectorySequenceBuilder(toHigh.end())
                 .UNSTABLE_addTemporalMarkerOffset(1,()-> {
@@ -123,7 +121,8 @@ public class redLeft extends LinearOpMode {
                     sliderLeft.setPosition(1 - sliderPosDn);
                     sliderRight.setPosition(sliderPosDn);
                 })
-                .lineToLinearHeading(new Pose2d(11.25,-50.5,Math.toRadians(90)))
+                //11.25
+                .lineToLinearHeading(new Pose2d(11.75,-50.5,Math.toRadians(90)))
 
                 .back(3.5)
                 .addTemporalMarker(()-> {
@@ -170,7 +169,7 @@ public class redLeft extends LinearOpMode {
                     sliderLeft.setPosition(1 - sliderPosDn);
                     sliderRight.setPosition(sliderPosDn);
                 })
-                .lineToLinearHeading(new Pose2d(9,-50.25,Math.toRadians(90)))
+                .lineToLinearHeading(new Pose2d(11,-50.25,Math.toRadians(90)))
                 .addTemporalMarker(() -> {
                     leftArm.setPosition(0.8275);
                     rightArm.setPosition(0.8275);
@@ -214,7 +213,7 @@ public class redLeft extends LinearOpMode {
                     rightArm.setPosition(0.8);
                     gripper.setPosition(0.15);
                 })
-                .lineToLinearHeading(new Pose2d(9,-51,Math.toRadians(90)))
+                .lineToLinearHeading(new Pose2d(8,-51,Math.toRadians(90)))
 
                 .back(5)
                 .addTemporalMarker(()-> {
@@ -242,6 +241,7 @@ public class redLeft extends LinearOpMode {
                     sliderRight.setPosition(sliderMedPosUp);
                 })
                 .splineTo(new Vector2d (6,-35.5), Math.toRadians(135))
+                .back(1.5)
                 .addTemporalMarker(() -> {
                     gripper.setPosition(0);
                 })
@@ -262,7 +262,7 @@ public class redLeft extends LinearOpMode {
                     sliderLeft.setPosition(1 - sliderPosDn);
                     sliderRight.setPosition(sliderPosDn);
                 })
-                .lineToLinearHeading(new Pose2d(10.5,-59.5,Math.toRadians(90)))
+                .lineToLinearHeading(new Pose2d(10.5,-60,Math.toRadians(90)))
                 .build();
 
         Trajectory parkTwo1 = drive.trajectoryBuilder(cycleThree.end())
@@ -274,7 +274,7 @@ public class redLeft extends LinearOpMode {
                 .build();
 
         Trajectory parkTwo2 = drive.trajectoryBuilder(parkTwo1.end())
-                .lineToLinearHeading(new Pose2d(12.5,-37.75,Math.toRadians(90)))
+                .lineToLinearHeading(new Pose2d(12.5,-38.5,Math.toRadians(90)))
                 .build();
 
         Trajectory parkThree1 = drive.trajectoryBuilder(cycleThree.end())
