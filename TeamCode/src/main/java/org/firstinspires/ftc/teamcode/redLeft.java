@@ -122,7 +122,7 @@ public class redLeft extends LinearOpMode {
                     sliderRight.setPosition(sliderPosDn);
                 })
                 //11.25
-                .lineToLinearHeading(new Pose2d(11.75,-50.5,Math.toRadians(90)))
+                .lineToLinearHeading(new Pose2d(11.25,-50,Math.toRadians(90)))
 
                 .back(3.5)
                 .addTemporalMarker(()-> {
@@ -169,7 +169,7 @@ public class redLeft extends LinearOpMode {
                     sliderLeft.setPosition(1 - sliderPosDn);
                     sliderRight.setPosition(sliderPosDn);
                 })
-                .lineToLinearHeading(new Pose2d(11,-50.25,Math.toRadians(90)))
+                .lineToLinearHeading(new Pose2d(10.5,-50.25,Math.toRadians(90)))
                 .addTemporalMarker(() -> {
                     leftArm.setPosition(0.8275);
                     rightArm.setPosition(0.8275);
@@ -262,7 +262,7 @@ public class redLeft extends LinearOpMode {
                     sliderLeft.setPosition(1 - sliderPosDn);
                     sliderRight.setPosition(sliderPosDn);
                 })
-                .lineToLinearHeading(new Pose2d(10.5,-60,Math.toRadians(90)))
+                .lineToLinearHeading(new Pose2d(12.5,-60,Math.toRadians(90)))
                 .build();
 
         Trajectory parkTwo1 = drive.trajectoryBuilder(cycleThree.end())
@@ -359,7 +359,7 @@ public class redLeft extends LinearOpMode {
     }
 
     //More Camera Stuff
-    public static class Power_Play extends OpenCvPipeline {
+public static class Power_Play extends OpenCvPipeline {
         Mat mat = new Mat();
         double ROIVal;
 
@@ -369,7 +369,7 @@ public class redLeft extends LinearOpMode {
             Blue
         }
 
-        public Location location;
+        public Power_Play.Location location;
 
         static final Rect ROI = new Rect(
                 //new Point(45,30),
@@ -396,12 +396,12 @@ public class redLeft extends LinearOpMode {
             Scalar highBlue = new Scalar(255, 100, 50);
 
             Imgproc.cvtColor(input, mat, Imgproc.COLOR_RGBA2BGR);
-            Core.inRange(mat, lowGreen, highGreen, mat);
+            Core.inRange(mat, lowBlue, highBlue, mat);
             Mat subMat = mat.submat(ROI);
             ROIVal = Core.sumElems(subMat).val[0] / ROI.area() / 255;
 //            return mat;
             if (ROIVal > 0.3) {
-                location = Location.Green;
+                location = Power_Play.Location.Blue;
                 return mat;
             } else {
                 Imgproc.cvtColor(input, mat, Imgproc.COLOR_RGBA2BGR);
@@ -409,14 +409,14 @@ public class redLeft extends LinearOpMode {
                 Mat subMat1 = mat.submat(ROI);
                 ROIVal = Core.sumElems(subMat1).val[0] / ROI.area() / 255;
                 if (ROIVal > 0.3) {
-                    location = Location.Red;
+                    location = Power_Play.Location.Red;
                     return mat;
                 } else {
                     Imgproc.cvtColor(input, mat, Imgproc.COLOR_RGBA2BGR);
-                    Core.inRange(mat, lowBlue, highBlue, mat);
+                    Core.inRange(mat, lowGreen, highGreen, mat);
                     Mat subMat2 = mat.submat(ROI);
                     ROIVal = Core.sumElems(subMat2).val[0] / ROI.area() / 255;
-                    location = Location.Blue;
+                    location = Power_Play.Location.Green;
                     return mat;
                 }
             }

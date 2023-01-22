@@ -255,7 +255,7 @@ public class blueRight extends LinearOpMode {
                     sliderLeft.setPosition(1 - sliderPosDn);
                     sliderRight.setPosition(sliderPosDn);
                 })
-                .lineToLinearHeading(new Pose2d(-6,-14,Math.toRadians(90)))
+                .lineToLinearHeading(new Pose2d(-6,-14,Math.toRadians(0)))
                 .build();
 
         Trajectory parkTwo1 = drive.trajectoryBuilder(cycleThree.end())
@@ -293,7 +293,7 @@ public class blueRight extends LinearOpMode {
 
         if (opModeIsActive()) {
             //Color Detection
-            int park = 3;
+            int park = 2;
             sleep(500);
             telemetry.addData("roi color", pipeline.location);
             telemetry.addData("certainty percent", pipeline.ROIVal);
@@ -366,12 +366,12 @@ public class blueRight extends LinearOpMode {
             Scalar highBlue = new Scalar(255, 100, 50);
 
             Imgproc.cvtColor(input, mat, Imgproc.COLOR_RGBA2BGR);
-            Core.inRange(mat, lowGreen, highGreen, mat);
+            Core.inRange(mat, lowBlue, highBlue, mat);
             Mat subMat = mat.submat(ROI);
             ROIVal = Core.sumElems(subMat).val[0] / ROI.area() / 255;
 //            return mat;
             if (ROIVal > 0.3) {
-                location = Power_Play.Location.Green;
+                location = Power_Play.Location.Blue;
                 return mat;
             } else {
                 Imgproc.cvtColor(input, mat, Imgproc.COLOR_RGBA2BGR);
@@ -383,10 +383,10 @@ public class blueRight extends LinearOpMode {
                     return mat;
                 } else {
                     Imgproc.cvtColor(input, mat, Imgproc.COLOR_RGBA2BGR);
-                    Core.inRange(mat, lowBlue, highBlue, mat);
+                    Core.inRange(mat, lowGreen, highGreen, mat);
                     Mat subMat2 = mat.submat(ROI);
                     ROIVal = Core.sumElems(subMat2).val[0] / ROI.area() / 255;
-                    location = Power_Play.Location.Blue;
+                    location = Power_Play.Location.Green;
                     return mat;
                 }
             }
