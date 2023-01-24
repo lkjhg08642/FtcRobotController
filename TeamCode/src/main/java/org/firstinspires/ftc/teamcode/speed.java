@@ -19,6 +19,7 @@ public class speed extends LinearOpMode {
         sliderLeft = hardwareMap.servo.get("sliderLeft");
         sliderRight = hardwareMap.servo.get("sliderRight");
         Servo gripper = hardwareMap.servo.get("gripper");
+        Servo resetZero = hardwareMap.servo.get("sad");
         rightArm.setDirection(Servo.Direction.REVERSE);
 
         //Variables
@@ -34,14 +35,15 @@ public class speed extends LinearOpMode {
         double armCyclePosDn = 0.8;
 
         //Init Servo Position
-        sliderLeft.setPosition(1 - sliderPosDn);
-        sliderRight.setPosition(sliderPosDn);
-        leftArm.setPosition(armPosDn);
-        rightArm.setPosition(armPosDn);
-        gripper.setPosition(0);
+//        sliderLeft.setPosition(1 - sliderPosDn);
+//        sliderRight.setPosition(sliderPosDn);
+//        leftArm.setPosition(armPosDn);
+//        rightArm.setPosition(armPosDn);
+//        gripper.setPosition(0);
 
         waitForStart();
         while (opModeIsActive()) {
+            resetZero.setPosition(0);
 //           leftIntake.setPower(1);
 //           rightIntake.setPower(-1);
 //            sliderRight.setPosition(0);
