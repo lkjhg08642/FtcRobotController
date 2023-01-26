@@ -35,11 +35,11 @@ public class speed extends LinearOpMode {
         double armCyclePosDn = 0.8;
 
         //Init Servo Position
-//        sliderLeft.setPosition(1 - sliderPosDn);
-//        sliderRight.setPosition(sliderPosDn);
-//        leftArm.setPosition(armPosDn);
-//        rightArm.setPosition(armPosDn);
-//        gripper.setPosition(0);
+        sliderLeft.setPosition(1 - sliderPosDn);
+        sliderRight.setPosition(sliderPosDn);
+        leftArm.setPosition(armPosDn);
+        rightArm.setPosition(armPosDn);
+        gripper.setPosition(0);
 
         waitForStart();
         while (opModeIsActive()) {
