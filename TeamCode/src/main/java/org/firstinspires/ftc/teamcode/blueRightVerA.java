@@ -125,6 +125,7 @@ public class blueRightVerA extends LinearOpMode {
                 })
                 .lineToLinearHeading(new Pose2d(-9.5,-51,Math.toRadians(90)))
 
+                .waitSeconds(0.1)
                 .back(4.5)
                 .addTemporalMarker(()-> {
                     leftArm.setPosition(armCyclePosDn);
@@ -196,7 +197,7 @@ public class blueRightVerA extends LinearOpMode {
                     sliderLeft.setPosition(1 - sliderMedPosUp);
                     sliderRight.setPosition(sliderMedPosUp);
                 })
-                .lineToLinearHeading(new Pose2d(-6.75,-41.75, Math.toRadians(315)))
+                .lineToLinearHeading(new Pose2d(-6.75,-41.75, Math.toRadians(320)))
                 .waitSeconds(0.15)
                 .addTemporalMarker(() -> {
                     gripper.setPosition(0);
@@ -241,7 +242,7 @@ public class blueRightVerA extends LinearOpMode {
                     sliderLeft.setPosition(1 - sliderMedPosUp);
                     sliderRight.setPosition(sliderMedPosUp);
                 })
-                .lineToLinearHeading(new Pose2d(-7.25,-41.25, Math.toRadians(315)))
+                .lineToLinearHeading(new Pose2d(-7.25,-41.25, Math.toRadians(320)))
                 .waitSeconds(0.15)
                 .addTemporalMarker(() -> {
                     gripper.setPosition(0);
@@ -257,7 +258,7 @@ public class blueRightVerA extends LinearOpMode {
                     rightArm.setPosition(0.865);
                     gripper.setPosition(0.15);
                 })
-                .lineToLinearHeading(new Pose2d(-9.25,-51,Math.toRadians(90)))
+                .lineToLinearHeading(new Pose2d(-9.5,-51,Math.toRadians(90)))
               //decrease in terms of negative maybe ^
 
                 .back(6.75)
@@ -285,7 +286,7 @@ public class blueRightVerA extends LinearOpMode {
                     sliderLeft.setPosition(1-sliderMedPosUp);
                     sliderRight.setPosition(sliderMedPosUp);
                 })
-                .splineTo(new Vector2d (-6.5,-38.5), Math.toRadians(40))
+                .splineTo(new Vector2d (-6.5,-38.5), Math.toRadians(45))
                 .waitSeconds(0.15)
                 .addTemporalMarker(() -> {
                     gripper.setPosition(0);

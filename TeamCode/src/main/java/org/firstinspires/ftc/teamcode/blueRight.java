@@ -44,10 +44,10 @@ public class blueRight extends LinearOpMode {
         double sliderPosDn = 0.05;
 
         double armPosUp = 0.5;
-        double armPosMedUp = 0.625;
+        double armPosMedUp = 0.6425;
         double armLowPosUp = 0.76;
         double armPosDn = 0.056;
-        double armCyclePosUp = 0.8;
+        double armCyclePosUp = 0.825;
         double armCyclePosDn = 0.84;
         double gripClamped = 0.35;
 
@@ -142,7 +142,7 @@ public class blueRight extends LinearOpMode {
                 .forward(2.25)
                 .addTemporalMarker(() -> {
                     leftArm.setPosition(armPosMedUp+0.05);
-                    rightArm.setPosition((armPosMedUp+0.05));
+                    rightArm.setPosition(armPosMedUp+0.05);
                 })
 
                 .UNSTABLE_addTemporalMarkerOffset(1.5,()-> {

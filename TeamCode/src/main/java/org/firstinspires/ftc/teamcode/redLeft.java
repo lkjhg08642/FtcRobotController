@@ -44,11 +44,11 @@ public class redLeft extends LinearOpMode {
         double sliderPosDn = 0.05;
 
         double armPosUp = 0.5;
-        double armPosMedUp = 0.66;
-        double armLowPosUp = 0.7275;
-        double armCyclePosUp = 0.785;
-        double armCyclePosDn = 0.815;
-        double armPosDn = 0.012;
+        double armPosMedUp = 0.6425;
+        double armLowPosUp = 0.76;
+        double armPosDn = 0.056;
+        double armCyclePosUp = 0.8;
+        double armCyclePosDn = 0.84;
         double gripClamped = 0.35;
 
         OpenCvWebcam webcam;
@@ -90,18 +90,18 @@ public class redLeft extends LinearOpMode {
                     gripper.setPosition(gripClamped);
                 })
                 .splineToLinearHeading(new Pose2d(56.25, -14.25), Math.toRadians(90))
-                .UNSTABLE_addDisplacementMarkerOffset(10, () -> {
+                .UNSTABLE_addDisplacementMarkerOffset(5, () -> {
                     sliderLeft.setPosition(1 - sliderPosUp);
                     sliderRight.setPosition(sliderPosUp);
                 })
-                .UNSTABLE_addDisplacementMarkerOffset(20, () -> {
+                .UNSTABLE_addDisplacementMarkerOffset(10, () -> {
                     leftArm.setPosition(armPosUp);
                     rightArm.setPosition(armPosUp);
                 })
 
-                .lineToLinearHeading(new Pose2d(11.75,-10.5, Math.toRadians(225)))
+                .lineToLinearHeading(new Pose2d(11.75,-11.5, Math.toRadians(225)))
 
-                .back(2)
+                .back(3)
                 .addTemporalMarker(() -> {
                     gripper.setPosition(0);
                 })
@@ -141,8 +141,8 @@ public class redLeft extends LinearOpMode {
                 })
                 .forward(2.25)
                 .addTemporalMarker(() -> {
-                    leftArm.setPosition(armPosMedUp);
-                    rightArm.setPosition((armPosMedUp));
+                    leftArm.setPosition(armPosMedUp+0.025);
+                    rightArm.setPosition(armPosMedUp+0.025);
                 })
 
                 .UNSTABLE_addTemporalMarkerOffset(2,()-> {
@@ -162,23 +162,19 @@ public class redLeft extends LinearOpMode {
         TrajectorySequence cycleTwo = drive.trajectorySequenceBuilder(cycleOne.end())
                 .UNSTABLE_addDisplacementMarkerOffset(5,()-> {
                     gripper.setPosition(0.15);
-                    leftArm.setPosition(0.8);
-                    rightArm.setPosition(0.8);
+                    leftArm.setPosition(0.82);
+                    rightArm.setPosition(0.82);
                 })
                 .UNSTABLE_addDisplacementMarkerOffset(10,()->{
                     sliderLeft.setPosition(1 - sliderPosDn);
                     sliderRight.setPosition(sliderPosDn);
                 })
                 .lineToLinearHeading(new Pose2d(10.5,-50.25,Math.toRadians(90)))
-                .addTemporalMarker(() -> {
-                    leftArm.setPosition(0.8275);
-                    rightArm.setPosition(0.8275);
-                })
 
                 .back(3.75)
                 .addTemporalMarker(() -> {
-                    leftArm.setPosition(0.835);
-                    rightArm.setPosition(0.835);
+                    leftArm.setPosition(0.87);
+                    rightArm.setPosition(0.87);
                 })
                 .waitSeconds(0.1)
                 .addTemporalMarker(() -> {
@@ -196,7 +192,7 @@ public class redLeft extends LinearOpMode {
                     rightArm.setPosition(armPosUp);
                 })
 
-                .lineToLinearHeading(new Pose2d (9,-35.25, Math.toRadians(320)))
+                .lineToLinearHeading(new Pose2d (9,-34.25, Math.toRadians(320)))
                 .back(3)
                 .addTemporalMarker(() -> {
                     gripper.setPosition(0);
@@ -209,16 +205,16 @@ public class redLeft extends LinearOpMode {
                 .UNSTABLE_addDisplacementMarkerOffset(6,() -> {
                     sliderLeft.setPosition(1 - sliderPosDn);
                     sliderRight.setPosition(sliderPosDn);
-                    leftArm.setPosition(0.8);
-                    rightArm.setPosition(0.8);
+                    leftArm.setPosition(0.83);
+                    rightArm.setPosition(0.83);
                     gripper.setPosition(0.15);
                 })
                 .lineToLinearHeading(new Pose2d(8,-51,Math.toRadians(90)))
 
                 .back(5)
                 .addTemporalMarker(()-> {
-                    leftArm.setPosition(0.87);
-                    rightArm.setPosition(0.87);
+                    leftArm.setPosition(0.88);
+                    rightArm.setPosition(0.88);
                 })
 
                 .waitSeconds(0.1)
@@ -241,7 +237,6 @@ public class redLeft extends LinearOpMode {
                     sliderRight.setPosition(sliderMedPosUp);
                 })
                 .splineTo(new Vector2d (6,-35.5), Math.toRadians(135))
-                .back(1.5)
                 .addTemporalMarker(() -> {
                     gripper.setPosition(0);
                 })
