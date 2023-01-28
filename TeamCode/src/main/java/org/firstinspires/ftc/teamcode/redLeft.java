@@ -165,11 +165,11 @@ public class redLeft extends LinearOpMode {
                     leftArm.setPosition(0.82);
                     rightArm.setPosition(0.82);
                 })
-                .UNSTABLE_addDisplacementMarkerOffset(10,()->{
+                .lineToLinearHeading(new Pose2d(10.5,-50.25,Math.toRadians(90)))
+                .addTemporalMarker(()->{
                     sliderLeft.setPosition(1 - sliderPosDn);
                     sliderRight.setPosition(sliderPosDn);
                 })
-                .lineToLinearHeading(new Pose2d(10.5,-50.25,Math.toRadians(90)))
 
                 .back(3.75)
                 .addTemporalMarker(() -> {
