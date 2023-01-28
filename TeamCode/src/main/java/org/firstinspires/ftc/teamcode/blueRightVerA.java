@@ -125,7 +125,6 @@ public class blueRightVerA extends LinearOpMode {
                 })
                 .lineToLinearHeading(new Pose2d(-9.25,-51,Math.toRadians(90)))
 
-                .waitSeconds(0.1)
                 .back(4.5)
                 .addTemporalMarker(()-> {
                     leftArm.setPosition(armCyclePosDn);
@@ -170,9 +169,10 @@ public class blueRightVerA extends LinearOpMode {
                     sliderLeft.setPosition(1 - sliderPosDn);
                     sliderRight.setPosition(sliderPosDn);
                 })
-                .lineToLinearHeading(new Pose2d(-9.25,-51,Math.toRadians(90)))
-
+                //-50.25
+                .lineToLinearHeading(new Pose2d(-10,-48.25,Math.toRadians(90)))
                 .back(4.5)
+                .waitSeconds(0.1)
                 .addTemporalMarker(() -> {
                     leftArm.setPosition(0.87);
                     rightArm.setPosition(0.87);
@@ -181,7 +181,7 @@ public class blueRightVerA extends LinearOpMode {
                 .addTemporalMarker(() -> {
                     gripper.setPosition(gripClamped);
                 })
-                .waitSeconds(0.15)
+                .waitSeconds(0.125)
 
                 .addTemporalMarker(() -> {
                     sliderLeft.setPosition(1-sliderPosUp);
@@ -197,8 +197,8 @@ public class blueRightVerA extends LinearOpMode {
                     sliderLeft.setPosition(1 - sliderMedPosUp);
                     sliderRight.setPosition(sliderMedPosUp);
                 })
-                .lineToLinearHeading(new Pose2d(-6.75,-41.75, Math.toRadians(320)))
-                .waitSeconds(0.15)
+                .lineToLinearHeading(new Pose2d(-6.75,-41.75, Math.toRadians(315)))
+                .waitSeconds(0.25)
                 .addTemporalMarker(() -> {
                     gripper.setPosition(0);
                 })
@@ -215,7 +215,7 @@ public class blueRightVerA extends LinearOpMode {
                     rightArm.setPosition(0.83);
                     gripper.setPosition(0.15);
                 })
-                .lineToLinearHeading(new Pose2d(-9.25,-51,Math.toRadians(90)))
+                .lineToLinearHeading(new Pose2d(-10,-50.5,Math.toRadians(90)))
 
                 .back(5.5)
                 .addTemporalMarker(()-> {
@@ -227,7 +227,7 @@ public class blueRightVerA extends LinearOpMode {
                 .addTemporalMarker(() -> {
                     gripper.setPosition(gripClamped);
                 })
-                .waitSeconds(0.15)
+                .waitSeconds(0.1)
                 .addTemporalMarker(() -> {
                     sliderLeft.setPosition(1-sliderPosUp);
                     sliderRight.setPosition(sliderPosUp);
@@ -242,8 +242,8 @@ public class blueRightVerA extends LinearOpMode {
                     sliderLeft.setPosition(1 - sliderMedPosUp);
                     sliderRight.setPosition(sliderMedPosUp);
                 })
-                .lineToLinearHeading(new Pose2d(-7.25,-41.25, Math.toRadians(320)))
-                .waitSeconds(0.15)
+                .lineToLinearHeading(new Pose2d(-7.25,-41.25, Math.toRadians(315)))
+                .waitSeconds(0.25)
                 .addTemporalMarker(() -> {
                     gripper.setPosition(0);
                 })
@@ -254,13 +254,18 @@ public class blueRightVerA extends LinearOpMode {
                 .UNSTABLE_addDisplacementMarkerOffset(4,() -> {
                     sliderLeft.setPosition(1 - sliderPosDn);
                     sliderRight.setPosition(sliderPosDn);
-                    leftArm.setPosition(0.865);
-                    rightArm.setPosition(0.865);
+                    leftArm.setPosition(0.83);
+                    rightArm.setPosition(0.83);
                     gripper.setPosition(0.15);
                 })
-                .lineToLinearHeading(new Pose2d(-9.5,-51,Math.toRadians(90)))
+                //-10, -50.5
+                .lineToLinearHeading(new Pose2d(-10,-50.5,Math.toRadians(90)))
               //decrease in terms of negative maybe ^
 
+                .addTemporalMarker(()-> {
+                    leftArm.setPosition(0.865);
+                    rightArm.setPosition(0.865);
+                })
                 .back(6.75)
                 .waitSeconds(0.1)
                 .addTemporalMarker(()-> {
@@ -271,7 +276,7 @@ public class blueRightVerA extends LinearOpMode {
                 .addTemporalMarker(() -> {
                     gripper.setPosition(gripClamped);
                 })
-                .waitSeconds(0.15)
+                .waitSeconds(0.1)
                 .addTemporalMarker(() -> {
                     sliderLeft.setPosition(1-sliderPosUp);
                     sliderRight.setPosition(sliderPosUp);
