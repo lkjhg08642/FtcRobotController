@@ -28,7 +28,7 @@ public class pp_teleop extends OpMode {
     double armPosUp = 0.5;
     double armPosMedUp = 0.6425;
     double armLowPosUp = 0.76;
-    double armPosDn = 0.056;
+    double armPosDn = 0.0575;
 
     double gripTime = 0.6;
     double liftTime = 0.45;

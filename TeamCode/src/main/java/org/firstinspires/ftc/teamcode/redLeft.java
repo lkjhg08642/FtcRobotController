@@ -47,7 +47,7 @@ public class redLeft extends LinearOpMode {
         double armPosMedUp = 0.6425;
         double armLowPosUp = 0.76;
         double armPosDn = 0.056;
-        double armCyclePosUp = 0.8;
+        double armCyclePosUp = 0.805;
         double armCyclePosDn = 0.84;
         double gripClamped = 0.35;
 
@@ -79,7 +79,7 @@ public class redLeft extends LinearOpMode {
         rightArm.setPosition(armPosDn);
         gripper.setPosition(0);
 
-        Pose2d startPose = new Pose2d(64.25, -31.75, Math.toRadians(90));
+        Pose2d startPose = new Pose2d(64.5, -31.75, Math.toRadians(90));
         drive.setPoseEstimate(startPose);
 
 
@@ -99,7 +99,7 @@ public class redLeft extends LinearOpMode {
                     rightArm.setPosition(armPosUp);
                 })
 
-                .lineToLinearHeading(new Pose2d(11.75,-11.5, Math.toRadians(225)))
+                .lineToLinearHeading(new Pose2d(11,-10, Math.toRadians(225)))
 
                 .back(3)
                 .addTemporalMarker(() -> {
@@ -122,7 +122,7 @@ public class redLeft extends LinearOpMode {
                     sliderRight.setPosition(sliderPosDn);
                 })
                 //11.25
-                .lineToLinearHeading(new Pose2d(11.25,-50,Math.toRadians(90)))
+                .lineToLinearHeading(new Pose2d(10.5,-50,Math.toRadians(90)))
 
                 .back(3.5)
                 .addTemporalMarker(()-> {
@@ -141,15 +141,15 @@ public class redLeft extends LinearOpMode {
                 })
                 .forward(2.25)
                 .addTemporalMarker(() -> {
-                    leftArm.setPosition(armPosMedUp+0.025);
-                    rightArm.setPosition(armPosMedUp+0.025);
+                    leftArm.setPosition(armPosMedUp+0.05);
+                    rightArm.setPosition(armPosMedUp+0.05);
                 })
 
                 .UNSTABLE_addTemporalMarkerOffset(2,()-> {
                     sliderLeft.setPosition(1 - sliderMedPosUp);
                     sliderRight.setPosition(sliderMedPosUp);
                 })
-                .lineToLinearHeading(new Pose2d(7.5,-42.5,Math.toRadians(230)))
+                .lineToLinearHeading(new Pose2d(8,-42,Math.toRadians(230)))
                 .waitSeconds(0.15)
                 .addTemporalMarker(() -> {
                     gripper.setPosition(0);
@@ -165,7 +165,7 @@ public class redLeft extends LinearOpMode {
                     leftArm.setPosition(0.82);
                     rightArm.setPosition(0.82);
                 })
-                .lineToLinearHeading(new Pose2d(10.5,-50.25,Math.toRadians(90)))
+                .lineToLinearHeading(new Pose2d(10,-50.25,Math.toRadians(90)))
                 .addTemporalMarker(()->{
                     sliderLeft.setPosition(1 - sliderPosDn);
                     sliderRight.setPosition(sliderPosDn);
@@ -192,7 +192,7 @@ public class redLeft extends LinearOpMode {
                     rightArm.setPosition(armPosUp);
                 })
 
-                .lineToLinearHeading(new Pose2d (9,-34.25, Math.toRadians(320)))
+                .lineToLinearHeading(new Pose2d (8.5,-33.75, Math.toRadians(320)))
                 .back(3)
                 .addTemporalMarker(() -> {
                     gripper.setPosition(0);
@@ -209,7 +209,7 @@ public class redLeft extends LinearOpMode {
                     rightArm.setPosition(0.83);
                     gripper.setPosition(0.15);
                 })
-                .lineToLinearHeading(new Pose2d(8,-51,Math.toRadians(90)))
+                .lineToLinearHeading(new Pose2d(10,-51,Math.toRadians(90)))
 
                 .back(5)
                 .addTemporalMarker(()-> {
@@ -391,12 +391,12 @@ public static class Power_Play extends OpenCvPipeline {
             Scalar highBlue = new Scalar(255, 100, 50);
 
             Imgproc.cvtColor(input, mat, Imgproc.COLOR_RGBA2BGR);
-            Core.inRange(mat, lowBlue, highBlue, mat);
+            Core.inRange(mat, lowGreen, highGreen, mat);
             Mat subMat = mat.submat(ROI);
             ROIVal = Core.sumElems(subMat).val[0] / ROI.area() / 255;
 //            return mat;
             if (ROIVal > 0.3) {
-                location = Power_Play.Location.Blue;
+                location = Power_Play.Location.Green;
                 return mat;
             } else {
                 Imgproc.cvtColor(input, mat, Imgproc.COLOR_RGBA2BGR);
@@ -408,10 +408,10 @@ public static class Power_Play extends OpenCvPipeline {
                     return mat;
                 } else {
                     Imgproc.cvtColor(input, mat, Imgproc.COLOR_RGBA2BGR);
-                    Core.inRange(mat, lowGreen, highGreen, mat);
+                    Core.inRange(mat, lowBlue, highBlue, mat);
                     Mat subMat2 = mat.submat(ROI);
                     ROIVal = Core.sumElems(subMat2).val[0] / ROI.area() / 255;
-                    location = Power_Play.Location.Green;
+                    location = Power_Play.Location.Blue;
                     return mat;
                 }
             }
