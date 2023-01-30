@@ -23,12 +23,12 @@ public class pp_teleop extends OpMode {
     //Declaring Variables
     double sliderPosUp = 0.475;
     double sliderMedPosUp = 0.3;
-    double sliderPosDn = 0.05;
+    double sliderPosDn = 0.0525;
 
     double armPosUp = 0.5;
     double armPosMedUp = 0.6425;
     double armLowPosUp = 0.76;
-    double armPosDn = 0.0575;
+    double armPosDn = 0.055;
 
     double gripTime = 0.6;
     double liftTime = 0.45;
@@ -104,20 +104,20 @@ public class pp_teleop extends OpMode {
                     //Deciding for High,Middle or Low Junction
                     //High
                     lift = 3;
-                    gripper.setPosition(0.3);
+                    gripper.setPosition(0.295);
                     gripperTimer.reset();
                     liftState = LiftState.LIFT_SLIDES;
                 }
                 if (gamepad2.left_bumper){
                     //Low
                     lift = 2;
-                    gripper.setPosition(0.3);
+                    gripper.setPosition(0.295);
                     gripperTimer.reset();
                     liftState = LiftState.LIFT_SLIDES;
                 } else if (gamepad2.right_bumper){
                     //Low
                     lift = 1;
-                    gripper.setPosition(0.3);
+                    gripper.setPosition(0.295);
                     gripperTimer.reset();
                     liftState = LiftState.LIFT_SLIDES;
                 }
