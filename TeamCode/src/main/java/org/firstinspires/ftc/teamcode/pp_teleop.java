@@ -14,6 +14,7 @@ public class pp_teleop extends OpMode {
         LIFT_GRIPPER,
         LIFT_SLIDES,
         LIFT_ORMS,
+        STACK,
         LIFT_RELEASE,
         LIFT_ORMSDN,
         LIFT_SLIDESDN
@@ -28,13 +29,21 @@ public class pp_teleop extends OpMode {
     double armPosUp = 0.5;
     double armPosMedUp = 0.6425;
     double armLowPosUp = 0.76;
+<<<<<<< Updated upstream
     double armPosDn = 0.055;
+=======
+    double armPosDn = 0.056;
+    double armCyclePosUp = 0.8;
+    double armCyclePosDn = 0.84;
+    double gripClamped = 0.35;
+>>>>>>> Stashed changes
 
     double gripTime = 0.6;
     double liftTime = 0.45;
     double releaseTime = 0.4;
     double ormDnTime = 0.75;
     double lift = 1;
+    double stack = 0;
 
     ElapsedTime gripperTimer = new ElapsedTime();
     ElapsedTime slidesTimer = new ElapsedTime();
@@ -107,8 +116,7 @@ public class pp_teleop extends OpMode {
                     gripper.setPosition(0.295);
                     gripperTimer.reset();
                     liftState = LiftState.LIFT_SLIDES;
-                }
-                if (gamepad2.left_bumper){
+                } else if (gamepad2.left_bumper){
                     //Low
                     lift = 2;
                     gripper.setPosition(0.295);
@@ -120,6 +128,68 @@ public class pp_teleop extends OpMode {
                     gripper.setPosition(0.295);
                     gripperTimer.reset();
                     liftState = LiftState.LIFT_SLIDES;
+                } else if (gamepad2.y){
+                    sliderLeft.setPosition(1 - sliderPosUp);
+                    sliderRight.setPosition(sliderPosUp);
+                    stack = 5;
+                    slidesTimer.reset();
+                    liftState = LiftState.STACK;
+                } else if (gamepad2.x){
+                    sliderLeft.setPosition(1 - sliderPosUp);
+                    sliderRight.setPosition(sliderPosUp);
+                    stack = 4;
+                    slidesTimer.reset();
+                    liftState = LiftState.STACK;
+                } else if (gamepad2.a){
+                    sliderLeft.setPosition(1 - sliderPosUp);
+                    sliderRight.setPosition(sliderPosUp);
+                    stack = 3;
+                    slidesTimer.reset();
+                    liftState = LiftState.STACK;
+                } else if (gamepad2.b){
+                    sliderLeft.setPosition(1 - sliderPosUp);
+                    sliderRight.setPosition(sliderPosUp);
+                    stack = 2;
+                    slidesTimer.reset();
+                    liftState = LiftState.STACK;
+                }
+                break;
+            case STACK:
+                if (slidesTimer.seconds() >= liftTime) {
+                    if (stack == 5) {
+                        leftArm.setPosition(armCyclePosUp);
+                        rightArm.setPosition(armCyclePosUp);
+                    } else if (stack == 4) {
+                        leftArm.setPosition(0.82);
+                        rightArm.setPosition(0.82);
+                    } else if (stack == 3) {
+                        leftArm.setPosition(0.83);
+                        rightArm.setPosition(0.83);
+                    } else if (stack == 2) {
+                        leftArm.setPosition(0.865);
+                        rightArm.setPosition(0.865);
+                    }
+                    sliderLeft.setPosition(1 - sliderPosDn);
+                    sliderRight.setPosition(sliderPosDn);
+                    if (gamepad2.back){
+                        if (stack == 5) {
+                            leftArm.setPosition(armCyclePosDn);
+                            rightArm.setPosition(armCyclePosDn);
+                            liftState = LiftState.LIFT_GRIPPER;
+                        } else if (stack == 4) {
+                            leftArm.setPosition(0.87);
+                            rightArm.setPosition(0.87);
+                            liftState = LiftState.LIFT_GRIPPER;
+                        } else if (stack == 3) {
+                            leftArm.setPosition(0.88);
+                            rightArm.setPosition(0.88);
+                            liftState = LiftState.LIFT_GRIPPER;
+                        } else if (stack == 2) {
+                            leftArm.setPosition(0.89);
+                            rightArm.setPosition(0.89);
+                            liftState = LiftState.LIFT_GRIPPER;
+                        }
+                    }
                 }
                 break;
             case LIFT_SLIDES:
