@@ -3,12 +3,14 @@ package org.firstinspires.ftc.teamcode;
 import com.acmerobotics.roadrunner.geometry.Pose2d;
 import com.acmerobotics.roadrunner.geometry.Vector2d;
 import com.acmerobotics.roadrunner.trajectory.Trajectory;
+import com.acmerobotics.roadrunner.trajectory.constraints.TrajectoryVelocityConstraint;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
+import org.firstinspires.ftc.teamcode.drive.DriveConstants;
 import org.firstinspires.ftc.teamcode.drive.PenguinRobotConfig;
 import org.firstinspires.ftc.teamcode.trajectorysequence.TrajectorySequence;
 import org.opencv.core.Core;
@@ -50,7 +52,6 @@ public class blueRightVerA extends LinearOpMode {
         double armCyclePosUp = 0.801;
         double armCyclePosDn = 0.84;
         double gripClamped = 0.32;
-
         OpenCvWebcam webcam;
         Power_Play pipeline;
 
@@ -93,7 +94,7 @@ public class blueRightVerA extends LinearOpMode {
                     sliderLeft.setPosition(1 - sliderPosUp);
                     sliderRight.setPosition(sliderPosUp);
                 })
-                .UNSTABLE_addDisplacementMarkerOffset(8, () -> {
+                .UNSTABLE_addDisplacementMarkerOffset(25, () -> {
                     leftArm.setPosition(0.575);
                     rightArm.setPosition(0.575);
                 })
@@ -102,8 +103,8 @@ public class blueRightVerA extends LinearOpMode {
                     sliderRight.setPosition(sliderPosDn);
                 })
 
-                .lineToLinearHeading(new Pose2d(-12,-36.5,Math.toRadians(290)))
-                .turn(Math.toRadians(20))
+                .lineToConstantHeading(new Vector2d(-12.5,-36.5))
+                .turn(Math.toRadians(40))
                 .waitSeconds(0.075)
                 .addTemporalMarker(() -> {
                     gripper.setPosition(0);
@@ -258,8 +259,8 @@ public class blueRightVerA extends LinearOpMode {
                     gripper.setPosition(0.15);
                 })
                 //-10, -50.5
-                .lineToLinearHeading(new Pose2d(-12.25,-50.5,Math.toRadians(90)))
-              //decrease in terms of negative maybe ^
+                .lineToLinearHeading(new Pose2d(-12.5,-50.5,Math.toRadians(90)))
+                //decrease in terms of negative maybe ^
 
                 .back(7.75)
                 .waitSeconds(0.1)
@@ -294,19 +295,18 @@ public class blueRightVerA extends LinearOpMode {
                 .waitSeconds(0.1)
                 .build();
 
-        Trajectory parkOne1 = drive.trajectoryBuilder(cycleFour.end())
-                .back(5.5)
-                .addDisplacementMarker(5,() -> {
+        TrajectorySequence parkOne = drive.trajectorySequenceBuilder(cycleThree.end())
+                .UNSTABLE_addDisplacementMarkerOffset(3,() -> {
                     leftArm.setPosition(armPosDn);
                     rightArm.setPosition(armPosDn);
                 })
-                .build();
-        Trajectory parkOne2 = drive.trajectoryBuilder(parkOne1.end())
-                .addTemporalMarker(2,() -> {
+                .back(5.5)
+
+                .UNSTABLE_addDisplacementMarkerOffset(1,() -> {
                     sliderLeft.setPosition(1 - sliderPosDn);
                     sliderRight.setPosition(sliderPosDn);
                 })
-                .lineToLinearHeading(new Pose2d(-10,-24,Math.toRadians(0)))
+                .lineToLinearHeading(new Pose2d(-10,-14,Math.toRadians(0)))
                 .build();
 
         Trajectory parkTwo1 = drive.trajectoryBuilder(cycleFour.end())
@@ -364,11 +364,11 @@ public class blueRightVerA extends LinearOpMode {
             drive.followTrajectorySequence(cycleOne);
             drive.followTrajectorySequence(cycleTwo);
             drive.followTrajectorySequence(cycleThree);
-            drive.followTrajectorySequence(cycleFour);
-
+            if (park != 1) {
+                drive.followTrajectorySequence(cycleFour);
+            }
             if (park == 1) {
-                drive.followTrajectory(parkOne1);
-                drive.followTrajectory(parkOne2);
+                drive.followTrajectorySequence(parkOne);
             }
             else if (park == 2) {
                 drive.followTrajectory(parkTwo1);
