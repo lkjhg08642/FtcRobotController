@@ -40,6 +40,7 @@ public class pp_teleop extends OpMode {
     double ormDnTime = 0.75;
     double lift = 1;
     double stack = 0;
+    boolean stackCones = false;
 
     ElapsedTime gripperTimer = new ElapsedTime();
     ElapsedTime slidesTimer = new ElapsedTime();
@@ -100,10 +101,12 @@ public class pp_teleop extends OpMode {
     }
 
     public void loop() {
+        telemetry.addData("Lift State",liftState);
+        telemetry.addData("StackCones", stackCones);
         //Automated Outtaking
-
         switch (liftState) {
             case LIFT_GRIPPER:
+                telemetry.update();
                 // Waiting for some input
                 if (gamepad2.dpad_up){
                     //Deciding for High,Middle or Low Junction
@@ -151,7 +154,17 @@ public class pp_teleop extends OpMode {
                 }
                 break;
             case STACK:
+                telemetry.update();
                 if (slidesTimer.seconds() >= liftTime) {
+                    if (gamepad2.y){
+                        stack = 5;
+                    } else if (gamepad2.x){
+                        stack = 4;
+                    } else if (gamepad2.a){
+                        stack = 3;
+                    } else if (gamepad2.b){
+                        stack = 2;
+                    }
                     if (stack == 5) {
                         leftArm.setPosition(armCyclePosUp);
                         rightArm.setPosition(armCyclePosUp);
@@ -173,27 +186,32 @@ public class pp_teleop extends OpMode {
                             leftArm.setPosition(armCyclePosDn);
                             rightArm.setPosition(armCyclePosDn);
                             move(100,0.4);
+                            stackCones = true;
                             liftState = LiftState.LIFT_GRIPPER;
                         } else if (stack == 4) {
                             leftArm.setPosition(0.87);
                             rightArm.setPosition(0.87);
                             move(500,0.4);
+                            stackCones = true;
                             liftState = LiftState.LIFT_GRIPPER;
                         } else if (stack == 3) {
                             leftArm.setPosition(0.88);
                             rightArm.setPosition(0.88);
                             move(500,0.4);
+                            stackCones = true;
                             liftState = LiftState.LIFT_GRIPPER;
                         } else if (stack == 2) {
                             leftArm.setPosition(0.89);
                             rightArm.setPosition(0.89);
                             move(500,0.4);
+                            stackCones = true;
                             liftState = LiftState.LIFT_GRIPPER;
                         }
                     }
                 }
                 break;
             case LIFT_SLIDES:
+                telemetry.update();
                 if (gripperTimer.seconds() >= gripTime){
                     if (lift ==3){
                         sliderLeft.setPosition(1 - sliderPosUp);
@@ -210,6 +228,7 @@ public class pp_teleop extends OpMode {
                 }
                 break;
             case LIFT_ORMS:
+                telemetry.update();
                 if (slidesTimer.seconds() >= liftTime) {
                     if (lift == 3) {
                         leftArm.setPosition(armPosUp);
@@ -229,9 +248,17 @@ public class pp_teleop extends OpMode {
                 }
                 break;
             case LIFT_RELEASE:
-                if(gamepad2.dpad_down){
+                telemetry.update();
+                if (gamepad2.dpad_right) {
                     gripper.setPosition(0);
                     releaseTimer.reset();
+                    stackCones = true;
+                    liftState = LiftState.LIFT_ORMSDN;
+                }
+                else if (gamepad2.dpad_down) {
+                    gripper.setPosition(0);
+                    releaseTimer.reset();
+                    stackCones = false;
                     liftState = LiftState.LIFT_ORMSDN;
                 }
                 if (gamepad2.dpad_up){
@@ -252,18 +279,38 @@ public class pp_teleop extends OpMode {
                     leftArm.setPosition(armLowPosUp);
                     rightArm.setPosition(armLowPosUp);
                 }
+                if (gamepad2.y){
+                    stack = 5;
+                    liftState = LiftState.STACK;
+                } else if (gamepad2.x){
+                    stack = 4;
+                    liftState = LiftState.STACK;
+                } else if (gamepad2.a){
+                    stack = 3;
+                    liftState = LiftState.STACK;
+                } else if (gamepad2.b){
+                    stack = 2;
+                    liftState = LiftState.STACK;
+                }
                 break;
             case LIFT_ORMSDN:
+                telemetry.update();
                 if (releaseTimer.seconds() >= releaseTime){
-                    sliderLeft.setPosition(1 - sliderPosUp);
-                    sliderRight.setPosition(sliderPosUp);
-                    leftArm.setPosition(armPosDn);
-                    rightArm.setPosition(armPosDn);
-                    ormDnTimer.reset();
-                    liftState = LiftState.LIFT_SLIDESDN;
+                    if(stackCones == true){
+                        move(500,0.9);
+                        liftState = LiftState.STACK;
+                    }else {
+                        sliderLeft.setPosition(1 - sliderPosUp);
+                        sliderRight.setPosition(sliderPosUp);
+                        leftArm.setPosition(armPosDn);
+                        rightArm.setPosition(armPosDn);
+                        ormDnTimer.reset();
+                        liftState = LiftState.LIFT_SLIDESDN;
+                    }
                 }
                 break;
             case LIFT_SLIDESDN:
+                telemetry.update();
                 if (lift == 3){
                     if (ormDnTimer.seconds() >= ormDnTime){
                         sliderLeft.setPosition(1 - sliderPosDn);
@@ -310,16 +357,8 @@ public class pp_teleop extends OpMode {
             bottomRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x) * 0.6);
         }
         //Intaking Controls
-        if (gamepad2.a){
-            leftIntake.setPower(1);
-            rightIntake.setPower(-1);
-        }else if (gamepad2.b){
-            leftIntake.setPower(-1);
-            rightIntake.setPower(1);
-        }else{
-            leftIntake.setPower(-gamepad2.right_stick_y);
-            rightIntake.setPower(gamepad2.right_stick_y);
-        }
+        leftIntake.setPower(-gamepad2.right_stick_y);
+        rightIntake.setPower(gamepad2.right_stick_y);
     }
 
     public void move(int moveVal, double power){
@@ -341,6 +380,11 @@ public class pp_teleop extends OpMode {
         topRight.setPower(power);
         bottomLeft.setPower(power);
         bottomRight.setPower(power);
+
+        topLeft.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        topRight.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        bottomLeft.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        bottomRight.setMode(DcMotor.RunMode.RUN_TO_POSITION);
 
         topLeft.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         topRight.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
