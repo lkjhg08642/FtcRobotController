@@ -4,6 +4,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
@@ -56,10 +57,10 @@ public class pp_teleop extends OpMode {
     Servo sliderRight;
     Servo gripper;
 
-    DcMotor topLeft;
-    DcMotor bottomLeft;
-    DcMotor topRight;
-    DcMotor bottomRight;
+    DcMotorEx topLeft;
+    DcMotorEx bottomLeft;
+    DcMotorEx topRight;
+    DcMotorEx bottomRight;
 
     public void init() {
         gripperTimer.reset();
@@ -68,10 +69,10 @@ public class pp_teleop extends OpMode {
         ormDnTimer.reset();
 
         //Configuring Motors
-        topLeft = hardwareMap.dcMotor.get("topLeft");
-        bottomLeft = hardwareMap.dcMotor.get("bottomLeft");
-        topRight = hardwareMap.dcMotor.get("topRight");
-        bottomRight = hardwareMap.dcMotor.get("bottomRight");
+        topLeft = hardwareMap.get(DcMotorEx.class,"topLeft");
+        bottomLeft = hardwareMap.get(DcMotorEx.class,"bottomLeft");
+        topRight = hardwareMap.get(DcMotorEx.class,"topRight");
+        bottomRight = hardwareMap.get(DcMotorEx.class,"bottomRight");
 
         topRight.setDirection(DcMotor.Direction.REVERSE);
         bottomRight.setDirection(DcMotor.Direction.REVERSE);
@@ -175,8 +176,8 @@ public class pp_teleop extends OpMode {
                         leftArm.setPosition(0.83);
                         rightArm.setPosition(0.83);
                     } else if (stack == 2) {
-                        leftArm.setPosition(0.8625);
-                        rightArm.setPosition(0.8625);
+                        leftArm.setPosition(0.8605);
+                        rightArm.setPosition(0.8605);
                     }
                     sliderLeft.setPosition(1 - sliderPosDn);
                     sliderRight.setPosition(sliderPosDn);
@@ -185,25 +186,29 @@ public class pp_teleop extends OpMode {
                         if (stack == 5) {
                             leftArm.setPosition(armCyclePosDn);
                             rightArm.setPosition(armCyclePosDn);
-                            move(100,0.4);
+                            move(100,250);
+                            resetMotorBehavior();
                             stackCones = true;
                             liftState = LiftState.LIFT_GRIPPER;
                         } else if (stack == 4) {
                             leftArm.setPosition(0.87);
                             rightArm.setPosition(0.87);
-                            move(500,0.4);
+                            move(500,250);
+                            resetMotorBehavior();
                             stackCones = true;
                             liftState = LiftState.LIFT_GRIPPER;
                         } else if (stack == 3) {
                             leftArm.setPosition(0.88);
                             rightArm.setPosition(0.88);
-                            move(500,0.4);
+                            move(500,250);
+                            resetMotorBehavior();
                             stackCones = true;
                             liftState = LiftState.LIFT_GRIPPER;
                         } else if (stack == 2) {
                             leftArm.setPosition(0.89);
                             rightArm.setPosition(0.89);
-                            move(500,0.4);
+                            move(500,250);
+                            resetMotorBehavior();
                             stackCones = true;
                             liftState = LiftState.LIFT_GRIPPER;
                         }
@@ -254,8 +259,7 @@ public class pp_teleop extends OpMode {
                     releaseTimer.reset();
                     stackCones = true;
                     liftState = LiftState.LIFT_ORMSDN;
-                }
-                else if (gamepad2.dpad_down) {
+                } else if (gamepad2.dpad_down) {
                     gripper.setPosition(0);
                     releaseTimer.reset();
                     stackCones = false;
@@ -296,16 +300,30 @@ public class pp_teleop extends OpMode {
             case LIFT_ORMSDN:
                 telemetry.update();
                 if (releaseTimer.seconds() >= releaseTime){
-                    if(stackCones == true){
-                        move(500,0.9);
+                    if(stackCones == false){
+                        move(500,250);
+                        resetMotorBehavior();
                         liftState = LiftState.STACK;
-                    }else {
                         sliderLeft.setPosition(1 - sliderPosUp);
                         sliderRight.setPosition(sliderPosUp);
                         leftArm.setPosition(armPosDn);
                         rightArm.setPosition(armPosDn);
                         ormDnTimer.reset();
                         liftState = LiftState.LIFT_SLIDESDN;
+                    } else{
+                        if (gamepad2.y){
+                            stack = 5;
+                            liftState = LiftState.STACK;
+                        } else if (gamepad2.x){
+                            stack = 4;
+                            liftState = LiftState.STACK;
+                        } else if (gamepad2.a){
+                            stack = 3;
+                            liftState = LiftState.STACK;
+                        } else if (gamepad2.b){
+                            stack = 2;
+                            liftState = LiftState.STACK;
+                        }
                     }
                 }
                 break;
@@ -361,7 +379,7 @@ public class pp_teleop extends OpMode {
         rightIntake.setPower(gamepad2.right_stick_y);
     }
 
-    public void move(int moveVal, double power){
+    public void move(int moveVal, int power){
         topLeft.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         topLeft.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         topRight.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
@@ -376,16 +394,17 @@ public class pp_teleop extends OpMode {
         bottomLeft.setTargetPosition(bottomLeft.getCurrentPosition() + moveVal);
         bottomRight.setTargetPosition(bottomLeft.getCurrentPosition() + moveVal);
 
-        topLeft.setPower(power);
-        topRight.setPower(power);
-        bottomLeft.setPower(power);
-        bottomRight.setPower(power);
+        topLeft.setVelocity(power);
+        topRight.setVelocity(power);
+        bottomLeft.setVelocity(power);
+        bottomRight.setVelocity(power);
 
         topLeft.setMode(DcMotor.RunMode.RUN_TO_POSITION);
         topRight.setMode(DcMotor.RunMode.RUN_TO_POSITION);
         bottomLeft.setMode(DcMotor.RunMode.RUN_TO_POSITION);
         bottomRight.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-
+    }
+    public void resetMotorBehavior(){
         topLeft.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         topRight.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         bottomLeft.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
