@@ -39,3 +39,7 @@ dependencies {
 dependencies {
     implementation 'org.openftc:opencv-repackaged:4.5.3-B'
 }
+
+dependencies {
+    implementation 'org.openftc:apriltag:1.1.1'
+}
