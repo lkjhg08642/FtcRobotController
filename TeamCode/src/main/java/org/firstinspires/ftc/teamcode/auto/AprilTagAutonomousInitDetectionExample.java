@@ -54,9 +54,9 @@ public class AprilTagAutonomousInitDetectionExample extends LinearOpMode
 
     //int ID_TAG_OF_INTEREST = 18; // Tag ID 18 from the 36h11 family
 
-    int Left = 1;
-    int Middle = 2;
-    int Right = 3;
+    int Left = 0;
+    int Middle = 1;
+    int Right = 2;
 
     AprilTagDetection tagOfInterest = null;
 
@@ -64,7 +64,7 @@ public class AprilTagAutonomousInitDetectionExample extends LinearOpMode
     public void runOpMode()
     {
         int cameraMonitorViewId = hardwareMap.appContext.getResources().getIdentifier("cameraMonitorViewId", "id", hardwareMap.appContext.getPackageName());
-        camera = OpenCvCameraFactory.getInstance().createWebcam(hardwareMap.get(WebcamName.class, "Webcam 1"), cameraMonitorViewId);
+        camera = OpenCvCameraFactory.getInstance().createWebcam(hardwareMap.get(WebcamName.class, "webcam"), cameraMonitorViewId);
         aprilTagDetectionPipeline = new AprilTagDetectionPipeline(tagsize, fx, fy, cx, cy);
 
         camera.setPipeline(aprilTagDetectionPipeline);
@@ -73,7 +73,7 @@ public class AprilTagAutonomousInitDetectionExample extends LinearOpMode
             @Override
             public void onOpened()
             {
-                camera.startStreaming(800,448, OpenCvCameraRotation.UPRIGHT);
+                camera.startStreaming(800,448, OpenCvCameraRotation.UPSIDE_DOWN);
             }
 
             @Override
