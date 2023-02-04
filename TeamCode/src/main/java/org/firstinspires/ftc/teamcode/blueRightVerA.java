@@ -10,6 +10,7 @@ import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
+import org.firstinspires.ftc.teamcode.auto.AprilTagDetectionPipeline;
 import org.firstinspires.ftc.teamcode.drive.DriveConstants;
 import org.firstinspires.ftc.teamcode.drive.PenguinRobotConfig;
 import org.firstinspires.ftc.teamcode.trajectorysequence.TrajectorySequence;
@@ -19,14 +20,35 @@ import org.opencv.core.Point;
 import org.opencv.core.Rect;
 import org.opencv.core.Scalar;
 import org.opencv.imgproc.Imgproc;
+import org.openftc.apriltag.AprilTagDetection;
 import org.openftc.easyopencv.OpenCvCamera;
 import org.openftc.easyopencv.OpenCvCameraFactory;
 import org.openftc.easyopencv.OpenCvCameraRotation;
 import org.openftc.easyopencv.OpenCvPipeline;
 import org.openftc.easyopencv.OpenCvWebcam;
 
+import java.util.ArrayList;
+
 @Autonomous(name="Right Blue New")
 public class blueRightVerA extends LinearOpMode {
+
+    //April Tag Variables
+    final double FEET_PER_METER = 3.28084;
+    // Lens intrinsics
+    // UNITS ARE PIXELS
+    // NOTE: this calibration is for the C920 webcam at 800x448.
+    // You will need to do your own calibration for other configurations!
+    double fx = 578.272;
+    double fy = 578.272;
+    double cx = 402.145;
+    double cy = 221.506;
+    // UNITS ARE METERS
+    double tagsize = 0.166;
+    //int ID_TAG_OF_INTEREST = 18; // Tag ID 18 from the 36h11 family
+    int Left = 1;
+    int Middle = 2;
+    int Right = 3;
+
     public void runOpMode() {
         PenguinRobotConfig drive = new PenguinRobotConfig(hardwareMap);
 
@@ -53,25 +75,32 @@ public class blueRightVerA extends LinearOpMode {
         double armCyclePosDn = 0.84;
         double gripClamped = 0.32;
         OpenCvWebcam webcam;
-        Power_Play pipeline;
 
         //Pipline Setup
-        int cameraMonitorViewId = hardwareMap.appContext.getResources().getIdentifier("cameraMonitorViewId", "id", hardwareMap.appContext.getPackageName());
-        webcam = OpenCvCameraFactory.getInstance().createWebcam(hardwareMap.get(WebcamName.class, "webcam"), cameraMonitorViewId);
-        pipeline = new Power_Play();
-        webcam.setPipeline(pipeline);
+        OpenCvCamera camera;
+        AprilTagDetectionPipeline aprilTagDetectionPipeline;
 
-        webcam.setMillisecondsPermissionTimeout(2500); // Timeout for obtaining permission is configurable. Set before opening.
-        webcam.openCameraDeviceAsync(new OpenCvCamera.AsyncCameraOpenListener() {
+        AprilTagDetection tagOfInterest = null;
+        int cameraMonitorViewId = hardwareMap.appContext.getResources().getIdentifier("cameraMonitorViewId", "id", hardwareMap.appContext.getPackageName());
+        camera = OpenCvCameraFactory.getInstance().createWebcam(hardwareMap.get(WebcamName.class, "webcam"), cameraMonitorViewId);
+        aprilTagDetectionPipeline = new AprilTagDetectionPipeline(tagsize, fx, fy, cx, cy);
+
+        camera.setPipeline(aprilTagDetectionPipeline);
+        camera.openCameraDeviceAsync(new OpenCvCamera.AsyncCameraOpenListener()
+        {
             @Override
-            public void onOpened() {
-                webcam.startStreaming(320, 240, OpenCvCameraRotation.UPSIDE_DOWN);
+            public void onOpened()
+            {
+                camera.startStreaming(800,448, OpenCvCameraRotation.UPSIDE_DOWN);
             }
 
             @Override
-            public void onError(int errorCode) {
+            public void onError(int errorCode)
+            {
+
             }
         });
+            telemetry.setMsTransmissionInterval(50);
 
         //Init Servo Positions
         sliderLeft.setPosition(1);
@@ -296,13 +325,13 @@ public class blueRightVerA extends LinearOpMode {
                 .build();
 
         TrajectorySequence parkOne = drive.trajectorySequenceBuilder(cycleThree.end())
-                .UNSTABLE_addDisplacementMarkerOffset(3,() -> {
+                .UNSTABLE_addDisplacementMarkerOffset(0.15,() -> {
                     leftArm.setPosition(armPosDn);
                     rightArm.setPosition(armPosDn);
                 })
                 .back(5.5)
 
-                .UNSTABLE_addDisplacementMarkerOffset(1,() -> {
+                .UNSTABLE_addDisplacementMarkerOffset(3,() -> {
                     sliderLeft.setPosition(1 - sliderPosDn);
                     sliderRight.setPosition(sliderPosDn);
                 })
@@ -340,40 +369,72 @@ public class blueRightVerA extends LinearOpMode {
                 .lineToLinearHeading(new Pose2d(-12,-65,Math.toRadians(90)))
                 .build();
 
-        waitForStart();
+        while (!isStarted() && !isStopRequested()) {
+            ArrayList<AprilTagDetection> currentDetections = aprilTagDetectionPipeline.getLatestDetections();
+
+            if(currentDetections.size() != 0) {
+                boolean tagFound = false;
+
+                for(AprilTagDetection tag : currentDetections) {
+                    if(tag.id == Left || tag.id == Middle || tag.id == Right) {
+                        tagOfInterest = tag;
+                        tagFound = true;
+                        break;
+                    }
+                }
+
+                if(tagFound) {
+                    telemetry.addLine("Tag of interest is in sight!\n\nLocation data:");
+                    tagToTelemetry(tagOfInterest);
+                }
+                else {
+                    telemetry.addLine("Don't see tag of interest :(");
+
+                    if(tagOfInterest == null) {
+                        telemetry.addLine("(The tag has never been seen)");
+                    }
+                    else {
+                        telemetry.addLine("\nBut we HAVE seen the tag before; last seen at:");
+                        tagToTelemetry(tagOfInterest);
+                    }
+                }
+
+            }
+            else {
+                telemetry.addLine("Don't see tag of interest :(");
+
+                if(tagOfInterest == null) {
+                    telemetry.addLine("(The tag has never been seen)");
+                }
+                else {
+                    telemetry.addLine("\nBut we HAVE seen the tag before; last seen at:");
+                    tagToTelemetry(tagOfInterest);
+                }
+
+            }
+
+            telemetry.update();
+            sleep(20);
+        }
 
         if (opModeIsActive()) {
-            //Color Detection
-            int park = 3;
-            sleep(500);
-            telemetry.addData("roi color", pipeline.location);
-            telemetry.addData("certainty percent", pipeline.ROIVal);
-
-            telemetry.update();
-            if (pipeline.location == Power_Play.Location.Red) {
-                park = 1;
-            } else if (pipeline.location == Power_Play.Location.Green) {
-                park = 2;
-            } else if (pipeline.location == Power_Play.Location.Blue) {
-                park = 3;
-            }
-            telemetry.addData("Parking Location", park);
-            telemetry.update();
-
             drive.followTrajectorySequence(preload);
             drive.followTrajectorySequence(cycleOne);
             drive.followTrajectorySequence(cycleTwo);
             drive.followTrajectorySequence(cycleThree);
-            if (park != 1) {
+            telemetry.addData("id",tagOfInterest.id);
+            telemetry.update();
+            if (tagOfInterest.id != Left) {
                 drive.followTrajectorySequence(cycleFour);
             }
-            if (park == 1) {
+            if(tagOfInterest == null || tagOfInterest.id == Left) {
                 drive.followTrajectorySequence(parkOne);
             }
-            else if (park == 2) {
+            else if(tagOfInterest.id == Middle) {
                 drive.followTrajectory(parkTwo1);
                 drive.followTrajectory(parkTwo2);
-            }else if (park == 3){
+            }
+            else {
                 drive.followTrajectory(parkThree1);
                 drive.followTrajectory(parkThree2);
             }
@@ -381,68 +442,15 @@ public class blueRightVerA extends LinearOpMode {
     }
 
     //More Camera Stuff
-    public static class Power_Play extends OpenCvPipeline {
-        Mat mat = new Mat();
-        double ROIVal;
-
-        public enum Location {
-            Red,
-            Green,
-            Blue
-        }
-
-        public Location location;
-
-        static final Rect ROI = new Rect(
-                //new Point(45,30),
-                //new Point(120,200));
-
-                new Point(65, 150),
-                new Point(115, 220));
-
-        //320, 240
-
-
-        //new Point(200,35),
-        //new Point(300,200));
-        //bgr
-        @Override
-        public Mat processFrame(Mat input) {
-            Scalar lowRed = new Scalar(0, 0, 100);
-            Scalar highRed = new Scalar(80, 90, 255);
-
-            Scalar lowGreen = new Scalar(60, 90, 30);
-            Scalar highGreen = new Scalar(150, 225, 100);
-
-            Scalar lowBlue = new Scalar(120, 45, 10);
-            Scalar highBlue = new Scalar(255, 100, 50);
-
-            Imgproc.cvtColor(input, mat, Imgproc.COLOR_RGBA2BGR);
-            Core.inRange(mat, lowGreen, highGreen, mat);
-            Mat subMat = mat.submat(ROI);
-            ROIVal = Core.sumElems(subMat).val[0] / ROI.area() / 255;
-//            return mat;
-            if (ROIVal > 0.3) {
-                location = Location.Green;
-                return mat;
-            } else {
-                Imgproc.cvtColor(input, mat, Imgproc.COLOR_RGBA2BGR);
-                Core.inRange(mat, lowRed, highRed, mat);
-                Mat subMat1 = mat.submat(ROI);
-                ROIVal = Core.sumElems(subMat1).val[0] / ROI.area() / 255;
-                if (ROIVal > 0.3) {
-                    location = Location.Red;
-                    return mat;
-                } else {
-                    Imgproc.cvtColor(input, mat, Imgproc.COLOR_RGBA2BGR);
-                    Core.inRange(mat, lowBlue, highBlue, mat);
-                    Mat subMat2 = mat.submat(ROI);
-                    ROIVal = Core.sumElems(subMat2).val[0] / ROI.area() / 255;
-                    location = Location.Blue;
-                    return mat;
-                }
-            }
-        }
+    void tagToTelemetry(AprilTagDetection detection)
+    {
+        telemetry.addLine(String.format("\nDetected tag ID=%d", detection.id));
+        telemetry.addLine(String.format("Translation X: %.2f feet", detection.pose.x*FEET_PER_METER));
+        telemetry.addLine(String.format("Translation Y: %.2f feet", detection.pose.y*FEET_PER_METER));
+        telemetry.addLine(String.format("Translation Z: %.2f feet", detection.pose.z*FEET_PER_METER));
+        telemetry.addLine(String.format("Rotation Yaw: %.2f degrees", Math.toDegrees(detection.pose.yaw)));
+        telemetry.addLine(String.format("Rotation Pitch: %.2f degrees", Math.toDegrees(detection.pose.pitch)));
+        telemetry.addLine(String.format("Rotation Roll: %.2f degrees", Math.toDegrees(detection.pose.roll)));
     }
 }
 
