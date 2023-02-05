@@ -325,7 +325,7 @@ public class blueRightVerA extends LinearOpMode {
                 .build();
 
         TrajectorySequence parkOne = drive.trajectorySequenceBuilder(cycleThree.end())
-                .UNSTABLE_addDisplacementMarkerOffset(0.15,() -> {
+                .addTemporalMarker(() -> {
                     leftArm.setPosition(armPosDn);
                     rightArm.setPosition(armPosDn);
                 })
@@ -424,10 +424,10 @@ public class blueRightVerA extends LinearOpMode {
             drive.followTrajectorySequence(cycleThree);
             telemetry.addData("id",tagOfInterest.id);
             telemetry.update();
-            if (tagOfInterest.id != Left) {
+            if (tagOfInterest == null || tagOfInterest.id != Left) {
                 drive.followTrajectorySequence(cycleFour);
             }
-            if(tagOfInterest == null || tagOfInterest.id == Left) {
+            if(tagOfInterest.id == Left) {
                 drive.followTrajectorySequence(parkOne);
             }
             else if(tagOfInterest.id == Middle) {
