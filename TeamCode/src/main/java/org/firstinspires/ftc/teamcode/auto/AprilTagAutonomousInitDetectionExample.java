@@ -21,6 +21,7 @@
 
 package org.firstinspires.ftc.teamcode.auto;
 
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -32,7 +33,7 @@ import org.openftc.easyopencv.OpenCvCameraRotation;
 
 import java.util.ArrayList;
 
-@TeleOp(name = "1e3hrufew9fh")
+@Autonomous(name = "1e3hrufew9fh")
 public class AprilTagAutonomousInitDetectionExample extends LinearOpMode
 {
     OpenCvCamera camera;
@@ -163,9 +164,9 @@ public class AprilTagAutonomousInitDetectionExample extends LinearOpMode
             //trajectory
         }
 
+        if (opModeIsActive()) {
 
-        /* You wouldn't have this in your autonomous, this is just to prevent the sample from ending */
-        while (opModeIsActive()) {sleep(20);}
+        }
     }
 
     void tagToTelemetry(AprilTagDetection detection)

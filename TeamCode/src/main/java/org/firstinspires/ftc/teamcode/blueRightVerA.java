@@ -67,13 +67,13 @@ public class blueRightVerA extends LinearOpMode {
         double sliderMedPosUp = 0.3;
         double sliderPosDn = 0.05;
 
-        double armPosUp = 0.5;
-        double armPosMedUp = 0.6425;
-        double armLowPosUp = 0.76;
-        double armPosDn = 0.056;
-        double armCyclePosUp = 0.801;
-        double armCyclePosDn = 0.84;
-        double gripClamped = 0.32;
+        double armPosUp = 0.5+0.005;
+        double armPosMedUp = 0.6425+0.005;
+        double armLowPosUp = 0.76+0.005;
+        double armPosDn = 0.056+0.005;
+        double armCyclePosUp = 0.801+0.005;
+        double armCyclePosDn = 0.84+0.005;
+        double gripClamped = 0.32+0.005;
         OpenCvWebcam webcam;
 
         //Pipline Setup

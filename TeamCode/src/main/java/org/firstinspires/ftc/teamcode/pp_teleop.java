@@ -27,12 +27,12 @@ public class pp_teleop extends OpMode {
     double sliderMedPosUp = 0.3;
     double sliderPosDn = 0.0525;
 
-    double armPosUp = 0.5;
-    double armPosMedUp = 0.6425;
-    double armLowPosUp = 0.76;
-    double armPosDn = 0.056;
-    double armCyclePosUp = 0.8;
-    double armCyclePosDn = 0.84;
+    double armPosUp = 0.5+0.005;
+    double armPosMedUp = 0.6425+0.005;
+    double armLowPosUp = 0.76+0.005;
+    double armPosDn = 0.056+0.005;
+    double armCyclePosUp = 0.8+0.005;
+    double armCyclePosDn = 0.84+0.005;
     double gripOpen = 0.15;
 
     double gripTime = 0.6;
