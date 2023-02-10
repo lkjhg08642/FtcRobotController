@@ -237,7 +237,7 @@ public class blueRightVerA extends LinearOpMode {
 
         //Setting up trajectory for cycle 3
         TrajectorySequence cycleThree = drive.trajectorySequenceBuilder(cycleTwo.end())
-                .UNSTABLE_addDisplacementMarkerOffset(4,() -> {
+                .UNSTABLE_addDisplacementMarkerOffset(8,() -> {
                     sliderLeft.setPosition(1 - sliderPosDn);
                     sliderRight.setPosition(sliderPosDn);
                     leftArm.setPosition(0.8275);
@@ -280,7 +280,7 @@ public class blueRightVerA extends LinearOpMode {
                 .build();
 
         TrajectorySequence cycleFour = drive.trajectorySequenceBuilder(cycleThree.end())
-                .UNSTABLE_addDisplacementMarkerOffset(4,() -> {
+                .UNSTABLE_addDisplacementMarkerOffset(8,() -> {
                     sliderLeft.setPosition(1 - sliderPosDn);
                     sliderRight.setPosition(sliderPosDn);
                     leftArm.setPosition(0.86);
@@ -326,12 +326,15 @@ public class blueRightVerA extends LinearOpMode {
 
         TrajectorySequence parkOne = drive.trajectorySequenceBuilder(cycleThree.end())
                 .addTemporalMarker(() -> {
+                    sliderLeft.setPosition(1 - sliderPosUp);
+                    sliderRight.setPosition(sliderPosUp);
+                })
+                .addTemporalMarker(2,() -> {
                     leftArm.setPosition(armPosDn);
                     rightArm.setPosition(armPosDn);
                 })
                 .back(5.5)
-
-                .UNSTABLE_addDisplacementMarkerOffset(3,() -> {
+                .UNSTABLE_addTemporalMarkerOffset(7,() -> {
                     sliderLeft.setPosition(1 - sliderPosDn);
                     sliderRight.setPosition(sliderPosDn);
                 })
