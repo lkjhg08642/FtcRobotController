@@ -282,16 +282,12 @@ public class blueRightVerB extends LinearOpMode {
                 })
                 .forward(2.25)
                 .addTemporalMarker(() -> {
-                    leftArm.setPosition(armLowPosUp);
-                    rightArm.setPosition(armLowPosUp);
+                    leftArm.setPosition(armPosUp);
+                    rightArm.setPosition(armPosUp);
                 })
 
-                .UNSTABLE_addDisplacementMarkerOffset(3,() -> {
-                    sliderLeft.setPosition(1-sliderMedPosUp);
-                    sliderRight.setPosition(sliderMedPosUp);
-                })
-                .splineTo(new Vector2d (-8.5,-37.5), Math.toRadians(45))
-                .waitSeconds(0.1)
+                .lineToLinearHeading(new Pose2d (-9,-35, Math.toRadians(220)))
+                .waitSeconds(0.075)
                 .addTemporalMarker(() -> {
                     gripper.setPosition(0);
                 })
