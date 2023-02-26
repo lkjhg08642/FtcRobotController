@@ -23,7 +23,7 @@ public class pp_teleop extends OpMode {
     LiftState liftState = LiftState.LIFT_GRIPPER;
 
     //Declaring Variables
-    double sliderPosUp = 0.475;
+    double sliderPosUp = 0.48;
     double sliderMedPosUp = 0.3;
     double sliderPosDn = 0.0525;
 
