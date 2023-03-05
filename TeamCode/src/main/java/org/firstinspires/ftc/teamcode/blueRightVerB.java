@@ -58,7 +58,7 @@ public class blueRightVerB extends LinearOpMode {
         double sliderMedPosUp = 0.3;
         double sliderPosDn = 0.05;
 
-        double armPosUp = 0.5+0.0075;
+        double armPosUp = 0.5+0.01;
         double armPosDn = 0.056+0.005;
         double armLowPosUp = 0.76+0.005;
         double armCyclePosUp = 0.8;
@@ -118,8 +118,8 @@ public class blueRightVerB extends LinearOpMode {
                     rightArm.setPosition(armPosUp);
                 })
 
-                .lineToConstantHeading(new Vector2d (-6.5,-35))
-                .turn(Math.toRadians(-50))
+                .lineToConstantHeading(new Vector2d (-10.5,-34.5))
+                .turn(Math.toRadians(-43))
                 .addTemporalMarker(() -> {
                     gripper.setPosition(0);
                 })
@@ -161,7 +161,7 @@ public class blueRightVerB extends LinearOpMode {
                     rightArm.setPosition(armPosUp);
                 })
 
-                .lineToLinearHeading(new Pose2d (-6.5,-34.25, Math.toRadians(217)))
+                .lineToLinearHeading(new Pose2d (-10.5,-34, Math.toRadians(217)))
                 .waitSeconds(0.075)
                 .addTemporalMarker(() -> {
                     gripper.setPosition(0);
@@ -202,7 +202,7 @@ public class blueRightVerB extends LinearOpMode {
                     rightArm.setPosition(armPosUp);
                 })
 
-                .lineToLinearHeading(new Pose2d (-6.5,-34.25, Math.toRadians(217)))
+                .lineToLinearHeading(new Pose2d (-10.5,-34, Math.toRadians(217)))
                 .waitSeconds(0.075)
                 .addTemporalMarker(() -> {
                     gripper.setPosition(0);
@@ -244,7 +244,7 @@ public class blueRightVerB extends LinearOpMode {
                 })
 
 
-                .lineToLinearHeading(new Pose2d (-6.5,-34.25, Math.toRadians(217)))
+                .lineToLinearHeading(new Pose2d (-10.5,-34, Math.toRadians(217)))
                 .waitSeconds(0.075)
                 .addTemporalMarker(() -> {
                     gripper.setPosition(0);
@@ -285,7 +285,7 @@ public class blueRightVerB extends LinearOpMode {
                     rightArm.setPosition(armPosUp);
                 })
 
-                .lineToLinearHeading(new Pose2d (-6.5,-34.25, Math.toRadians(217)))
+                .lineToLinearHeading(new Pose2d (-10.5,-34, Math.toRadians(217)))
                 .waitSeconds(0.075)
                 .addTemporalMarker(() -> {
                     gripper.setPosition(0);
