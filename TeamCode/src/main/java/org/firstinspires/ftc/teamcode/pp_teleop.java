@@ -23,16 +23,16 @@ public class pp_teleop extends OpMode {
     LiftState liftState = LiftState.LIFT_GRIPPER;
 
     //Declaring Variables
-    double sliderPosUp = 0.48;
-    double sliderMedPosUp = 0.3;
-    double sliderPosDn = 0.0525;
+    double sliderPosUp = 0.475;
+    double sliderMedPosUp = 0.33;
+    double sliderPosDn = 0.05;
 
-    double armPosUp = 0.5+0.005;
-    double armPosMedUp = 0.6425+0.005;
-    double armLowPosUp = 0.76+0.005;
-    double armPosDn = 0.056+0.005;
-    double armCyclePosUp = 0.8+0.005;
-    double armCyclePosDn = 0.84+0.005;
+    double armPosUp = 0.545;
+    double armPosMedUp = 0.6725+0.005;
+    double armLowPosUp = 0.76+0.035;
+    double armPosDn = 0.056+0.035;
+    double armCyclePosUp = 0.83;
+    double armCyclePosDn = 0.87;
     double gripOpen = 0.15;
 
     double gripTime = 0.6;
@@ -42,6 +42,7 @@ public class pp_teleop extends OpMode {
     double lift = 1;
     double stack = 0;
     boolean stackCones = false;
+
 
     ElapsedTime gripperTimer = new ElapsedTime();
     ElapsedTime slidesTimer = new ElapsedTime();
