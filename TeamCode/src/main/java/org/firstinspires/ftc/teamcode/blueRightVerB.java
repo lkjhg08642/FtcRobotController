@@ -118,8 +118,12 @@ public class blueRightVerB extends LinearOpMode {
                     rightArm.setPosition(armPosUp);
                 })
 //-9, 32.5
-                .lineToConstantHeading(new Vector2d (-8,-33))
+                .lineToConstantHeading(new Vector2d (-7.5,-32.75))
                 .turn(Math.toRadians(-43))
+                .addTemporalMarker(() -> {
+                    leftArm.setPosition(armPosUp+0.0125);
+                    rightArm.setPosition(armPosUp+0.0125);
+                })
                 .addTemporalMarker(() -> {
                     gripper.setPosition(0);
                 })
@@ -131,8 +135,8 @@ public class blueRightVerB extends LinearOpMode {
         TrajectorySequence cycleOne = drive.trajectorySequenceBuilder(preload.end())
                 .UNSTABLE_addTemporalMarkerOffset(1,()-> {
                     gripper.setPosition(0.15);
-                    leftArm.setPosition(armCyclePosUp);
-                    rightArm.setPosition(armCyclePosUp);
+                    leftArm.setPosition(armCyclePosUp+0.01);
+                    rightArm.setPosition(armCyclePosUp+0.01);
                 })
                 .UNSTABLE_addDisplacementMarkerOffset(5,()->{
                     sliderLeft.setPosition(1 - sliderPosDn);
@@ -141,29 +145,27 @@ public class blueRightVerB extends LinearOpMode {
                 //-9.25
                 .lineToLinearHeading(new Pose2d(-10,-48,Math.toRadians(90)))
 
-                .back(5)
+                .back(4.5)
                 .addTemporalMarker(()-> {
-                    leftArm.setPosition(armCyclePosDn);
-                    rightArm.setPosition(armCyclePosDn);
+                    leftArm.setPosition(armCyclePosDn+0.01);
+                    rightArm.setPosition(armCyclePosDn+0.01);
                 })
                 .waitSeconds(0.1)
                 .addTemporalMarker(() -> {
                     gripper.setPosition(gripClamped);
                 })
-                .waitSeconds(0.1)
+                .waitSeconds(0.125)
                 .addTemporalMarker(() -> {
                     sliderLeft.setPosition(1-sliderPosUp);
                     sliderRight.setPosition(sliderPosUp);
                 })
-                .forward(2.25)
-                .addTemporalMarker(() -> {
+                .UNSTABLE_addDisplacementMarkerOffset(1,() -> {
                     leftArm.setPosition(armPosUp);
                     rightArm.setPosition(armPosUp);
                 })
-
-                .lineToConstantHeading(new Vector2d(-12,-46))
-                .lineToLinearHeading(new Pose2d (-9,-32.5, Math.toRadians(217)))
-                .waitSeconds(0.075)
+                .lineToConstantHeading(new Vector2d(-11,-47))
+                .lineToLinearHeading(new Pose2d (-8.65,-32.35, Math.toRadians(218)))
+                .waitSeconds(0.05)
                 .addTemporalMarker(() -> {
                     gripper.setPosition(0);
                 })
@@ -174,15 +176,15 @@ public class blueRightVerB extends LinearOpMode {
         TrajectorySequence cycleTwo = drive.trajectorySequenceBuilder(cycleOne.end())
                 .UNSTABLE_addDisplacementMarkerOffset(1,()-> {
                     gripper.setPosition(0.15);
-                    leftArm.setPosition(0.8375);
-                    rightArm.setPosition(0.8375);
+                    leftArm.setPosition(0.8425);
+                    rightArm.setPosition(0.8425);
                 })
                 .UNSTABLE_addDisplacementMarkerOffset(5,()->{
                     sliderLeft.setPosition(1 - sliderPosDn);
                     sliderRight.setPosition(sliderPosDn);
                 })
-                .lineToLinearHeading(new Pose2d(-9.5,-50.25,Math.toRadians(90)))
-                .back(4)
+                .lineToLinearHeading(new Pose2d(-9.85,-50.25,Math.toRadians(90)))
+                .back(4.5)
                 .waitSeconds(0.1)
                 .addTemporalMarker(() -> {
                     leftArm.setPosition(0.9);
@@ -197,16 +199,13 @@ public class blueRightVerB extends LinearOpMode {
                     sliderLeft.setPosition(1-sliderPosUp);
                     sliderRight.setPosition(sliderPosUp);
                 })
-                .forward(2.25)
-                .addTemporalMarker(() -> {
+                .UNSTABLE_addDisplacementMarkerOffset(1,() -> {
                     leftArm.setPosition(armPosUp);
                     rightArm.setPosition(armPosUp);
                 })
-
-                .lineToConstantHeading(new Vector2d(-12,-46))
-                .lineToLinearHeading(new Pose2d (-9,-32.5, Math.toRadians(217)))
-
-                .waitSeconds(0.075)
+                .lineToConstantHeading(new Vector2d(-11,-47))
+                .lineToLinearHeading(new Pose2d (-8.65,-32.35, Math.toRadians(217)))
+                .waitSeconds(0.05)
                 .addTemporalMarker(() -> {
                     gripper.setPosition(0);
                 })
@@ -223,12 +222,12 @@ public class blueRightVerB extends LinearOpMode {
                     rightArm.setPosition(0.8575);
                     gripper.setPosition(0.15);
                 })
-                .lineToLinearHeading(new Pose2d(-9.5,-50.5,Math.toRadians(90)))
+                .lineToLinearHeading(new Pose2d(-9.85,-50.5,Math.toRadians(90)))
 
                 .back(4.75)
                 .addTemporalMarker(()-> {
-                    leftArm.setPosition(0.915);
-                    rightArm.setPosition(0.915);
+                    leftArm.setPosition(0.9175);
+                    rightArm.setPosition(0.9175);
                 })
 
                 .waitSeconds(0.1)
@@ -240,14 +239,12 @@ public class blueRightVerB extends LinearOpMode {
                     sliderLeft.setPosition(1-sliderPosUp);
                     sliderRight.setPosition(sliderPosUp);
                 })
-                .forward(3.25)
-                .addTemporalMarker(() -> {
+                .UNSTABLE_addDisplacementMarkerOffset(2,() -> {
                     leftArm.setPosition(armPosUp);
                     rightArm.setPosition((armPosUp));
                 })
-
-                .lineToConstantHeading(new Vector2d(-12,-46))
-                .lineToLinearHeading(new Pose2d (-9,-32.5, Math.toRadians(217)))
+                .lineToConstantHeading(new Vector2d(-11,-47))
+                .lineToLinearHeading(new Pose2d (-8.65,-32.35, Math.toRadians(217)))
                 .waitSeconds(0.075)
                 .addTemporalMarker(() -> {
                     gripper.setPosition(0);
@@ -264,14 +261,14 @@ public class blueRightVerB extends LinearOpMode {
                     gripper.setPosition(0.15);
                 })
                 //-10, -50.5
-                .lineToLinearHeading(new Pose2d(-9.25,-50.5,Math.toRadians(90)))
+                .lineToLinearHeading(new Pose2d(-9.85,-50.5,Math.toRadians(90)))
                 //decrease in terms of negative maybe ^
 
-                .back(6.75)
+                .back(5)
                 .waitSeconds(0.1)
                 .addTemporalMarker(()-> {
-                    leftArm.setPosition(0.93);
-                    rightArm.setPosition(0.93);
+                    leftArm.setPosition(0.94);
+                    rightArm.setPosition(0.94);
                 })
                 .waitSeconds(0.1)
                 .addTemporalMarker(() -> {
@@ -282,14 +279,12 @@ public class blueRightVerB extends LinearOpMode {
                     sliderLeft.setPosition(1-sliderPosUp);
                     sliderRight.setPosition(sliderPosUp);
                 })
-                .forward(2.25)
-                .addTemporalMarker(() -> {
+                .UNSTABLE_addDisplacementMarkerOffset(2,() -> {
                     leftArm.setPosition(armPosUp);
                     rightArm.setPosition(armPosUp);
                 })
-
-                .lineToConstantHeading(new Vector2d(-12,-46))
-                .lineToLinearHeading(new Pose2d (-9,-32.5, Math.toRadians(217)))
+                .lineToConstantHeading(new Vector2d(-11,-47))
+                .lineToLinearHeading(new Pose2d (-8.65,-32.35, Math.toRadians(217)))
                 .waitSeconds(0.075)
                 .addTemporalMarker(() -> {
                     gripper.setPosition(0);
@@ -326,7 +321,7 @@ public class blueRightVerB extends LinearOpMode {
                     sliderLeft.setPosition(1 - sliderPosDn);
                     sliderRight.setPosition(sliderPosDn);
                 })
-                .lineToLinearHeading(new Pose2d(-12,-40,Math.toRadians(270)))
+                .splineTo(new Vector2d(-12,-40),Math.toRadians(270))
                 .build();
 
         Trajectory parkThree1 = drive.trajectoryBuilder(cycleFour.end())
