@@ -108,18 +108,18 @@ public class blueRightVerB extends LinearOpMode {
                 .UNSTABLE_addDisplacementMarkerOffset(0.5, () ->{
                     gripper.setPosition(gripClamped);
                 })
-                .splineToConstantHeading(new Vector2d(-62, -38), Math.toRadians(270))
-                .UNSTABLE_addDisplacementMarkerOffset(1, () -> {
+                .lineToLinearHeading(new Pose2d(-62, -38, Math.toRadians(270)))
+                .UNSTABLE_addDisplacementMarkerOffset(5, () -> {
                     sliderLeft.setPosition(1 - sliderPosUp);
                     sliderRight.setPosition(sliderPosUp);
                 })
                 .UNSTABLE_addDisplacementMarkerOffset(25, () -> {
-                    leftArm.setPosition(armPosUp);
-                    rightArm.setPosition(armPosUp);
+                    leftArm.setPosition(0.475);
+                    rightArm.setPosition(0.475);
                 })
-//-7.5,-32.75
-                .splineToConstantHeading(new Vector2d (-8,-34.25),Math.toRadians(270))
-                .lineToLinearHeading(new Pose2d(-7.5,-32.75,Math.toRadians(227)))
+//-9, 32.5
+                .lineToConstantHeading(new Vector2d (-7.5,-32.75))
+                .turn(Math.toRadians(-43))
                 .addTemporalMarker(() -> {
                     leftArm.setPosition(armPosUp+0.0125);
                     rightArm.setPosition(armPosUp+0.0125);
@@ -281,7 +281,7 @@ public class blueRightVerB extends LinearOpMode {
                     rightArm.setPosition(armPosUp);
                 })
                 .lineToConstantHeading(new Vector2d(-11,-47))
-                .lineToLinearHeading(new Pose2d (-10,-32.35, Math.toRadians(217)))
+                .lineToLinearHeading(new Pose2d (-8.65,-32.25, Math.toRadians(217)))
                 .waitSeconds(0.075)
                 .addTemporalMarker(() -> {
                     gripper.setPosition(0);
@@ -315,7 +315,7 @@ public class blueRightVerB extends LinearOpMode {
                     sliderLeft.setPosition(1 - sliderPosDn);
                     sliderRight.setPosition(sliderPosDn);
                 })
-                .splineTo(new Vector2d(-12,-40),Math.toRadians(270))
+                .splineTo(new Vector2d(-12,-40),Math.toRadians(90))
                 .build();
 
         Trajectory parkThree1 = drive.trajectoryBuilder(cycleFour.end())
