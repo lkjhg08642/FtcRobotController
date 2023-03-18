@@ -114,8 +114,8 @@ public class blueRightVerB extends LinearOpMode {
                     sliderRight.setPosition(sliderPosUp);
                 })
                 .UNSTABLE_addDisplacementMarkerOffset(25, () -> {
-                    leftArm.setPosition(0.475);
-                    rightArm.setPosition(0.475);
+                    leftArm.setPosition(0.525);
+                    rightArm.setPosition(0.525);
                 })
 //-9, 32.5
                 .lineToConstantHeading(new Vector2d (-7.5,-32.75))
@@ -124,6 +124,7 @@ public class blueRightVerB extends LinearOpMode {
                     leftArm.setPosition(armPosUp+0.0125);
                     rightArm.setPosition(armPosUp+0.0125);
                 })
+                .waitSeconds(0.2)
                 .addTemporalMarker(() -> {
                     gripper.setPosition(0);
                 })
