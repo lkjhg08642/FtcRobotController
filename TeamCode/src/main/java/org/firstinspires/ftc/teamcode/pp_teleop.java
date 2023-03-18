@@ -265,8 +265,7 @@ public class pp_teleop extends OpMode {
                     releaseTimer.reset();
                     stackCones = false;
                     liftState = LiftState.LIFT_ORMSDN;
-                }
-                if (gamepad2.dpad_up){
+                } else if (gamepad2.dpad_up){
                     sliderLeft.setPosition(1 - sliderPosUp);
                     sliderRight.setPosition(sliderPosUp);
                     leftArm.setPosition(armPosUp);
