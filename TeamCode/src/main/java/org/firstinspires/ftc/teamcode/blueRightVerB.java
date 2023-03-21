@@ -119,7 +119,7 @@ public class blueRightVerB extends LinearOpMode {
                 })
 //-9, 32.5
                 .lineToConstantHeading(new Vector2d (-7.5,-32.75))
-                .turn(Math.toRadians(-43))
+                .turn(Math.toRadians(-44))
                 .addTemporalMarker(() -> {
                     leftArm.setPosition(armPosUp+0.0125);
                     rightArm.setPosition(armPosUp+0.0125);
@@ -163,7 +163,7 @@ public class blueRightVerB extends LinearOpMode {
                     rightArm.setPosition(armPosUp);
                 })
                 .lineToConstantHeading(new Vector2d(-11,-47))
-                .lineToLinearHeading(new Pose2d (-8.45,-32.25, Math.toRadians(220)))
+                .lineToLinearHeading(new Pose2d (-8.45,-32.25, Math.toRadians(215)))
                 .waitSeconds(0.05)
                 .addTemporalMarker(() -> {
                     gripper.setPosition(0);
@@ -181,7 +181,7 @@ public class blueRightVerB extends LinearOpMode {
                     sliderRight.setPosition(sliderPosDn);
                 })
 
-                .lineToLinearHeading(new Pose2d(-10,-50.25,Math.toRadians(90)))
+                .lineToLinearHeading(new Pose2d(-10.5,-50.25,Math.toRadians(90)))
                 .back(4.5)
                 .waitSeconds(0.1)
                 .addTemporalMarker(() -> {
@@ -202,7 +202,7 @@ public class blueRightVerB extends LinearOpMode {
                     rightArm.setPosition(armPosUp);
                 })
                 .lineToConstantHeading(new Vector2d(-11,-47))
-                .lineToLinearHeading(new Pose2d (-8.65,-32.35, Math.toRadians(217)))
+                .lineToLinearHeading(new Pose2d (-8.65,-32.35, Math.toRadians(215)))
                 .waitSeconds(0.05)
                 .addTemporalMarker(() -> {
                     gripper.setPosition(0);
@@ -220,7 +220,7 @@ public class blueRightVerB extends LinearOpMode {
                     rightArm.setPosition(0.8575);
                     gripper.setPosition(0.15);
                 })
-                .lineToLinearHeading(new Pose2d(-10,-50.5,Math.toRadians(90)))
+                .lineToLinearHeading(new Pose2d(-10.5,-50.5,Math.toRadians(90)))
 
                 .back(4.75)
                 .addTemporalMarker(()-> {
@@ -242,7 +242,7 @@ public class blueRightVerB extends LinearOpMode {
                     rightArm.setPosition((armPosUp));
                 })
                 .lineToConstantHeading(new Vector2d(-11,-47))
-                .lineToLinearHeading(new Pose2d (-8.65,-32.35, Math.toRadians(217)))
+                .lineToLinearHeading(new Pose2d (-8.65,-32.35, Math.toRadians(215)))
                 .waitSeconds(0.075)
                 .addTemporalMarker(() -> {
                     gripper.setPosition(0);
@@ -259,7 +259,7 @@ public class blueRightVerB extends LinearOpMode {
                     gripper.setPosition(0.15);
                 })
                 //-10, -50.5
-                .lineToLinearHeading(new Pose2d(-10,-50.5,Math.toRadians(90)))
+                .lineToLinearHeading(new Pose2d(-10.5,-50.5,Math.toRadians(90)))
                 //decrease in terms of negative maybe ^
 
                 .back(5)
@@ -282,7 +282,7 @@ public class blueRightVerB extends LinearOpMode {
                     rightArm.setPosition(armPosUp);
                 })
                 .lineToConstantHeading(new Vector2d(-11,-47))
-                .lineToLinearHeading(new Pose2d (-8.65,-32.25, Math.toRadians(217)))
+                .lineToLinearHeading(new Pose2d (-8.65,-32.25, Math.toRadians(215)))
                 .waitSeconds(0.075)
                 .addTemporalMarker(() -> {
                     gripper.setPosition(0);
