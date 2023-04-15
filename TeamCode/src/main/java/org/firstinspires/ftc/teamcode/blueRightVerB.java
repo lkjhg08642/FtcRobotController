@@ -59,7 +59,7 @@ public class blueRightVerB extends LinearOpMode {
         double sliderPosDn = 0.05;
 
         double armPosUp = 0.545;
-        double armPosDn = 0.056+0.035;
+        double armPosDn = 0.056+0.045;
         double armLowPosUp = 0.76+0.035;
         double armCyclePosUp = 0.83;
         double armCyclePosDn = 0.87;
@@ -119,7 +119,7 @@ public class blueRightVerB extends LinearOpMode {
                 })
 //-9, 32.5
                 .lineToConstantHeading(new Vector2d (-7.5,-32.75))
-                .turn(Math.toRadians(-43))
+                .turn(Math.toRadians(-50))
                 .addTemporalMarker(() -> {
                     leftArm.setPosition(armPosUp+0.0125);
                     rightArm.setPosition(armPosUp+0.0125);
@@ -144,7 +144,7 @@ public class blueRightVerB extends LinearOpMode {
                 //-9.25
                 .lineToLinearHeading(new Pose2d(-10.5,-48,Math.toRadians(90)))
 
-                .back(4.5)
+                .back(5.5)
                 .addTemporalMarker(()-> {
                     leftArm.setPosition(armCyclePosDn+0.01);
                     rightArm.setPosition(armCyclePosDn+0.01);
@@ -163,7 +163,7 @@ public class blueRightVerB extends LinearOpMode {
                     rightArm.setPosition(armPosUp);
                 })
                 .lineToConstantHeading(new Vector2d(-11,-47))
-                .lineToLinearHeading(new Pose2d (-8.45,-32.25, Math.toRadians(220)))
+                .lineToLinearHeading(new Pose2d (-8,-32, Math.toRadians(208)))
                 .waitSeconds(0.05)
                 .addTemporalMarker(() -> {
                     gripper.setPosition(0);
@@ -202,7 +202,7 @@ public class blueRightVerB extends LinearOpMode {
                     rightArm.setPosition(armPosUp);
                 })
                 .lineToConstantHeading(new Vector2d(-11,-47))
-                .lineToLinearHeading(new Pose2d (-8.65,-32.35, Math.toRadians(217)))
+                .lineToLinearHeading(new Pose2d (-8,-32, Math.toRadians(206)))
                 .waitSeconds(0.05)
                 .addTemporalMarker(() -> {
                     gripper.setPosition(0);
@@ -222,7 +222,7 @@ public class blueRightVerB extends LinearOpMode {
                 })
                 .lineToLinearHeading(new Pose2d(-10,-50.5,Math.toRadians(90)))
 
-                .back(4.75)
+                .back(5.5)
                 .addTemporalMarker(()-> {
                     leftArm.setPosition(0.92);
                     rightArm.setPosition(0.92);
@@ -242,7 +242,7 @@ public class blueRightVerB extends LinearOpMode {
                     rightArm.setPosition((armPosUp));
                 })
                 .lineToConstantHeading(new Vector2d(-11,-47))
-                .lineToLinearHeading(new Pose2d (-8.65,-32.35, Math.toRadians(217)))
+                .lineToLinearHeading(new Pose2d (-8,-32, Math.toRadians(206)))
                 .waitSeconds(0.075)
                 .addTemporalMarker(() -> {
                     gripper.setPosition(0);
@@ -262,7 +262,7 @@ public class blueRightVerB extends LinearOpMode {
                 .lineToLinearHeading(new Pose2d(-10,-50.5,Math.toRadians(90)))
                 //decrease in terms of negative maybe ^
 
-                .back(5)
+                .back(5.5)
                 .waitSeconds(0.1)
                 .addTemporalMarker(()-> {
                     leftArm.setPosition(0.945);
@@ -282,7 +282,7 @@ public class blueRightVerB extends LinearOpMode {
                     rightArm.setPosition(armPosUp);
                 })
                 .lineToConstantHeading(new Vector2d(-11,-47))
-                .lineToLinearHeading(new Pose2d (-8.65,-32.25, Math.toRadians(217)))
+                .lineToLinearHeading(new Pose2d (-8,-32, Math.toRadians(206)))
                 .waitSeconds(0.075)
                 .addTemporalMarker(() -> {
                     gripper.setPosition(0);
@@ -390,9 +390,9 @@ public class blueRightVerB extends LinearOpMode {
             drive.followTrajectorySequence(cycleThree);
             telemetry.addData("id",tagOfInterest.id);
             telemetry.update();
-            if (tagOfInterest == null || tagOfInterest.id != Left) {
-                drive.followTrajectorySequence(cycleFour);
-            }
+//            if (tagOfInterest == null || tagOfInterest.id != Left) {
+//                drive.followTrajectorySequence(cycleFour);
+//            }
             if(tagOfInterest.id == Left) {
                 drive.followTrajectorySequence(parkOne);
             }
