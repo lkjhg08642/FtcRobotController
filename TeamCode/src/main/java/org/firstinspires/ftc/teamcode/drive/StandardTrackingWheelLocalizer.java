@@ -31,7 +31,7 @@ public class StandardTrackingWheelLocalizer extends ThreeTrackingWheelLocalizer 
     public static double WHEEL_RADIUS = 0.689; // in
     public static double GEAR_RATIO = 1; // output (wheel) speed / input (encoder) speed
 
-    public static double LATERAL_DISTANCE = -8.780890181339412; // in; distance between the left and right wheels
+    public static double LATERAL_DISTANCE = 8.65; // in; distance between the left and right wheels
     public static double FORWARD_OFFSET = 4.8; // in; offset of the lateral wheel
 
     public static double X_MULTIPLIER = 1.00304277; // Multiplier in the X direction
@@ -46,8 +46,8 @@ public class StandardTrackingWheelLocalizer extends ThreeTrackingWheelLocalizer 
                 new Pose2d(FORWARD_OFFSET, 0, Math.toRadians(90)) // front
         ));
 
-        leftEncoder = new Encoder(hardwareMap.get(DcMotorEx.class, "topLeft"));
-        rightEncoder = new Encoder(hardwareMap.get(DcMotorEx.class, "bottomRight"));
+        leftEncoder = new Encoder(hardwareMap.get(DcMotorEx.class, "bottomRight"));
+        rightEncoder = new Encoder(hardwareMap.get(DcMotorEx.class, "topLeft"));
         frontEncoder = new Encoder(hardwareMap.get(DcMotorEx.class, "topRight"));
 
         // TODO: reverse any encoders using Encoder.setDirection(Encoder.Direction.REVERSE)
