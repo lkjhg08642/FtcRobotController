@@ -12,7 +12,7 @@ import org.firstinspires.ftc.teamcode.drive.PenguinRobotConfig;
 /*
  * This is an example of a more complex path to really test the tuning.
  */
-@Disabled
+
 @Autonomous(group = "drive")
 public class SplinetestTest extends LinearOpMode {
     @Override
