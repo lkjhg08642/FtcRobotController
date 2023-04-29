@@ -365,7 +365,7 @@ public static class Power_Play extends OpenCvPipeline {
             Blue
         }
 
-        public Power_Play.Location location;
+        public Location location;
 
         static final Rect ROI = new Rect(
                 //new Point(45,30),
@@ -397,7 +397,7 @@ public static class Power_Play extends OpenCvPipeline {
             ROIVal = Core.sumElems(subMat).val[0] / ROI.area() / 255;
 //            return mat;
             if (ROIVal > 0.3) {
-                location = Power_Play.Location.Green;
+                location = Location.Green;
                 return mat;
             } else {
                 Imgproc.cvtColor(input, mat, Imgproc.COLOR_RGBA2BGR);
@@ -405,14 +405,14 @@ public static class Power_Play extends OpenCvPipeline {
                 Mat subMat1 = mat.submat(ROI);
                 ROIVal = Core.sumElems(subMat1).val[0] / ROI.area() / 255;
                 if (ROIVal > 0.3) {
-                    location = Power_Play.Location.Red;
+                    location = Location.Red;
                     return mat;
                 } else {
                     Imgproc.cvtColor(input, mat, Imgproc.COLOR_RGBA2BGR);
                     Core.inRange(mat, lowBlue, highBlue, mat);
                     Mat subMat2 = mat.submat(ROI);
                     ROIVal = Core.sumElems(subMat2).val[0] / ROI.area() / 255;
-                    location = Power_Play.Location.Blue;
+                    location = Location.Blue;
                     return mat;
                 }
             }
