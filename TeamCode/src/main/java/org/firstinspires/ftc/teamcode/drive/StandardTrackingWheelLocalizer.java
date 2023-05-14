@@ -32,11 +32,11 @@ public class StandardTrackingWheelLocalizer extends ThreeTrackingWheelLocalizer 
     public static double WHEEL_RADIUS = 0.6889764; // in
     public static double GEAR_RATIO = 1; // output (wheel) speed / input (encoder) speed
 
-    public static double LATERAL_DISTANCE = 8.875; // in; distance between the left and right wheels
+    public static double LATERAL_DISTANCE = 9.9272821; // in; distance between the left and right wheels
     public static double FORWARD_OFFSET = -4.8; // in; offset of the lateral wheel
 
-    public static double X_MULTIPLIER = 1.00652452; // Multiplier in the X direction
-    public static double Y_MULTIPLIER = 1.00386167; // Multiplier in the Y direction
+    public static double X_MULTIPLIER = 0.99742; // Multiplier in the X direction
+    public static double Y_MULTIPLIER = 1.00326167; // Multiplier in the Y direction
 
     private Encoder leftEncoder, rightEncoder, frontEncoder;
 
