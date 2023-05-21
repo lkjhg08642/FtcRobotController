@@ -36,7 +36,7 @@ public class StandardTrackingWheelLocalizer extends ThreeTrackingWheelLocalizer 
     public static double FORWARD_OFFSET = -4.8; // in; offset of the lateral wheel
 
     public static double X_MULTIPLIER = 0.99742; // Multiplier in the X direction
-    public static double Y_MULTIPLIER = 1.00326167; // Multiplier in the Y direction
+    public static double Y_MULTIPLIER = 1.00731; // Multiplier in the Y direction
 
     private Encoder leftEncoder, rightEncoder, frontEncoder;
 
