@@ -5,9 +5,11 @@ import androidx.annotation.NonNull;
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.roadrunner.geometry.Pose2d;
 import com.acmerobotics.roadrunner.localization.ThreeTrackingWheelLocalizer;
+import com.acmerobotics.roadrunner.localization.TwoTrackingWheelLocalizer;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.util.Encoder;
 
 import java.util.Arrays;
@@ -38,7 +40,7 @@ public class StandardTrackingWheelLocalizer extends ThreeTrackingWheelLocalizer 
     public static double X_MULTIPLIER = 1.00257389; // Multiplier in the X direction
     public static double Y_MULTIPLIER = 1.00326167; // Multiplier in the Y direction
 
-    private Encoder leftEncoder, rightEncoder, frontEncoder;
+    private Encoder parallelEncoder, perpendicularEncoder;
 
     private List<Integer> lastEncPositions, lastEncVels;
 
@@ -52,11 +54,10 @@ public class StandardTrackingWheelLocalizer extends ThreeTrackingWheelLocalizer 
         lastEncPositions = lastTrackingEncPositions;
         lastEncVels = lastTrackingEncVels;
 
-        rightEncoder = new Encoder(hardwareMap.get(DcMotorEx.class, "bottomRight"));
-        leftEncoder = new Encoder(hardwareMap.get(DcMotorEx.class, "topLeft"));
-        frontEncoder = new Encoder(hardwareMap.get(DcMotorEx.class, "topRight"));
+        parallelEncoder = new Encoder(hardwareMap.get(DcMotorEx.class, "parallelEncoder"));
+        perpendicularEncoder = new Encoder(hardwareMap.get(DcMotorEx.class, "perpendicularEncoder"));
 
-        rightEncoder.setDirection(Encoder.Direction.REVERSE);
+        //parallelEncoder.setDirection(Encoder.Direction.REVERSE);
     }
 
     public static double encoderTicksToInches(double ticks) {
@@ -66,18 +67,15 @@ public class StandardTrackingWheelLocalizer extends ThreeTrackingWheelLocalizer 
     @NonNull
     @Override
     public List<Double> getWheelPositions() {
-        int leftPos = (int)(leftEncoder.getCurrentPosition() * X_MULTIPLIER);
-        int rightPos = (int)(rightEncoder.getCurrentPosition() * X_MULTIPLIER);
-        int frontPos = (int)(frontEncoder.getCurrentPosition() * Y_MULTIPLIER);
+        int leftPos = (int)(parallelEncoder.getCurrentPosition() * X_MULTIPLIER);
+        int frontPos = (int)(perpendicularEncoder.getCurrentPosition() * Y_MULTIPLIER);
 
         lastEncPositions.clear();
         lastEncPositions.add(leftPos);
-        lastEncPositions.add(rightPos);
         lastEncPositions.add(frontPos);
 
         return Arrays.asList(
                 encoderTicksToInches(leftPos),
-                encoderTicksToInches(rightPos),
                 encoderTicksToInches(frontPos)
         );
     }
@@ -85,18 +83,15 @@ public class StandardTrackingWheelLocalizer extends ThreeTrackingWheelLocalizer 
     @NonNull
     @Override
     public List<Double> getWheelVelocities() {
-        int leftVel = (int) (leftEncoder.getCorrectedVelocity() * X_MULTIPLIER);
-        int rightVel = (int) (rightEncoder.getCorrectedVelocity() * X_MULTIPLIER);
-        int frontVel = (int) (frontEncoder.getCorrectedVelocity() * Y_MULTIPLIER);
+        int leftVel = (int) (parallelEncoder.getCorrectedVelocity() * X_MULTIPLIER);
+        int frontVel = (int) (perpendicularEncoder.getCorrectedVelocity() * Y_MULTIPLIER);
 
         lastEncVels.clear();
         lastEncVels.add(leftVel);
-        lastEncVels.add(rightVel);
         lastEncVels.add(frontVel);
 
         return Arrays.asList(
                 encoderTicksToInches(leftVel),
-                encoderTicksToInches(rightVel),
                 encoderTicksToInches(frontVel)
         );
     }
