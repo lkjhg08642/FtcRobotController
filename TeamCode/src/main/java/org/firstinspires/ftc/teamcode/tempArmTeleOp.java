@@ -33,6 +33,9 @@ public class tempArmTeleOp extends LinearOpMode {
         lowerArm.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         upperArm.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
+        upperArm.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        lowerArm.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+
         //Configuring Servos
         //Servo sliderRight = hardwareMap.servo.get("sliderRight");
 
@@ -43,12 +46,14 @@ public class tempArmTeleOp extends LinearOpMode {
         double armPosUp = 0.475;
         double armPosDn = 0.012;
 
-        int upUpper = 200;
-        int upLower = 0;
+        int upUpper = -263;
+        int upLower = 631;
 
-        int dnUpper = 0;
-        int dnLower = 0;
+        int dnUpper = -210;
+        int dnLower = 135;
 
+        double powerLower;
+        double powerUpper;
         //Init Servo Positions
         //sliderRight.setPosition(0);
 
@@ -87,8 +92,12 @@ public class tempArmTeleOp extends LinearOpMode {
                 lowerArm.setTargetPosition(upLower);
                 upperArm.setMode(DcMotor.RunMode.RUN_TO_POSITION);
                 lowerArm.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-                upperArm.setVelocity(400);
-                lowerArm.setVelocity(400);
+                while(opModeIsActive() && (upperArm.getCurrentPosition() != upperArm.getTargetPosition() & lowerArm.getCurrentPosition() != lowerArm.getTargetPosition())){
+                    powerUpper = 1-((upperArm.getCurrentPosition()/upperArm.getTargetPosition()));
+                    powerLower = 1-((lowerArm.getCurrentPosition()/lowerArm.getTargetPosition()));
+                    upperArm.setPower(powerUpper);
+                    lowerArm.setPower(powerLower);
+                }
             }
 
             if (gamepad2.dpad_down){
@@ -96,9 +105,13 @@ public class tempArmTeleOp extends LinearOpMode {
                 lowerArm.setTargetPosition(dnLower);
                 upperArm.setMode(DcMotor.RunMode.RUN_TO_POSITION);
                 lowerArm.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-                upperArm.setVelocity(400);
-                lowerArm.setVelocity(400);
+                upperArm.setPower(0.75);
+                lowerArm.setPower(0.75);
             }
+
+            telemetry.addData("upperArm pos", upperArm.getCurrentPosition());
+            telemetry.addData("lowerArm pos", lowerArm.getCurrentPosition());
+            telemetry.update();
 
 
         }
