@@ -46,14 +46,22 @@ public class tempArmTeleOp extends LinearOpMode {
         double armPosUp = 0.475;
         double armPosDn = 0.012;
 
-        int upUpper = -263;
-        int upLower = 631;
+        int upUpper = -200;
+        int upLower = 614;
 
-        int dnUpper = -210;
-        int dnLower = 135;
+        int dnUpper = -160;
+        int dnLower = 155;
 
         double powerLower;
         double powerUpper;
+
+        upperArm.setTargetPosition(dnUpper);
+        lowerArm.setTargetPosition(dnLower);
+        upperArm.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        lowerArm.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        upperArm.setPower(0.75);
+        lowerArm.setPower(0.75);
+
         //Init Servo Positions
         //sliderRight.setPosition(0);
 
@@ -79,14 +87,14 @@ public class tempArmTeleOp extends LinearOpMode {
                 bottomRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x) * 0.6);
             }
 
-//            if (gamepad2.right_bumper) {
-//                //Fast Mode
-//                upperArm.setPower(-gamepad2.right_stick_y * 0.7);
-//                lowerArm.setPower(-gamepad2.left_stick_y * 0.7);
-//            } else {
-//                upperArm.setPower(-gamepad2.right_stick_y * 0.5);
-//                lowerArm. setPower(-gamepad2.left_stick_y * 0.5);
-//            }
+            if (gamepad2.right_bumper) {
+                //Fast Mode
+                upperArm.setPower(-gamepad2.right_stick_y * 0.7);
+                lowerArm.setPower(-gamepad2.left_stick_y * 0.7);
+            } else {
+                upperArm.setPower(-gamepad2.right_stick_y * 0.5);
+                lowerArm. setPower(-gamepad2.left_stick_y * 0.5);
+            }
             if (gamepad2.dpad_up){
                 upperArm.setTargetPosition(upUpper);
                 lowerArm.setTargetPosition(upLower);
