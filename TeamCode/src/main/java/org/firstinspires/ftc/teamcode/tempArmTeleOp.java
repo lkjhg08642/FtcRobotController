@@ -33,8 +33,8 @@ public class tempArmTeleOp extends LinearOpMode {
         lowerArm.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         upperArm.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
-        upperArm.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        lowerArm.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+//        upperArm.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+//        lowerArm.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 
         //Configuring Servos
         //Servo sliderRight = hardwareMap.servo.get("sliderRight");
@@ -46,7 +46,7 @@ public class tempArmTeleOp extends LinearOpMode {
         double armPosUp = 0.475;
         double armPosDn = 0.012;
 
-        int upUpper = -78;
+        int upUpper = -75;
         int upLower = 574;
 
         int dnUpper = -40;
@@ -89,39 +89,52 @@ public class tempArmTeleOp extends LinearOpMode {
 
             if (gamepad2.right_bumper) {
                 //Fast Mode
-                upperArm.setPower(-gamepad2.right_stick_y * 0.7);
-                lowerArm.setPower(-gamepad2.left_stick_y * 0.7);
-            } else {
+                upperArm.setPower(-gamepad2.right_stick_y);
+                lowerArm.setPower(-gamepad2.left_stick_y);
+            }else {
                 upperArm.setPower(-gamepad2.right_stick_y * 0.5);
-                lowerArm. setPower(-gamepad2.left_stick_y * 0.5);
-            }
-            if (gamepad2.dpad_up){
-                upperArm.setTargetPosition(upUpper);
-                lowerArm.setTargetPosition(upLower);
-                upperArm.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-                lowerArm.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-                while(opModeIsActive() && (upperArm.getCurrentPosition() != upperArm.getTargetPosition() & lowerArm.getCurrentPosition() != lowerArm.getTargetPosition())){
-                    powerUpper = 1-((upperArm.getCurrentPosition()/upperArm.getTargetPosition()));
-                    powerLower = 1-((lowerArm.getCurrentPosition()/lowerArm.getTargetPosition()));
-                    upperArm.setPower(powerUpper);
-                    lowerArm.setPower(powerLower);
-                }
+                lowerArm.setPower(-gamepad2.left_stick_y * 0.5);
             }
 
-            if (gamepad2.dpad_down){
-                upperArm.setTargetPosition(dnUpper);
-                lowerArm.setTargetPosition(dnLower);
-                upperArm.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-                lowerArm.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-                upperArm.setPower(0.75);
-                lowerArm.setPower(0.75);
-            }
+//            if (gamepad2.dpad_up){
+//                upperArm.setTargetPosition(upUpper);
+//                lowerArm.setTargetPosition(upLower);
+//                upperArm.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+//                lowerArm.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+//                upperArm.setPower(0.3);
+//                lowerArm.setPower(0.5);
+////                while(opModeIsActive() && (upperArm.getCurrentPosition() != upperArm.getTargetPosition() & lowerArm.getCurrentPosition() != lowerArm.getTargetPosition())){
+////                    powerUpper = 1-((upperArm.getCurrentPosition()/upperArm.getTargetPosition()));
+////                    powerLower = 1-((lowerArm.getCurrentPosition()/lowerArm.getTargetPosition()));
+////                    upperArm.setPower(powerUpper);
+////                    lowerArm.setPower(powerLower);
+////                    telemetry.addData("upperArm pos", upperArm.getCurrentPosition());
+////                    telemetry.addData("lowerArm pos", lowerArm.getCurrentPosition());
+////                    telemetry.update();
+////                }
+//            }
+//
+//            if (gamepad2.dpad_down){
+//                upperArm.setTargetPosition(dnUpper);
+//                lowerArm.setTargetPosition(dnLower);
+//                upperArm.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+//                lowerArm.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+//                upperArm.setPower(0.3);
+//                lowerArm.setPower(0.5);
+////                while(opModeIsActive() && (upperArm.getCurrentPosition() != upperArm.getTargetPosition() & lowerArm.getCurrentPosition() != lowerArm.getTargetPosition())){
+////                    powerUpper = 1-((upperArm.getTargetPosition()/upperArm.getCurrentPosition()));
+////                    powerLower = 1-((lowerArm.getTargetPosition()/lowerArm.getCurrentPosition()));
+////                    upperArm.setPower(powerUpper);
+////                    lowerArm.setPower(powerLower);
+////                    telemetry.addData("upperArm pos", upperArm.getCurrentPosition());
+////                    telemetry.addData("lowerArm pos", lowerArm.getCurrentPosition());
+////                    telemetry.update();
+////                }
+//            }
 
             telemetry.addData("upperArm pos", upperArm.getCurrentPosition());
             telemetry.addData("lowerArm pos", lowerArm.getCurrentPosition());
             telemetry.update();
-
-
         }
     }
 }
