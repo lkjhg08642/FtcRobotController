@@ -46,10 +46,10 @@ public class tempArmTeleOp extends LinearOpMode {
         double armPosUp = 0.475;
         double armPosDn = 0.012;
 
-        int upUpper = -78;
+        int upUpper = -156;
         int upLower = 574;
 
-        int dnUpper = -40;
+        int dnUpper = -80;
         int dnLower = -10;
 
         double powerLower;
