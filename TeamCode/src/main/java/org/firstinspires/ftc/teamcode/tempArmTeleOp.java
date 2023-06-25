@@ -46,21 +46,24 @@ public class tempArmTeleOp extends LinearOpMode {
         double armPosUp = 0.475;
         double armPosDn = 0.012;
 
-        int upUpper = -156;
-        int upLower = 574;
+        int upUpper = -230;
+        int upLower = -522;
 
-        int dnUpper = -80;
-        int dnLower = -10;
+        int dnUpper = -10;
+        int dnLower = 490;
 
         double powerLower;
         double powerUpper;
 
 //        upperArm.setTargetPosition(dnUpper);
 //        lowerArm.setTargetPosition(dnLower);
-//        upperArm.setMode(DcMotor.RunMode.RUN_TO_POSITION);
 //        lowerArm.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-//        upperArm.setPower(0.75);
+        sleep(2000);
+//        upperArm.setMode(DcMotor.RunMode.RUN_TO_POSITION);
 //        lowerArm.setPower(0.75);
+        sleep(2000);
+//        upperArm.setPower(0.75);
+
 
         //Init Servo Positions
         //sliderRight.setPosition(0);
