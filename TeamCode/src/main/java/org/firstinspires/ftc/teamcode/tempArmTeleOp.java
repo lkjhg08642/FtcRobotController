@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.openftc.easyopencv.OpenCvWebcam;
@@ -30,11 +31,15 @@ public class tempArmTeleOp extends LinearOpMode {
 
         topLeft.setDirection(DcMotor.Direction.REVERSE);
         bottomLeft.setDirection(DcMotor.Direction.REVERSE);
+        upperArm.setDirection(DcMotorSimple.Direction.REVERSE);
+
         lowerArm.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         upperArm.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
-//        upperArm.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-//        lowerArm.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+//        upperArm.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+//        lowerArm.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        upperArm.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        lowerArm.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 
         //Configuring Servos
         //Servo sliderRight = hardwareMap.servo.get("sliderRight");
@@ -46,23 +51,27 @@ public class tempArmTeleOp extends LinearOpMode {
         double armPosUp = 0.475;
         double armPosDn = 0.012;
 
-        int upUpper = -230;
-        int upLower = -522;
+        int upUpper = -700;
+        int upLower = 561;
 
-        int dnUpper = -10;
-        int dnLower = 490;
+        int dnUpper = 0;
+        int dnLower = -10;
 
         double powerLower;
         double powerUpper;
 
-//        upperArm.setTargetPosition(dnUpper);
+        telemetry.addData("upperArm pos", upperArm.getCurrentPosition());
+        telemetry.addData("lowerArm pos", lowerArm.getCurrentPosition());
+        telemetry.update();
+
+//        upperArm.setTargetPosition(-1);
 //        lowerArm.setTargetPosition(dnLower);
 //        lowerArm.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        sleep(2000);
 //        upperArm.setMode(DcMotor.RunMode.RUN_TO_POSITION);
 //        lowerArm.setPower(0.75);
-        sleep(2000);
-//        upperArm.setPower(0.75);
+//        sleep(2000);
+        upperArm.setPower(5);
+        telemetry.update();
 
 
         //Init Servo Positions
