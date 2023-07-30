@@ -27,7 +27,7 @@ public class SplinetestTest extends LinearOpMode {
         drive.setPoseEstimate(startPose);
 
         Trajectory traj = drive.trajectoryBuilder(startPose)
-                .splineTo(new Vector2d(-12, -56), Math.toRadians(0))
+                .splineTo(new Vector2d(-9, -48), Math.toRadians(0))
                 .build();
 
         drive.followTrajectory(traj);
