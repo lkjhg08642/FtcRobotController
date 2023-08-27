@@ -52,7 +52,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
  * @see <a href="http://revrobotics.com">REV Robotics Web Page</a>
  */
 @TeleOp(name = "Sensor: REV2mDistance", group = "Sensor")
-@Disabled
+
 public class SensorREV2mDistance extends LinearOpMode {
 
     private DistanceSensor sensorRange;
@@ -60,7 +60,7 @@ public class SensorREV2mDistance extends LinearOpMode {
     @Override
     public void runOpMode() {
         // you can use this as a regular DistanceSensor.
-        sensorRange = hardwareMap.get(DistanceSensor.class, "sensor_range");
+        sensorRange = hardwareMap.get(DistanceSensor.class, "distance_sensor");
 
         // you can also cast this to a Rev2mDistanceSensor if you want to use added
         // methods associated with the Rev2mDistanceSensor class.
@@ -68,6 +68,10 @@ public class SensorREV2mDistance extends LinearOpMode {
 
         telemetry.addData(">>", "Press start to continue");
         telemetry.update();
+
+        /* At 2 inches = Detects 2.5
+        *  At 10 inches = Detects 12.2
+        * At 20 inches = Detects 24.5*/
 
         waitForStart();
         while(opModeIsActive()) {
