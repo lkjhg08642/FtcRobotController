@@ -19,6 +19,8 @@ public class teleOp extends OpMode {
     DcMotorEx armMotor;
     DcMotorEx turretMotor;
 
+    Servo slideServo;
+
     public void init() {
         topLeft = hardwareMap.get(DcMotorEx.class,"topleft");
         bottomLeft = hardwareMap.get(DcMotorEx.class,"bottomleft");
@@ -40,7 +42,7 @@ public class teleOp extends OpMode {
             motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         }
 
-        Servo slideServo = hardwareMap.servo.get("slideServo");
+        slideServo = hardwareMap.servo.get("slideServo");
 
     }
 
@@ -48,11 +50,13 @@ public class teleOp extends OpMode {
         //Debug Code
         telemetry.addLine(String.format("Turret Encoder Position, %d", turretMotor.getCurrentPosition()));
         telemetry.addLine(String.format("Arm Encoder Position, %d", armMotor.getCurrentPosition()));
+        telemetry.addLine(String.format("Slide Position, %f", slideServo.getPosition()));
 
         topLeft.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x));
         bottomLeft.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x - gamepad1.left_stick_x));
         topRight.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x));
         bottomRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x));
+
 
         if (turretMotor.getCurrentPosition() > -960 && turretMotor.getCurrentPosition() < 860)
             turretMotor.setPower(gamepad2.right_stick_x * 0.5);
@@ -61,8 +65,14 @@ public class teleOp extends OpMode {
         else if (turretMotor.getCurrentPosition() > 860)
             turretMotor.setPower(-Math.abs((gamepad2.right_stick_x * 0.5)));
 
-        if (armMotor.getCurrentPosition() > -680 && armMotor.getCurrentPosition() < 330)
+        if (armMotor.getCurrentPosition() > -680 && turretMotor.getCurrentPosition() < 330)
             armMotor.setPower(gamepad2.left_stick_y * 0.5);
+        else if (turretMotor.getCurrentPosition() < -680)
+            turretMotor.setPower(Math.abs((gamepad2.left_stick_y * 0.5)));
+        else if (turretMotor.getCurrentPosition() > 330)
+            turretMotor.setPower(-Math.abs((gamepad2.left_stick_y * 0.5)));
+
+        slideServo.setPosition(gamepad2.left_trigger * 0.31);
 
 
 
