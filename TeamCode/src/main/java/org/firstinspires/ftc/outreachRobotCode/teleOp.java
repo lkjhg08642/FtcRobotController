@@ -20,6 +20,7 @@ public class teleOp extends OpMode {
     DcMotorEx turretMotor;
 
     Servo slideServo;
+    CRServo intakeServo;
 
     public void init() {
         topLeft = hardwareMap.get(DcMotorEx.class,"topleft");
@@ -43,6 +44,7 @@ public class teleOp extends OpMode {
         }
 
         slideServo = hardwareMap.servo.get("slideServo");
+        intakeServo = hardwareMap.crservo.get("intakeServo");
 
     }
 
@@ -73,9 +75,9 @@ public class teleOp extends OpMode {
             turretMotor.setPower(-Math.abs((gamepad2.left_stick_y * 0.5)));
 
         slideServo.setPosition(gamepad2.left_trigger * 0.31);
-
-
-
+        if (gamepad2.dpad_up) intakeServo.setPower(1);
+        else if (gamepad2.dpad_down) intakeServo.setPower(-1);
+        //else intakeServo.setPower(0);
 
         telemetry.update();
     }
