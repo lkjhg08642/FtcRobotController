@@ -38,10 +38,11 @@ public class teleOp extends OpMode {
         bottomRight.setDirection(DcMotor.Direction.REVERSE);
 
         DcMotorEx[] allMotors;
-        allMotors = new DcMotorEx[]{topLeft, topRight, bottomRight, bottomLeft};
+        allMotors = new DcMotorEx[]{topLeft, topRight, bottomRight, bottomLeft, turretMotor, armMotor};
         for (DcMotorEx motor : allMotors){
             motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         }
+
 
         slideServo = hardwareMap.servo.get("slideServo");
         intakeServo = hardwareMap.crservo.get("intakeServo");
@@ -54,10 +55,10 @@ public class teleOp extends OpMode {
         telemetry.addLine(String.format("Arm Encoder Position, %d", armMotor.getCurrentPosition()));
         telemetry.addLine(String.format("Slide Position, %f", slideServo.getPosition()));
 
-        topLeft.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x));
-        bottomLeft.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x - gamepad1.left_stick_x));
-        topRight.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x));
-        bottomRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x));
+        topLeft.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x) * 0.75);
+        bottomLeft.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x - gamepad1.left_stick_x) * 0.75);
+        topRight.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x) * 0.75);
+        bottomRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x) * 0.75);
 
 
         if (turretMotor.getCurrentPosition() > -960 && turretMotor.getCurrentPosition() < 860)
@@ -77,7 +78,7 @@ public class teleOp extends OpMode {
         slideServo.setPosition(gamepad2.left_trigger * 0.31);
         if (gamepad2.dpad_up) intakeServo.setPower(1);
         else if (gamepad2.dpad_down) intakeServo.setPower(-1);
-        //else intakeServo.setPower(0);
+        else intakeServo.setPower(0);
 
         telemetry.update();
     }
