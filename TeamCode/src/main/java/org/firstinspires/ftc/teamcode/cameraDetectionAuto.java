@@ -34,7 +34,8 @@ public class cameraDetectionAuto extends LinearOpMode {
         initAprilTag();
         waitForStart();
         if (opModeIsActive()) {
-
+            isCentered(2);
+            wait(5000);
         }
     }
 
