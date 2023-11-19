@@ -99,10 +99,10 @@ public class PigeonConfig extends MecanumDrive {
                 DriveConstants.LOGO_FACING_DIR, DriveConstants.USB_FACING_DIR));
         imu.initialize(parameters);
 
-        leftFront = hardwareMap.get(DcMotorEx.class, "leftFront");
-        leftRear = hardwareMap.get(DcMotorEx.class, "leftRear");
-        rightRear = hardwareMap.get(DcMotorEx.class, "rightRear");
-        rightFront = hardwareMap.get(DcMotorEx.class, "rightFront");
+        leftFront = hardwareMap.get(DcMotorEx.class, "topLeft");
+        leftRear = hardwareMap.get(DcMotorEx.class, "bottomLeft");
+        rightRear = hardwareMap.get(DcMotorEx.class, "bottomRight");
+        rightFront = hardwareMap.get(DcMotorEx.class, "topRight");
 
         motors = Arrays.asList(leftFront, leftRear, rightRear, rightFront);
 
