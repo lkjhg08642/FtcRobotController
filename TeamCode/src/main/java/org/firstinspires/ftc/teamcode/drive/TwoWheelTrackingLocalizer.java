@@ -38,11 +38,11 @@ public class TwoWheelTrackingLocalizer extends TwoTrackingWheelLocalizer {
     public static double WHEEL_RADIUS = 0.6889764; // in
     public static double GEAR_RATIO = 1; // output (wheel) speed / input (encoder) speed
 
-    public static double PARALLEL_X = -2.25; // X is the up and down direction
-    public static double PARALLEL_Y = 5.75; // Y is the strafe direction
+    public static double PARALLEL_X = -3; // X is the up and down direction
+    public static double PARALLEL_Y = -5.15; // Y is the strafe direction
 
-    public static double PERPENDICULAR_X = -1.25;
-    public static double PERPENDICULAR_Y = 3;
+    public static double PERPENDICULAR_X = -1.75;
+    public static double PERPENDICULAR_Y = -3;
 
     // Parallel/Perpendicular to the forward axis
     // Parallel wheel is parallel to the forward axis
