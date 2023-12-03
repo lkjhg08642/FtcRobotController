@@ -13,6 +13,13 @@ import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagGameDatabase;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
+import org.opencv.core.Core;
+import org.opencv.core.Mat;
+import org.opencv.core.Point;
+import org.opencv.core.Rect;
+import org.opencv.core.Scalar;
+import org.opencv.imgproc.Imgproc;
+import org.openftc.easyopencv.OpenCvPipeline;
 
 import java.util.List;
 
@@ -110,4 +117,67 @@ public class cameraDetectionAuto extends LinearOpMode {
         return false;
     }   // end method telemetryAprilTag()
 
+    public static class Power_Play extends OpenCvPipeline {
+        Mat mat = new Mat();
+        double ROIVal;
+
+        public enum Location {
+            Red,
+            Green,
+            Blue
+        }
+
+        public Location location;
+
+        static final Rect ROI = new Rect(
+                //new Point(45,30),
+                //new Point(120,200));
+
+                new Point(65, 150),
+                new Point(115, 220));
+
+        //320, 240
+
+
+        //new Point(200,35),
+        //new Point(300,200));
+        //bgr
+        @Override
+        public Mat processFrame(Mat input) {
+            Scalar lowRed = new Scalar(0, 0, 100);
+            Scalar highRed = new Scalar(80, 90, 255);
+
+            Scalar lowGreen = new Scalar(60, 90, 30);
+            Scalar highGreen = new Scalar(150, 225, 100);
+
+            Scalar lowBlue = new Scalar(120, 45, 10);
+            Scalar highBlue = new Scalar(255, 100, 50);
+
+            Imgproc.cvtColor(input, mat, Imgproc.COLOR_RGBA2BGR);
+            Core.inRange(mat, lowGreen, highGreen, mat);
+            Mat subMat = mat.submat(ROI);
+            ROIVal = Core.sumElems(subMat).val[0] / ROI.area() / 255;
+//            return mat;
+            if (ROIVal > 0.3) {
+                location = Location.Green;
+                return mat;
+            } else {
+                Imgproc.cvtColor(input, mat, Imgproc.COLOR_RGBA2BGR);
+                Core.inRange(mat, lowRed, highRed, mat);
+                Mat subMat1 = mat.submat(ROI);
+                ROIVal = Core.sumElems(subMat1).val[0] / ROI.area() / 255;
+                if (ROIVal > 0.3) {
+                    location = Location.Red;
+                    return mat;
+                } else {
+                    Imgproc.cvtColor(input, mat, Imgproc.COLOR_RGBA2BGR);
+                    Core.inRange(mat, lowBlue, highBlue, mat);
+                    Mat subMat2 = mat.submat(ROI);
+                    ROIVal = Core.sumElems(subMat2).val[0] / ROI.area() / 255;
+                    location = Location.Blue;
+                    return mat;
+                }
+            }
+        }
+    }
 }

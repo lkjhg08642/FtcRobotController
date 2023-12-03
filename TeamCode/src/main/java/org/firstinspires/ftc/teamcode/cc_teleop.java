@@ -48,6 +48,7 @@ public class cc_teleop extends OpMode {
     DcMotorEx bottomRight;
     DcMotorEx leftSlide;
     DcMotorEx rightSlide;
+    DcMotorEx intakeMotor;
 
     public void init() {
         slidesTimer.reset();
@@ -60,6 +61,8 @@ public class cc_teleop extends OpMode {
 
         leftSlide = hardwareMap.get(DcMotorEx.class,"leftSlide");
         rightSlide = hardwareMap.get(DcMotorEx.class,"rightSlide");
+
+        intakeMotor = hardwareMap.get(DcMotorEx.class, "intake");
 
         topLeft.setDirection(DcMotor.Direction.REVERSE);
         bottomLeft.setDirection(DcMotor.Direction.REVERSE);
