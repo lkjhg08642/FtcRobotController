@@ -3,9 +3,11 @@ package org.firstinspires.ftc.teamcode;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
+import com.qualcomm.robotcore.hardware.ColorSensor;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.DistanceSensor;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
@@ -50,6 +52,8 @@ public class cc_teleop extends OpMode {
     DcMotorEx rightSlide;
     DcMotorEx intakeMotor;
 
+    DistanceSensor colorSensor;
+
     public void init() {
         slidesTimer.reset();
 
@@ -84,14 +88,16 @@ public class cc_teleop extends OpMode {
         ramp = hardwareMap.servo.get("ramp");
         leftArm = hardwareMap.servo.get("leftArm");
         rightArm = hardwareMap.servo.get("rightArm");
-        iio = hardwareMap.servo.get("iio");
+        //iio = hardwareMap.servo.get("iio");
         leftArm.setDirection(Servo.Direction.REVERSE);
 
         //Init Servo Position
         leftArm.setPosition(armsDown);
         rightArm.setPosition(armsDown);
         ramp.setPosition(rampUp);
-        iio.setPosition(iioRelease);
+        //iio.setPosition(iioRelease);
+
+        colorSensor = hardwareMap.get(DistanceSensor.class, "colorSensor");
     }
 
     public void loop() {
@@ -159,6 +165,7 @@ public class cc_teleop extends OpMode {
             bottomRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x) * 0.6);
         }
         //Intaking Controls
+        intakeMotor.setPower(-gamepad2.right_stick_y);
     }
 
     public void moveSlides(double moveVal, double power) {
