@@ -117,9 +117,11 @@ public class cc_teleop extends OpMode {
                 }
                 break;
             case DEPOSIT_PIXEL:
+                int count = 0;
                 if(gamepad2.a) {
-                    //Add Code Here
-                    liftState = LiftState.MOVE_ARMS_BACK;
+                    //Add Code Here (count records the number of pixels dropped
+
+                if (count >= 2) liftState = LiftState.MOVE_ARMS_BACK;
                 }
                 break;
             case MOVE_ARMS_BACK:

@@ -23,37 +23,41 @@ public class testingCode extends LinearOpMode {
 
     @Override
     public void runOpMode() throws InterruptedException {
-        leftSlide = hardwareMap.get(DcMotorEx .class,"leftSlide");
-        rightSlide = hardwareMap.get(DcMotorEx.class,"rightSlide");
+//        leftSlide = hardwareMap.get(DcMotorEx .class,"leftSlide");
+//        rightSlide = hardwareMap.get(DcMotorEx.class,"rightSlide");
 
         intakeMotor = hardwareMap.get(DcMotorEx.class, "intake");
-        leftSlide.setDirection(DcMotor.Direction.REVERSE);
+//        leftSlide.setDirection(DcMotor.Direction.REVERSE);
 
         ramp = hardwareMap.servo.get("ramp");
-        leftArm = hardwareMap.servo.get("leftArm");
-        rightArm = hardwareMap.servo.get("rightArm");
+//        leftArm = hardwareMap.servo.get("leftArm");
+//        rightArm = hardwareMap.servo.get("rightArm");
 //        iio = hardwareMap.servo.get("iio");
-        leftArm.setDirection(Servo.Direction.REVERSE);
+//        leftArm.setDirection(Servo.Direction.REVERSE);
 
-        leftArm.setPosition(0);
-        rightArm.setPosition(0);
-        telemetry.addData("slideLength", leftSlide.getCurrentPosition());
+        ramp.setPosition(0);
+        ramp.setDirection(Servo.Direction.REVERSE);
+//        rightArm.setPosition(0);
+
         waitForStart();
         while (opModeIsActive()) {
-            if (leftSlide.getCurrentPosition() < 1000 && leftSlide.getCurrentPosition() >= 0) {
-                leftSlide.setPower(-gamepad1.right_stick_y);
-                rightSlide.setPower(-gamepad1.right_stick_y);
-            }
+//            if (leftSlide.getCurrentPosition() < 1000 && leftSlide.getCurrentPosition() >= 0) {
+//                leftSlide.setPower(-gamepad1.right_stick_y);
+//                rightSlide.setPower(-gamepad1.right_stick_y);
+//            }
             if (gamepad1.dpad_up) {
-                leftArm.setPosition(leftArm.getPosition() + 0.01);
-                rightArm.setPosition(rightArm.getPosition() + 0.01);
+                ramp.setPosition(ramp.getPosition() + 0.01);
+//                leftArm.setPosition(leftArm.getPosition() + 0.01);
+//                rightArm.setPosition(rightArm.getPosition() + 0.01);
             }
             else if (gamepad1.dpad_down) {
-                leftArm.setPosition(leftArm.getPosition() - 0.01);
-                rightArm.setPosition(rightArm.getPosition() - 0.01);
+                ramp.setPosition(ramp.getPosition() - 0.01);
+//                leftArm.setPosition(leftArm.getPosition() - 0.01);
+//                rightArm.setPosition(rightArm.getPosition() - 0.01);
             }
 
-
+            telemetry.addData("angle", ramp.getPosition());
+            telemetry.update();
         }
     }
 }
