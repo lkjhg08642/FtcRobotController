@@ -21,6 +21,7 @@ import org.opencv.core.Scalar;
 import org.opencv.imgproc.Imgproc;
 import org.openftc.easyopencv.OpenCvPipeline;
 
+import java.util.Arrays;
 import java.util.List;
 
 @Autonomous (name = "baseAuto")
@@ -119,65 +120,59 @@ public class cameraDetectionAuto extends LinearOpMode {
 
     public static class Power_Play extends OpenCvPipeline {
         Mat mat = new Mat();
-        double ROIVal;
+        double rightVal;
+        double leftVal;
+
+        double middleRed;
+        double middleBlue;
+        double rightRed;
+        double rightBlue;
 
         public enum Location {
-            Red,
-            Green,
-            Blue
+            Left,
+            Middle,
+            Right
         }
+
+        // top left and bottom right corners
+        static final Rect middleROI = new Rect(
+                new Point(50, 150),
+                new Point(250, 350));
+
+        static final Rect rightROI = new Rect(
+                new Point(400, 150),
+                new Point(600, 350));
 
         public Location location;
 
-        static final Rect ROI = new Rect(
-                //new Point(45,30),
-                //new Point(120,200));
+        Scalar lowRed = new Scalar(0, 0, 100);
+        Scalar highRed = new Scalar(80, 90, 255);
 
-                new Point(65, 150),
-                new Point(115, 220));
+        Scalar lowBlue = new Scalar(120, 45, 10);
+        Scalar highBlue = new Scalar(255, 100, 50);
 
-        //320, 240
-
-
-        //new Point(200,35),
-        //new Point(300,200));
-        //bgr
         @Override
         public Mat processFrame(Mat input) {
-            Scalar lowRed = new Scalar(0, 0, 100);
-            Scalar highRed = new Scalar(80, 90, 255);
+//            Imgproc.cvtColor(input, mat, Imgproc.COLOR_RGBA2BGR);
+            Core.inRange(mat, lowRed, highRed, mat);
+            Mat subMatMiddle = mat.submat(middleROI);
+            middleRed = Core.sumElems(subMatMiddle).val[0] / middleROI.area() / 255;
+            Core.inRange(mat, lowBlue, highBlue, mat);
+            subMatMiddle = mat.submat(middleROI);
+            middleBlue = Core.sumElems(subMatMiddle).val[0] / middleROI.area() / 255;
 
-            Scalar lowGreen = new Scalar(60, 90, 30);
-            Scalar highGreen = new Scalar(150, 225, 100);
+            Core.inRange(mat, lowRed, highRed, mat);
+            Mat subMatRight = mat.submat(rightROI);
+            rightRed = Core.sumElems(subMatRight).val[0] / rightROI.area() / 255;
+            Core.inRange(mat, lowBlue, highBlue, mat);
+            subMatRight = mat.submat(rightROI);
+            rightBlue = Core.sumElems(subMatRight).val[0] / rightROI.area() / 255;
 
-            Scalar lowBlue = new Scalar(120, 45, 10);
-            Scalar highBlue = new Scalar(255, 100, 50);
+            Object [][] results = {{Location.Middle, middleRed}, {Location.Middle, middleBlue}, {Location.Right, rightRed}, {Location.Right,rightBlue}};
+            Arrays.sort(results, (b, a) -> (int)a[0] - (int)b[0]);
+            location = (Location)results[0][1];
 
-            Imgproc.cvtColor(input, mat, Imgproc.COLOR_RGBA2BGR);
-            Core.inRange(mat, lowGreen, highGreen, mat);
-            Mat subMat = mat.submat(ROI);
-            ROIVal = Core.sumElems(subMat).val[0] / ROI.area() / 255;
-//            return mat;
-            if (ROIVal > 0.3) {
-                location = Location.Green;
-                return mat;
-            } else {
-                Imgproc.cvtColor(input, mat, Imgproc.COLOR_RGBA2BGR);
-                Core.inRange(mat, lowRed, highRed, mat);
-                Mat subMat1 = mat.submat(ROI);
-                ROIVal = Core.sumElems(subMat1).val[0] / ROI.area() / 255;
-                if (ROIVal > 0.3) {
-                    location = Location.Red;
-                    return mat;
-                } else {
-                    Imgproc.cvtColor(input, mat, Imgproc.COLOR_RGBA2BGR);
-                    Core.inRange(mat, lowBlue, highBlue, mat);
-                    Mat subMat2 = mat.submat(ROI);
-                    ROIVal = Core.sumElems(subMat2).val[0] / ROI.area() / 255;
-                    location = Location.Blue;
-                    return mat;
-                }
-            }
+            return input;
         }
     }
 }

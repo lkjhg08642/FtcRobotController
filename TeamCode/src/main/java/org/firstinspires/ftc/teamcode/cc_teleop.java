@@ -104,10 +104,11 @@ public class cc_teleop extends OpMode {
         //Automated Outtaking
         switch (liftState) {
             case LIFT_SLIDES:
-                if (gamepad2.dpad_up)
+                if (gamepad2.dpad_up) {
                     moveSlides(slidesUp, 0.7);
                     slidesTimer.reset();
                     liftState = LiftState.MOVE_ARMS;
+                }
                 break;
             case MOVE_ARMS:
                 if (slidesTimer.seconds() >= 5/*abritrary number */) {
