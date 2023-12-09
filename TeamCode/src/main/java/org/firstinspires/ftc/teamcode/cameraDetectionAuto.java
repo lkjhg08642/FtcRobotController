@@ -51,7 +51,7 @@ public class cameraDetectionAuto extends LinearOpMode {
 //            isCentered(2);
 //            sleep(5000);
             sleep(1000);
-            telemetry.addData("pos", Center_Stage.location);
+            //telemetry.addData("pos", Center_Stage.location);
             telemetry.update();
             sleep(2000);
 
@@ -131,7 +131,6 @@ public class cameraDetectionAuto extends LinearOpMode {
     }   // end method telemetryAprilTag()
 
     public static class Center_Stage implements VisionProcessor {
-        Mat mat = new Mat();
         double rightVal;
         double leftVal;
 
@@ -171,24 +170,24 @@ public class cameraDetectionAuto extends LinearOpMode {
 
         @Override
         public Object processFrame(Mat frame, long captureTimeNanos) {
-            Core.inRange(mat, lowRed, highRed, mat);
-            Mat subMatMiddle = mat.submat(middleROI);
-            middleRed = Core.sumElems(subMatMiddle).val[0] / middleROI.area() / 255;
-            Core.inRange(mat, lowBlue, highBlue, mat);
-            subMatMiddle = mat.submat(middleROI);
-            middleBlue = Core.sumElems(subMatMiddle).val[0] / middleROI.area() / 255;
+            Core.inRange(frame, lowRed, highRed, frame);
+            Mat subMatMiddle = frame.submat(middleROI);
+            middleRed = (Core.sumElems(subMatMiddle).val[0] / middleROI.area() / 255) * 100;
+            Core.inRange(frame, lowBlue, highBlue, frame);
+            subMatMiddle = frame.submat(middleROI);
+            middleBlue = (Core.sumElems(subMatMiddle).val[0] / middleROI.area() / 255) * 100;
 
-            Core.inRange(mat, lowRed, highRed, mat);
-            Mat subMatRight = mat.submat(rightROI);
-            rightRed = Core.sumElems(subMatRight).val[0] / rightROI.area() / 255;
-            Core.inRange(mat, lowBlue, highBlue, mat);
-            subMatRight = mat.submat(rightROI);
-            rightBlue = Core.sumElems(subMatRight).val[0] / rightROI.area() / 255;
+            Core.inRange(frame, lowRed, highRed, frame);
+            Mat subMatRight = frame.submat(rightROI);
+            rightRed = (Core.sumElems(subMatRight).val[0] / rightROI.area() / 255) * 100;
+            Core.inRange(frame, lowBlue, highBlue, frame);
+            subMatRight = frame.submat(rightROI);
+            rightBlue = (Core.sumElems(subMatRight).val[0] / rightROI.area() / 255) * 100;
 
             Object [][] results = {{Location.Middle, middleRed}, {Location.Middle, middleBlue}, {Location.Right, rightRed}, {Location.Right,rightBlue}};
-            Arrays.sort(results, (b, a) -> (int)a[0] - (int)b[0]);
+            Arrays.sort(results, (b, a) -> (int) (Math.round((Double) a[1]) - Math.round((Double) b[1])));
 
-            if ((double)results[0][1]<0.15){
+            if ((double)results[0][1] < 0.15){
                 location = Location.Left;
             }else{
                 location = (Location) results[0][0];
