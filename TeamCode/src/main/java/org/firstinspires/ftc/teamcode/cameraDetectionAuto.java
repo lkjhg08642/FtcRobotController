@@ -1,5 +1,8 @@
 package org.firstinspires.ftc.teamcode;
 
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
 import android.util.Size;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
@@ -9,7 +12,9 @@ import org.firstinspires.ftc.robotcore.external.hardware.camera.BuiltinCameraDir
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.robotcore.internal.camera.calibration.CameraCalibration;
 import org.firstinspires.ftc.vision.VisionPortal;
+import org.firstinspires.ftc.vision.VisionProcessor;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagGameDatabase;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
@@ -18,14 +23,15 @@ import org.opencv.core.Mat;
 import org.opencv.core.Point;
 import org.opencv.core.Rect;
 import org.opencv.core.Scalar;
-import org.opencv.imgproc.Imgproc;
-import org.openftc.easyopencv.OpenCvPipeline;
 
 import java.util.Arrays;
 import java.util.List;
 
 @Autonomous (name = "baseAuto")
 public class cameraDetectionAuto extends LinearOpMode {
+    private VisionPortal visionPortal;
+    Center_Stage pipeline = new Center_Stage();
+
     private static final boolean USE_WEBCAM = true;  // true for webcam, false for phone camera
 
     /**
@@ -36,18 +42,23 @@ public class cameraDetectionAuto extends LinearOpMode {
     /**
      * {@link #visionPortal} is the variable to store our instance of the vision portal.
      */
-    private VisionPortal visionPortal;
+
     @Override
     public void runOpMode() throws InterruptedException {
-        initAprilTag();
+        initCamera();
         waitForStart();
         if (opModeIsActive()) {
-            isCentered(2);
-            wait(5000);
+//            isCentered(2);
+//            sleep(5000);
+            sleep(1000);
+            telemetry.addData("pos", Center_Stage.location);
+            telemetry.update();
+            sleep(2000);
+
         }
     }
 
-    private void initAprilTag() {
+    private void initCamera() {
 
         // Create the AprilTag processor.
         aprilTag = new AprilTagProcessor.Builder()
@@ -92,13 +103,14 @@ public class cameraDetectionAuto extends LinearOpMode {
         builder.setAutoStopLiveView(false);
 
         // Set and enable the processor.
-        builder.addProcessor(aprilTag);
+        builder.addProcessors(aprilTag, pipeline);
 
         // Build the Vision Portal, using the above settings.
         visionPortal = builder.build();
 
         // Disable or re-enable the aprilTag processor at any time.
         visionPortal.setProcessorEnabled(aprilTag, true);
+        visionPortal.setProcessorEnabled(pipeline, true);
 
     }   // end method initAprilTag()
 
@@ -118,7 +130,7 @@ public class cameraDetectionAuto extends LinearOpMode {
         return false;
     }   // end method telemetryAprilTag()
 
-    public static class Power_Play extends OpenCvPipeline {
+    public static class Center_Stage implements VisionProcessor {
         Mat mat = new Mat();
         double rightVal;
         double leftVal;
@@ -143,7 +155,7 @@ public class cameraDetectionAuto extends LinearOpMode {
                 new Point(400, 150),
                 new Point(600, 350));
 
-        public Location location;
+        public static Location location;
 
         Scalar lowRed = new Scalar(0, 0, 100);
         Scalar highRed = new Scalar(80, 90, 255);
@@ -151,9 +163,14 @@ public class cameraDetectionAuto extends LinearOpMode {
         Scalar lowBlue = new Scalar(120, 45, 10);
         Scalar highBlue = new Scalar(255, 100, 50);
 
+
         @Override
-        public Mat processFrame(Mat input) {
-//            Imgproc.cvtColor(input, mat, Imgproc.COLOR_RGBA2BGR);
+        public void init(int width, int height, CameraCalibration calibration) {
+
+        }
+
+        @Override
+        public Object processFrame(Mat frame, long captureTimeNanos) {
             Core.inRange(mat, lowRed, highRed, mat);
             Mat subMatMiddle = mat.submat(middleROI);
             middleRed = Core.sumElems(subMatMiddle).val[0] / middleROI.area() / 255;
@@ -170,9 +187,21 @@ public class cameraDetectionAuto extends LinearOpMode {
 
             Object [][] results = {{Location.Middle, middleRed}, {Location.Middle, middleBlue}, {Location.Right, rightRed}, {Location.Right,rightBlue}};
             Arrays.sort(results, (b, a) -> (int)a[0] - (int)b[0]);
-            location = (Location)results[0][1];
 
-            return input;
+            if ((double)results[0][1]<0.15){
+                location = Location.Left;
+            }else{
+                location = (Location) results[0][0];
+            }
+            return null;
+        }
+
+        @Override
+        public void onDrawFrame(Canvas canvas, int onscreenWidth, int onscreenHeight, float scaleBmpPxToCanvasPx, float scaleCanvasDensity, Object userContext) {
+            Paint BLACK = new Paint();
+            BLACK.setColor(Color.BLACK);
+            canvas.drawRect(50,150,200,200, BLACK);
+            canvas.drawRect(400,150,200,200, BLACK);
         }
     }
 }

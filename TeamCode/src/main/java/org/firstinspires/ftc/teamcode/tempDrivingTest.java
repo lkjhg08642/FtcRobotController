@@ -74,7 +74,7 @@ public class tempDrivingTest extends LinearOpMode {
             }
 
             //Intaking Controls
-            intakeMotor.setPower(-gamepad2.right_stick_y);
+            intakeMotor.setPower(-gamepad2.right_stick_y * 0.6);
 
             if (gamepad2.right_bumper)
                 ramp.setPosition(rampIntakingPos);
