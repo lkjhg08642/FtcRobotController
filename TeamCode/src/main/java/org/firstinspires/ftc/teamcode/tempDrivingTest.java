@@ -18,7 +18,7 @@ public class tempDrivingTest extends LinearOpMode {
     Servo ramp;
 
     double rampBasePos = 0.2;
-    double rampIntakingPos = 0.05;
+    double rampIntakingPos = 0.5;
 
     public void runOpMode() throws InterruptedException {
 
@@ -67,7 +67,7 @@ public class tempDrivingTest extends LinearOpMode {
             }
 
             //Intaking Controls
-            intakeMotor.setPower(-gamepad2.right_stick_y);
+            intakeMotor.setPower(-gamepad2.right_stick_y * 0.6);
 
             if (gamepad2.right_bumper)
                 ramp.setPosition(rampIntakingPos);
