@@ -31,12 +31,14 @@ public class testingCode extends LinearOpMode {
 
         ramp = hardwareMap.servo.get("ramp");
 //        leftArm = hardwareMap.servo.get("leftArm");
-//        rightArm = hardwareMap.servo.get("rightArm");
+        rightArm = hardwareMap.servo.get("rightArm");
 //        iio = hardwareMap.servo.get("iio");
 //        leftArm.setDirection(Servo.Direction.REVERSE);
 
         ramp.setPosition(0);
+        rightArm.setPosition(0);
         ramp.setDirection(Servo.Direction.REVERSE);
+        rightArm.setDirection(Servo.Direction.REVERSE);
 //        rightArm.setPosition(0);
 
         waitForStart();
@@ -46,12 +48,12 @@ public class testingCode extends LinearOpMode {
 //                rightSlide.setPower(-gamepad1.right_stick_y);
 //            }
             if (gamepad1.dpad_up) {
-                ramp.setPosition(ramp.getPosition() + 0.01);
+                ramp.setPosition(ramp.getPosition() + 0.001);
 //                leftArm.setPosition(leftArm.getPosition() + 0.01);
 //                rightArm.setPosition(rightArm.getPosition() + 0.01);
             }
             else if (gamepad1.dpad_down) {
-                ramp.setPosition(ramp.getPosition() - 0.01);
+                ramp.setPosition(ramp.getPosition() - 0.001);
 //                leftArm.setPosition(leftArm.getPosition() - 0.01);
 //                rightArm.setPosition(rightArm.getPosition() - 0.01);
             }

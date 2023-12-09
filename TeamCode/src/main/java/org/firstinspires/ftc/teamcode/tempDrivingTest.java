@@ -16,9 +16,10 @@ public class tempDrivingTest extends LinearOpMode {
     DcMotorEx intakeMotor;
 
     Servo ramp;
+    Servo rightArm;
 
     double rampBasePos = 0.2;
-    double rampIntakingPos = 0.05;
+    double rampIntakingPos = 0.5;
 
     public void runOpMode() throws InterruptedException {
 
@@ -39,9 +40,15 @@ public class tempDrivingTest extends LinearOpMode {
         }
 
         ramp = hardwareMap.servo.get("ramp");
-        ramp.setPosition(rampBasePos);
+        rightArm = hardwareMap.servo.get("rightArm");
 
-        //ramp.setDirection(Servo.Direction.REVERSE);
+        ramp.setPosition(rampBasePos);
+        rightArm.setPosition(0);
+
+        ramp.setDirection(Servo.Direction.REVERSE);
+        rightArm.setDirection(Servo.Direction.REVERSE);
+
+
 
         waitForStart();
         while (opModeIsActive()) {
