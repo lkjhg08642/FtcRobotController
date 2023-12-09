@@ -99,9 +99,9 @@ public class blueBackStage extends LinearOpMode {
 
         waitForStart();
         if (opModeIsActive()) {
-            drive.followTrajectorySequence(left);
+            drive.followTrajectorySequence(middle);
 
-            while (!isCentered(3) && opModeIsActive()) {
+            while (!isCentered(1) && opModeIsActive()) {
                 move_or_stop(0.2);
                 telemetry.update();
             }
@@ -118,9 +118,9 @@ public class blueBackStage extends LinearOpMode {
 
     private void move_or_stop(double power) {
         bottomLeft.setPower(power);
-        topLeft.setPower(-power);
+        topLeft.setPower(-power * 1.25);
         bottomRight.setPower(-power);
-        topRight.setPower(power);
+        topRight.setPower(power * 1.25);
     }
 
     private void initCamera() {
@@ -157,7 +157,7 @@ public class blueBackStage extends LinearOpMode {
         builder.setCameraResolution(new Size(640, 480));
 
         // Enable the RC preview (LiveView).  Set "false" to omit camera monitoring.
-        builder.enableCameraMonitoring(true);
+        builder.enableLiveView(true);
 
         // Set the stream format; MJPEG uses less bandwidth than default YUY2.
         //builder.setStreamFormat(VisionPortal.StreamFormat.YUY2);
@@ -191,10 +191,14 @@ public class blueBackStage extends LinearOpMode {
         // Step through the list of detections and display info for each one.
         for (AprilTagDetection detection : currentDetections) {
             telemetry.addLine(String.format("\n==== Centered (ID %d)", detection.id));
-//            if ((detection.ftcPose.x > -3 && detection.ftcPose.x < 3) && (detection.ftcPose.yaw < 5 && detection.ftcPose.yaw > -5)) {
-//                telemetry.addLine(String.format("\n==== Actual centered (ID %d)", detection.id));
-//                if (detection.id == id) return true;
-//            }
+            telemetry.addLine(String.format("\n==== (ID %d) %s", detection.id, detection.metadata.name));
+            telemetry.addLine(String.format("XYZ %6.1f %6.1f %6.1f  (inch)", detection.ftcPose.x, detection.ftcPose.y, detection.ftcPose.z));
+            telemetry.addLine(String.format("PRY %6.1f %6.1f %6.1f  (deg)", detection.ftcPose.pitch, detection.ftcPose.roll, detection.ftcPose.yaw));
+            telemetry.addLine(String.format("RBE %6.1f %6.1f %6.1f  (inch, deg, deg)", detection.ftcPose.range, detection.ftcPose.bearing, detection.ftcPose.elevation));
+            if ((detection.ftcPose.x > -2 && detection.ftcPose.x < 2) && (detection.ftcPose.yaw < 15 && detection.ftcPose.yaw > -15)) {
+                telemetry.addLine(String.format("\n==== Actual centered (ID %d)", detection.id));
+                if (detection.id == id) return true;
+            }
         }   // end for() loop
         return false;
     }   // end method telemetryAprilTag()
