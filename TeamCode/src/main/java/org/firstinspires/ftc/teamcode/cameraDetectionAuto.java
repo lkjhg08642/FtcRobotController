@@ -12,9 +12,7 @@ import org.firstinspires.ftc.robotcore.external.hardware.camera.BuiltinCameraDir
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
-import org.firstinspires.ftc.robotcore.internal.camera.calibration.CameraCalibration;
 import org.firstinspires.ftc.vision.VisionPortal;
-import org.firstinspires.ftc.vision.VisionProcessor;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagGameDatabase;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
@@ -23,6 +21,11 @@ import org.opencv.core.Mat;
 import org.opencv.core.Point;
 import org.opencv.core.Rect;
 import org.opencv.core.Scalar;
+import org.openftc.easyopencv.OpenCvCamera;
+import org.openftc.easyopencv.OpenCvCameraFactory;
+import org.openftc.easyopencv.OpenCvCameraRotation;
+import org.openftc.easyopencv.OpenCvPipeline;
+import org.openftc.easyopencv.OpenCvWebcam;
 
 import java.util.Arrays;
 import java.util.List;
@@ -30,7 +33,9 @@ import java.util.List;
 @Autonomous (name = "baseAuto")
 public class cameraDetectionAuto extends LinearOpMode {
     private VisionPortal visionPortal;
-    Center_Stage pipeline = new Center_Stage();
+    Center_Stage pipeline;
+    OpenCvWebcam webcam;
+    int cameraMonitorViewId;
 
     private static final boolean USE_WEBCAM = true;  // true for webcam, false for phone camera
 
@@ -47,6 +52,7 @@ public class cameraDetectionAuto extends LinearOpMode {
     public void runOpMode() throws InterruptedException {
         initCamera();
         waitForStart();
+
         if (opModeIsActive()) {
 //            isCentered(2);
 //            sleep(5000);
@@ -103,14 +109,30 @@ public class cameraDetectionAuto extends LinearOpMode {
         builder.setAutoStopLiveView(false);
 
         // Set and enable the processor.
-        builder.addProcessors(aprilTag, pipeline);
+        builder.addProcessor(aprilTag);
 
         // Build the Vision Portal, using the above settings.
         visionPortal = builder.build();
 
         // Disable or re-enable the aprilTag processor at any time.
         visionPortal.setProcessorEnabled(aprilTag, true);
-        visionPortal.setProcessorEnabled(pipeline, true);
+
+        cameraMonitorViewId = hardwareMap.appContext.getResources().getIdentifier("cameraMonitorViewId", "id", hardwareMap.appContext.getPackageName());
+        webcam = OpenCvCameraFactory.getInstance().createWebcam(hardwareMap.get(WebcamName.class, "webcam"), cameraMonitorViewId);
+        pipeline = new Center_Stage();
+        webcam.setPipeline(pipeline);
+
+        webcam.setMillisecondsPermissionTimeout(2500); // Timeout for obtaining permission is configurable. Set before opening.
+        webcam.openCameraDeviceAsync(new OpenCvCamera.AsyncCameraOpenListener() {
+            @Override
+            public void onOpened() {
+                webcam.startStreaming(320, 240, OpenCvCameraRotation.UPRIGHT);
+            }
+
+            @Override
+            public void onError(int errorCode) {
+            }
+        });
 
     }   // end method initAprilTag()
 
@@ -130,7 +152,7 @@ public class cameraDetectionAuto extends LinearOpMode {
         return false;
     }   // end method telemetryAprilTag()
 
-    public static class Center_Stage implements VisionProcessor {
+    public static class Center_Stage extends OpenCvPipeline {
         double rightVal;
         double leftVal;
 
@@ -164,24 +186,19 @@ public class cameraDetectionAuto extends LinearOpMode {
 
 
         @Override
-        public void init(int width, int height, CameraCalibration calibration) {
-
-        }
-
-        @Override
-        public Object processFrame(Mat frame, long captureTimeNanos) {
-            Core.inRange(frame, lowRed, highRed, frame);
-            Mat subMatMiddle = frame.submat(middleROI);
+        public Mat processFrame(Mat mat) {
+            Core.inRange(mat, lowRed, highRed, mat);
+            Mat subMatMiddle = mat.submat(middleROI);
             middleRed = (Core.sumElems(subMatMiddle).val[0] / middleROI.area() / 255) * 100;
-            Core.inRange(frame, lowBlue, highBlue, frame);
-            subMatMiddle = frame.submat(middleROI);
+            Core.inRange(mat, lowBlue, highBlue, mat);
+            subMatMiddle = mat.submat(middleROI);
             middleBlue = (Core.sumElems(subMatMiddle).val[0] / middleROI.area() / 255) * 100;
 
-            Core.inRange(frame, lowRed, highRed, frame);
-            Mat subMatRight = frame.submat(rightROI);
+            Core.inRange(mat, lowRed, highRed, mat);
+            Mat subMatRight = mat.submat(rightROI);
             rightRed = (Core.sumElems(subMatRight).val[0] / rightROI.area() / 255) * 100;
-            Core.inRange(frame, lowBlue, highBlue, frame);
-            subMatRight = frame.submat(rightROI);
+            Core.inRange(mat, lowBlue, highBlue, mat);
+            subMatRight = mat.submat(rightROI);
             rightBlue = (Core.sumElems(subMatRight).val[0] / rightROI.area() / 255) * 100;
 
             Object [][] results = {{Location.Middle, middleRed}, {Location.Middle, middleBlue}, {Location.Right, rightRed}, {Location.Right,rightBlue}};
@@ -193,14 +210,6 @@ public class cameraDetectionAuto extends LinearOpMode {
                 location = (Location) results[0][0];
             }
             return null;
-        }
-
-        @Override
-        public void onDrawFrame(Canvas canvas, int onscreenWidth, int onscreenHeight, float scaleBmpPxToCanvasPx, float scaleCanvasDensity, Object userContext) {
-            Paint BLACK = new Paint();
-            BLACK.setColor(Color.BLACK);
-            canvas.drawRect(50,150,200,200, BLACK);
-            canvas.drawRect(400,150,200,200, BLACK);
         }
     }
 }
