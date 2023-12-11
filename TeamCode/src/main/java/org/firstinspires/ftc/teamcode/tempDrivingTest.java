@@ -18,8 +18,8 @@ public class tempDrivingTest extends LinearOpMode {
     Servo ramp;
     Servo rightArm;
 
-    double rampBasePos = 0.2;
-    double rampIntakingPos = 0.5;
+    double rampBasePos = 0.1;
+    double rampIntakingPos = 0.02;
 
     public void runOpMode() throws InterruptedException {
 
@@ -45,7 +45,7 @@ public class tempDrivingTest extends LinearOpMode {
         ramp.setPosition(rampBasePos);
         rightArm.setPosition(0);
 
-        ramp.setDirection(Servo.Direction.REVERSE);
+        ramp.setDirection(Servo.Direction.FORWARD);
         rightArm.setDirection(Servo.Direction.REVERSE);
 
 

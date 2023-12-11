@@ -37,7 +37,7 @@ public class testingCode extends LinearOpMode {
 
         ramp.setPosition(0);
         rightArm.setPosition(0);
-        ramp.setDirection(Servo.Direction.REVERSE);
+        ramp.setDirection(Servo.Direction.FORWARD);
         rightArm.setDirection(Servo.Direction.REVERSE);
 //        rightArm.setPosition(0);
 
