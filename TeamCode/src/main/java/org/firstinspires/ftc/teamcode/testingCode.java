@@ -30,6 +30,8 @@ public class testingCode extends LinearOpMode {
 
         leftSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         rightSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        leftSlide.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        rightSlide.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
         intakeMotor = hardwareMap.get(DcMotorEx.class, "intake");
         leftSlide.setDirection(DcMotor.Direction.REVERSE);
@@ -39,7 +41,7 @@ public class testingCode extends LinearOpMode {
         rightArm = hardwareMap.servo.get("rightArm");
         iio = hardwareMap.servo.get("iio");
 
-//        leftArm.setDirection(Servo.Direction.REVERSE);
+        iio.setDirection(Servo.Direction.REVERSE);
 
         ramp.setPosition(0.02);
         rightArm.setPosition(0);
@@ -51,17 +53,17 @@ public class testingCode extends LinearOpMode {
 
         waitForStart();
         while (opModeIsActive()) {
-            if (leftSlide.getCurrentPosition() < 1000 && leftSlide.getCurrentPosition() >= 0) {
+            //if (leftSlide.getCurrentPosition() < 1000 && leftSlide.getCurrentPosition() >= 0) {
                 leftSlide.setPower(-gamepad1.left_stick_y);
                 rightSlide.setPower(-gamepad1.left_stick_y);
-            }
+            //}
             if (gamepad1.dpad_up) {
-                ramp.setPosition(ramp.getPosition() + 0.001);
+            //    ramp.setPosition(ramp.getPosition() + 0.001);
 //                leftArm.setPosition(leftArm.getPosition() + 0.01);
 //                rightArm.setPosition(rightArm.getPosition() + 0.01);
             }
             else if (gamepad1.dpad_down) {
-                ramp.setPosition(ramp.getPosition() - 0.001);
+            //    ramp.setPosition(ramp.getPosition() - 0.001);
 //                leftArm.setPosition(leftArm.getPosition() - 0.01);
 //                rightArm.setPosition(rightArm.getPosition() - 0.01);
             }
@@ -75,9 +77,9 @@ public class testingCode extends LinearOpMode {
             }
 
             if(gamepad1.left_bumper){
-                iio.setPosition(iio.getPosition() + 0.0001);
+                iio.setPosition(iio.getPosition() + 0.01);
             }else if (gamepad1.right_bumper) {
-                iio.setPosition(iio.getPosition() - 0.0001);
+                iio.setPosition(iio.getPosition() - 0.01);
             }
 
             if(gamepad1.dpad_right){
@@ -91,6 +93,7 @@ public class testingCode extends LinearOpMode {
             telemetry.addData("rightarm pos", rightArm.getPosition());
             telemetry.addData("left slide pos", leftSlide.getCurrentPosition());
             telemetry.addData("right slide pos", rightSlide.getCurrentPosition());
+            telemetry.addData("iio angle", iio.getPosition());
             telemetry.update();
         }
     }

@@ -11,29 +11,34 @@ import com.qualcomm.robotcore.hardware.DistanceSensor;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-@TeleOp(name="wow teleop")
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+
+@TeleOp(name = "wow teleop")
 public class cc_teleop extends OpMode {
     //Setting Lift States
-    public enum LiftState{
+    public enum LiftState {
         LIFT_SLIDES,
         MOVE_ARMS,
         DEPOSIT_PIXEL,
         MOVE_ARMS_BACK,
         LOWER_SLIDES
     }
+
     LiftState liftState = LiftState.LIFT_SLIDES;
 
     //Declaring Variables
-    double rampUp = 0.3;
-    double rampDown = 0;
-    double armsDown = 0;
-    double armsUp = 0.53;
-    double slidesUp = 5000;
+    double rampBasePos = 0.1;
+    double rampIntakingPos = 0.02;
+    double armsDown = 0.01;
+    double armsUp = 0.4;
+    double slidesUpLow = 240;
+    double slidesUpMedium = 480;
     double slidesDown = 0;
     double iio0 = 0;
-    double iio1 = 0.1;
-    double iio2 = 0.2;
     double iioRelease = 0.3;
+    double slideLocation = 0;
+    boolean destinationChosen = false;
+    boolean pixelIntaked = false;
 
     ElapsedTime slidesTimer = new ElapsedTime();
     ElapsedTime armsTimer = new ElapsedTime();
@@ -41,8 +46,8 @@ public class cc_teleop extends OpMode {
     //Declaring Servos and Motors
     Servo ramp;
     Servo rightArm;
-    Servo leftArm;
     Servo iio;
+    Servo flapper;
 
     DcMotorEx topLeft;
     DcMotorEx bottomLeft;
@@ -58,13 +63,13 @@ public class cc_teleop extends OpMode {
         slidesTimer.reset();
 
         //Configuring Motors
-        topLeft = hardwareMap.get(DcMotorEx.class,"topLeft");
-        bottomLeft = hardwareMap.get(DcMotorEx.class,"bottomLeft");
-        topRight = hardwareMap.get(DcMotorEx.class,"topRight");
-        bottomRight = hardwareMap.get(DcMotorEx.class,"bottomRight");
+        topLeft = hardwareMap.get(DcMotorEx.class, "topLeft");
+        bottomLeft = hardwareMap.get(DcMotorEx.class, "bottomLeft");
+        topRight = hardwareMap.get(DcMotorEx.class, "topRight");
+        bottomRight = hardwareMap.get(DcMotorEx.class, "bottomRight");
 
-        leftSlide = hardwareMap.get(DcMotorEx.class,"leftSlide");
-        rightSlide = hardwareMap.get(DcMotorEx.class,"rightSlide");
+        leftSlide = hardwareMap.get(DcMotorEx.class, "leftSlide");
+        rightSlide = hardwareMap.get(DcMotorEx.class, "rightSlide");
 
         intakeMotor = hardwareMap.get(DcMotorEx.class, "intake");
 
@@ -79,63 +84,74 @@ public class cc_teleop extends OpMode {
 
         DcMotor[] allMotors;
         allMotors = new DcMotor[]{topLeft, topRight, bottomRight, bottomLeft};
-        for (DcMotor motor : allMotors){
+        for (DcMotor motor : allMotors) {
             motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         }
 
         //Configuring Servos
 
         ramp = hardwareMap.servo.get("ramp");
-        leftArm = hardwareMap.servo.get("leftArm");
         rightArm = hardwareMap.servo.get("rightArm");
-        //iio = hardwareMap.servo.get("iio");
-        leftArm.setDirection(Servo.Direction.REVERSE);
+        flapper = hardwareMap.servo.get("flapper");
+        iio = hardwareMap.servo.get("iio");
+
+        iio.setDirection(Servo.Direction.REVERSE);
 
         //Init Servo Position
-        leftArm.setPosition(armsDown);
         rightArm.setPosition(armsDown);
-        ramp.setPosition(rampUp);
-        //iio.setPosition(iioRelease);
+        ramp.setPosition(rampBasePos);
+        iio.setPosition(0);
+        flapper.setPosition(0);
 
         colorSensor = hardwareMap.get(DistanceSensor.class, "colorSensor");
     }
 
     public void loop() {
+        telemetry.addData("lift state", liftState);
+        telemetry.update();
         //Automated Outtaking
         switch (liftState) {
             case LIFT_SLIDES:
-                if (gamepad2.dpad_up) {
-                    moveSlides(slidesUp, 0.7);
+                if (gamepad2.x) {
+                    slideLocation = slidesUpMedium;
+                    destinationChosen = true;
+                } else if (gamepad2.y) {
+                    slideLocation = slidesUpLow;
+                    destinationChosen = true;
+                }
+                if (gamepad2.dpad_up && destinationChosen) {
+                    moveSlides(slideLocation, 0.7);
                     slidesTimer.reset();
                     liftState = LiftState.MOVE_ARMS;
                 }
                 break;
             case MOVE_ARMS:
-                if (slidesTimer.seconds() >= 5/*abritrary number */) {
-                    leftArm.setPosition(armsUp);
+                if (slidesTimer.seconds() >= 1/*abritrary number */) {
                     rightArm.setPosition(armsUp);
                     liftState = LiftState.DEPOSIT_PIXEL;
                 }
                 break;
             case DEPOSIT_PIXEL:
                 int count = 0;
-                if(gamepad2.a) {
+                if (gamepad2.a) {
                     //Add Code Here (count records the number of pixels dropped
-
-                if (count >= 2) liftState = LiftState.MOVE_ARMS_BACK;
+                    iio.setPosition(0);
+                    liftState = LiftState.MOVE_ARMS_BACK;
                 }
                 break;
             case MOVE_ARMS_BACK:
-                if(gamepad2.dpad_down) {
-                    leftArm.setPosition(armsDown);
+                if (gamepad2.dpad_down) {
                     rightArm.setPosition(armsDown);
                     armsTimer.reset();
                     liftState = LiftState.LOWER_SLIDES;
                 }
                 break;
             case LOWER_SLIDES:
-                if(armsTimer.seconds() >= 5 /* another abitrary number */) {
+                if (armsTimer.seconds() >= 1.5 /* another abitrary number */) {
                     moveSlides(slidesDown, 0.5);
+                    pixelIntaked = false;
+                    destinationChosen = false;
+                    slideLocation = 0;
                     liftState = LiftState.LIFT_SLIDES;
                 }
                 break;
@@ -169,6 +185,24 @@ public class cc_teleop extends OpMode {
         }
         //Intaking Controls
         intakeMotor.setPower(-gamepad2.right_stick_y);
+
+        if (colorSensor.getDistance(DistanceUnit.CM) <= 1 && !pixelIntaked) {
+            iio.setPosition(0.7);
+            pixelIntaked = true;
+        }
+
+        if (gamepad2.right_bumper)
+            ramp.setPosition(rampIntakingPos);
+        else
+            ramp.setPosition(rampBasePos);
+
+        if(gamepad1.dpad_left){
+            flapper.setPosition(flapper.getPosition() + 0.001);
+        }else if (gamepad1.dpad_right) {
+            flapper.setPosition(flapper.getPosition() - 0.001);
+        }
+        intakeMotor.setPower(-gamepad1.right_stick_y * 0.6);
+
     }
 
     public void moveSlides(double moveVal, double power) {
@@ -181,7 +215,7 @@ public class cc_teleop extends OpMode {
     }
 
 
-    public void resetMotorBehavior(){
+    public void resetMotorBehavior() {
         leftSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         rightSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
     }
