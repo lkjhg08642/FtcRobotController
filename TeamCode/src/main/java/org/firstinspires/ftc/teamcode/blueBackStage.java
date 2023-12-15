@@ -11,6 +11,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.BuiltinCameraDirection;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
@@ -51,8 +52,20 @@ public class blueBackStage extends LinearOpMode {
     DcMotorEx bottomLeft;
     DcMotorEx topRight;
     DcMotorEx bottomRight;
+    DcMotorEx leftSlide;
+    DcMotorEx rightSlide;
 
     DcMotor[] allMotors;
+
+    Servo rightArm;
+    Servo iio;
+    Servo flapper;
+
+    double armsDown = 0.01;
+    double armsUp = 0.4;
+    double slidesUpLow = 240;
+    double slidesUpMedium = 480;
+    double slidesDown = 0;
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -65,14 +78,31 @@ public class blueBackStage extends LinearOpMode {
         topRight = hardwareMap.get(DcMotorEx.class,"topRight");
         bottomRight = hardwareMap.get(DcMotorEx.class,"bottomRight");
 
+        leftSlide = hardwareMap.get(DcMotorEx.class, "leftSlide");
+        rightSlide = hardwareMap.get(DcMotorEx.class, "rightSlide");
+
         topLeft.setDirection(DcMotor.Direction.REVERSE);
         bottomLeft.setDirection(DcMotor.Direction.REVERSE);
 
-         allMotors = new DcMotor[]{topLeft, topRight, bottomRight, bottomLeft};
+        leftSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        rightSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        leftSlide.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        rightSlide.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+
+         allMotors = new DcMotor[]{topLeft, topRight, bottomRight, bottomLeft, leftSlide, rightSlide};
 
         for (DcMotor motor : allMotors){
             motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         }
+
+        rightArm = hardwareMap.servo.get("rightArm");
+        flapper = hardwareMap.servo.get("flapper");
+        iio = hardwareMap.servo.get("iio");
+
+        iio.setDirection(Servo.Direction.REVERSE);
+
+        //Init Servo Position
+        rightArm.setPosition(armsDown);
 
         Pose2d startingPosition = new Pose2d(-63.75,18.5, Math.toRadians(0));
         drive.setPoseEstimate(startingPosition);
@@ -95,6 +125,18 @@ public class blueBackStage extends LinearOpMode {
                 .lineToLinearHeading(new Pose2d(-42, 49.25, Math.toRadians(93)))
                 .build();
 
+        TrajectorySequence deposit = drive.trajectorySequenceBuilder(drive.getPoseVelocity())
+                .addTemporalMarker(() -> moveSlides(slidesUpMedium,0.7))
+                .waitSeconds(1)
+                .addTemporalMarker(() -> rightArm.setPosition(0.4))
+                .waitSeconds(1)
+                .addTemporalMarker(() -> iio.setPosition(0))
+                .waitSeconds(1)
+                .strafeTo(new Vector2d(-59.25, 51.5))
+                .forward(2)
+                .turn(180)
+                .build();
+
 
 
         waitForStart();
@@ -104,6 +146,10 @@ public class blueBackStage extends LinearOpMode {
             while (!isCentered(1) && opModeIsActive()) {
                 move_or_stop(0.2);
                 telemetry.update();
+            }
+            move_or_stop(0);
+            while (!isClose(1) && opModeIsActive()) {
+                forward(0.3);
             }
             move_or_stop(0);
 //            isCentered(2);
@@ -121,6 +167,21 @@ public class blueBackStage extends LinearOpMode {
         topLeft.setPower(-power * 1.25);
         bottomRight.setPower(-power);
         topRight.setPower(power * 1.25);
+    }
+    private void forward(double power) {
+        bottomLeft.setPower(power);
+        topLeft.setPower(power);
+        bottomRight.setPower(power);
+        topRight.setPower(power);
+    }
+
+    public void moveSlides(double moveVal, double power) {
+        leftSlide.setTargetPosition((int) moveVal);
+        rightSlide.setTargetPosition((int) moveVal);
+        leftSlide.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        rightSlide.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        leftSlide.setPower(power);
+        rightSlide.setPower(power);
     }
 
     private void initCamera() {
@@ -201,7 +262,27 @@ public class blueBackStage extends LinearOpMode {
             }
         }   // end for() loop
         return false;
-    }   // end method telemetryAprilTag()
+    }
+
+    private boolean isClose(double id) {
+
+        List<AprilTagDetection> currentDetections = aprilTag.getDetections();
+        telemetry.addData("# AprilTags Detected", currentDetections.size());
+
+        // Step through the list of detections and display info for each one.
+        for (AprilTagDetection detection : currentDetections) {
+            telemetry.addLine(String.format("\n==== Centered (ID %d)", detection.id));
+            telemetry.addLine(String.format("\n==== (ID %d) %s", detection.id, detection.metadata.name));
+            telemetry.addLine(String.format("XYZ %6.1f %6.1f %6.1f  (inch)", detection.ftcPose.x, detection.ftcPose.y, detection.ftcPose.z));
+            telemetry.addLine(String.format("PRY %6.1f %6.1f %6.1f  (deg)", detection.ftcPose.pitch, detection.ftcPose.roll, detection.ftcPose.yaw));
+            telemetry.addLine(String.format("RBE %6.1f %6.1f %6.1f  (inch, deg, deg)", detection.ftcPose.range, detection.ftcPose.bearing, detection.ftcPose.elevation));
+            if ((detection.ftcPose.z > 0.5 && detection.ftcPose.z < 2) && (detection.ftcPose.yaw < 15 && detection.ftcPose.yaw > -15)) {
+                telemetry.addLine(String.format("\n==== Actual centered (ID %d)", detection.id));
+                if (detection.id == id) return true;
+            }
+        }   // end for() loop
+        return false;
+    }
 
     public static class Center_Stage extends OpenCvPipeline {
         double rightVal;

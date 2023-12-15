@@ -27,10 +27,10 @@ public class cc_teleop extends OpMode {
     LiftState liftState = LiftState.LIFT_SLIDES;
 
     //Declaring Variables
-    double rampBasePos = 0.1;
-    double rampIntakingPos = 0.02;
+    double rampBasePos = 0.5;
+    double rampIntakingPos = 0.17;
     double armsDown = 0.01;
-    double armsUp = 0.4;
+    double armsUp = 0.6;
     double slidesUpLow = 240;
     double slidesUpMedium = 480;
     double slidesDown = 0;
@@ -83,7 +83,7 @@ public class cc_teleop extends OpMode {
         rightSlide.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         DcMotor[] allMotors;
-        allMotors = new DcMotor[]{topLeft, topRight, bottomRight, bottomLeft};
+        allMotors = new DcMotor[]{topLeft, topRight, bottomRight, bottomLeft, leftSlide, rightSlide};
         for (DcMotor motor : allMotors) {
             motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         }
@@ -108,6 +108,7 @@ public class cc_teleop extends OpMode {
 
     public void loop() {
         telemetry.addData("lift state", liftState);
+        telemetry.addData("blockerPos", flapper.getPosition());
         telemetry.update();
         //Automated Outtaking
         switch (liftState) {
@@ -184,24 +185,22 @@ public class cc_teleop extends OpMode {
             bottomRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x) * 0.6);
         }
         //Intaking Controls
-        intakeMotor.setPower(-gamepad2.right_stick_y);
+        intakeMotor.setPower(-gamepad2.right_stick_y * 0.75);
 
         if (colorSensor.getDistance(DistanceUnit.CM) <= 1 && !pixelIntaked) {
             iio.setPosition(0.7);
             pixelIntaked = true;
         }
 
-        if (gamepad2.right_bumper)
+        if (gamepad2.right_bumper) {
             ramp.setPosition(rampIntakingPos);
-        else
-            ramp.setPosition(rampBasePos);
-
-        if(gamepad1.dpad_left){
-            flapper.setPosition(flapper.getPosition() + 0.001);
-        }else if (gamepad1.dpad_right) {
-            flapper.setPosition(flapper.getPosition() - 0.001);
+            flapper.setPosition(0.38);
         }
-        intakeMotor.setPower(-gamepad1.right_stick_y * 0.6);
+        else {
+            ramp.setPosition(rampBasePos);
+            flapper.setPosition(0);
+        }
+
 
     }
 
