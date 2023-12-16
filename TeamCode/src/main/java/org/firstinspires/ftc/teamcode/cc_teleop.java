@@ -195,7 +195,7 @@ public class cc_teleop extends OpMode {
         if (gamepad2.b && pixelIntaked) {
             iio.setPosition(0);
             pixelIntaked = false;
-            
+
         }
 
         if (gamepad2.right_bumper) {
