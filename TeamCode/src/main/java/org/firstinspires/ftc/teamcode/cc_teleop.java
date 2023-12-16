@@ -27,8 +27,8 @@ public class cc_teleop extends OpMode {
     LiftState liftState = LiftState.LIFT_SLIDES;
 
     //Declaring Variables
-    double rampBasePos = 0.5;
-    double rampIntakingPos = 0.17;
+    double rampBasePos = 0.3;
+    double rampIntakingPos = 0.2;
     double armsDown = 0.01;
     double armsUp = 0.6;
     double slidesUpLow = 240;
@@ -185,11 +185,17 @@ public class cc_teleop extends OpMode {
             bottomRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x) * 0.6);
         }
         //Intaking Controls
-        intakeMotor.setPower(-gamepad2.right_stick_y * 0.75);
+        intakeMotor.setPower(-gamepad2.right_stick_y * 0.6);
 
         if (colorSensor.getDistance(DistanceUnit.CM) <= 1 && !pixelIntaked) {
             iio.setPosition(0.7);
             pixelIntaked = true;
+        }
+
+        if (gamepad2.b && pixelIntaked) {
+            iio.setPosition(0);
+            pixelIntaked = false;
+            
         }
 
         if (gamepad2.right_bumper) {
