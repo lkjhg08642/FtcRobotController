@@ -39,7 +39,7 @@ import java.util.List;
 @Autonomous (name = "redBackStage")
 public class redBackStage extends LinearOpMode {
     private VisionPortal visionPortal;
-    cameraDetectionAuto.Center_Stage pipeline;
+    Center_Stage pipeline;
     OpenCvWebcam camera;
     WebcamName webcam;
     int cameraMonitorViewId;
@@ -132,23 +132,23 @@ public class redBackStage extends LinearOpMode {
 
         waitForStart();
         if (opModeIsActive()) {
-            if (pipeline.location == cameraDetectionAuto.Center_Stage.Location.Left) {
+            if (pipeline.location == pipeline.location.Left) {
                 drive.followTrajectorySequence(left);
-                id = 1;
+                id = 4;
             }
-            else if (pipeline.location == cameraDetectionAuto.Center_Stage.Location.Middle) {
+            else if (pipeline.location == pipeline.location.Middle) {
                 drive.followTrajectorySequence(middle);
-                id = 2;
+                id = 5;
             }
             else {
                 drive.followTrajectorySequence(right);
-                id = 3;
+                id = 6;
             }
+            /*
             initAprilTag();
-            while (!isCentered(id) && opModeIsActive()) {
-                move_or_stop(0.2);
-                telemetry.update();
-            }
+            TrajectorySequence toBackBoard = drive.trajectorySequenceBuilder(new Pose2d(locator.getPoseEstimate().getX(), locator.getPoseEstimate().getY(), locator.getHeading()))
+                    .strafeTo(new Vector2d(locator.getPoseEstimate().getX() + isCentered(id),))
+                    .build();
             move_or_stop(0);
             TrajectorySequence deposit = drive.trajectorySequenceBuilder(new Pose2d(locator.getPoseEstimate().getX(), locator.getPoseEstimate().getY(), locator.getHeading()))
                     .addTemporalMarker(() -> moveSlides(slidesUpMedium,0.7))
@@ -170,7 +170,7 @@ public class redBackStage extends LinearOpMode {
             //telemetry.addData("pos", Center_Stage.location);
             telemetry.update();
             sleep(2000);
-
+*/
         }
     }
 
@@ -201,7 +201,7 @@ public class redBackStage extends LinearOpMode {
         cameraMonitorViewId = hardwareMap.appContext.getResources().getIdentifier("cameraMonitorViewId", "id", hardwareMap.appContext.getPackageName());
         webcam = hardwareMap.get(WebcamName.class, "webcam");
         camera = OpenCvCameraFactory.getInstance().createWebcam(webcam, cameraMonitorViewId);
-        pipeline = new cameraDetectionAuto.Center_Stage();
+        pipeline = new Center_Stage();
         camera.setPipeline(pipeline);
 
         camera.setMillisecondsPermissionTimeout(2500); // Timeout for obtaining permission is configurable. Set before opening.
@@ -271,7 +271,7 @@ public class redBackStage extends LinearOpMode {
         visionPortal.setProcessorEnabled(aprilTag, true);
     }
 
-    private boolean isCentered(double id) {
+    private double isCentered(double id) {
 
         List<AprilTagDetection> currentDetections = aprilTag.getDetections();
         telemetry.addData("# AprilTags Detected", currentDetections.size());
@@ -283,12 +283,13 @@ public class redBackStage extends LinearOpMode {
             telemetry.addLine(String.format("XYZ %6.1f %6.1f %6.1f  (inch)", detection.ftcPose.x, detection.ftcPose.y, detection.ftcPose.z));
             telemetry.addLine(String.format("PRY %6.1f %6.1f %6.1f  (deg)", detection.ftcPose.pitch, detection.ftcPose.roll, detection.ftcPose.yaw));
             telemetry.addLine(String.format("RBE %6.1f %6.1f %6.1f  (inch, deg, deg)", detection.ftcPose.range, detection.ftcPose.bearing, detection.ftcPose.elevation));
-            if ((detection.ftcPose.x > -2 && detection.ftcPose.x < 2) && (detection.ftcPose.yaw < 15 && detection.ftcPose.yaw > -15)) {
-                telemetry.addLine(String.format("\n==== Actual centered (ID %d)", detection.id));
-                if (detection.id == id) return true;
-            }
+            if (detection.id == id) return detection.ftcPose.x;
+//            if ((detection.ftcPose.x > -2 && detection.ftcPose.x < 2) && (detection.ftcPose.yaw < 15 && detection.ftcPose.yaw > -15)) {
+//                telemetry.addLine(String.format("\n==== Actual centered (ID %d)", detection.id));
+//                if (detection.id == id) return true;
+//            }
         }   // end for() loop
-        return false;
+        return 0;
     }
 
     private boolean isClose(double id) {
@@ -334,11 +335,9 @@ public class redBackStage extends LinearOpMode {
                 new Point(225, 100),
                 new Point(275, 150));
 
-        public cameraDetectionAuto.Center_Stage.Location location;
+        public Location location;
         @Override
         public Mat processFrame(Mat input) {
-            Scalar lowBlue = new Scalar(0, 0, 95);
-            Scalar highBlue = new Scalar(35, 65, 125);
             Scalar lowRed = new Scalar(100, 0, 0);
             Scalar highRed = new Scalar(200, 45, 30);
             Scalar COLOR = new Scalar(100,100,100);
@@ -349,25 +348,17 @@ public class redBackStage extends LinearOpMode {
             Mat subMatMiddleRed = mat.submat(middleROI);
             middleRed = (Core.sumElems(subMatMiddleRed).val[0] / middleROI.area() / 255) * 100;
 
-            Core.inRange(mat,lowBlue, highBlue, returnMat);
-            Mat subMatMiddleBlue = mat.submat(middleROI);
-            middleBlue = (Core.sumElems(subMatMiddleBlue).val[0] / middleROI.area() / 255) * 100;
-
             Core.inRange(input, lowRed, highRed, returnMat);
             Mat subMatRightRed = returnMat.submat(rightROI);
             rightRed = (Core.sumElems(subMatRightRed).val[0] / rightROI.area() / 255) * 100;
 
-            Core.inRange(input, lowBlue, highBlue, returnMat);
-            Mat subMatRightBlue = returnMat.submat(rightROI);
-            rightBlue = (Core.sumElems(subMatRightBlue).val[0] / rightROI.area() / 255) * 100;
-
-            Object [][] results = {{cameraDetectionAuto.Center_Stage.Location.Middle, middleRed}, {cameraDetectionAuto.Center_Stage.Location.Middle, middleBlue}, {cameraDetectionAuto.Center_Stage.Location.Right, rightRed}, {cameraDetectionAuto.Center_Stage.Location.Right,rightBlue}};
+            Object [][] results = {{location.Middle, middleRed}, {location.Middle, middleBlue}, {location.Right, rightRed}, {location.Right,rightBlue}};
             Arrays.sort(results, (b, a) -> (int) (Math.round((Double) a[1]) - Math.round((Double) b[1])));
 
             if ((double)results[0][1] < 2){
-                location = cameraDetectionAuto.Center_Stage.Location.Left;
+                location = Location.Left;
             }else{
-                location = (cameraDetectionAuto.Center_Stage.Location) results[0][0];
+                location = (Location) results[0][0];
             }
 
             Imgproc.rectangle(

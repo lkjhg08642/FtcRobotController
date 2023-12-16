@@ -1,8 +1,5 @@
 package org.firstinspires.ftc.teamcode;
 
-import android.graphics.Canvas;
-import android.graphics.Color;
-import android.graphics.Paint;
 import android.util.Size;
 
 import com.acmerobotics.roadrunner.geometry.Pose2d;
@@ -11,19 +8,16 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.BuiltinCameraDirection;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
-import org.firstinspires.ftc.robotcore.internal.camera.calibration.CameraCalibration;
 import org.firstinspires.ftc.teamcode.drive.PigeonConfig;
 import org.firstinspires.ftc.teamcode.drive.TwoWheelTrackingLocalizer;
 import org.firstinspires.ftc.teamcode.trajectorysequence.TrajectorySequence;
 import org.firstinspires.ftc.vision.VisionPortal;
-import org.firstinspires.ftc.vision.VisionProcessor;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagGameDatabase;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
@@ -45,7 +39,7 @@ import java.util.List;
 @Autonomous (name = "blueBackStage")
 public class blueBackStage extends LinearOpMode {
     private VisionPortal visionPortal;
-    cameraDetectionAuto.Center_Stage pipeline;
+    Center_Stage pipeline;
     OpenCvWebcam camera;
     WebcamName webcam;
     int cameraMonitorViewId;
@@ -139,21 +133,30 @@ public class blueBackStage extends LinearOpMode {
 
         waitForStart();
         if (opModeIsActive()) {
-            if (pipeline.location == cameraDetectionAuto.Center_Stage.Location.Left) {
+            if (pipeline.location == Center_Stage.Location.Left) {
                 drive.followTrajectorySequence(left);
                 initAprilTag();
                 id = 1;
+                telemetry.addData("left", pipeline.leftBlue);
+                telemetry.addData("middle", pipeline.middleBlue);
             }
-            else if (pipeline.location == cameraDetectionAuto.Center_Stage.Location.Middle) {
+            else if (pipeline.location == Center_Stage.Location.Middle) {
                 drive.followTrajectorySequence(middle);
                 initAprilTag();
                 id = 2;
+                telemetry.addData("left", pipeline.leftBlue);
+                telemetry.addData("middle", pipeline.middleBlue);
             }
             else {
                 drive.followTrajectorySequence(right);
                 initAprilTag();
                 id = 3;
+                telemetry.addData("rigth","");
+                telemetry.addData("left", pipeline.leftBlue);
+                telemetry.addData("middle", pipeline.middleBlue);
             }
+            telemetry.update();
+            /*
             while (!isCentered(1) && opModeIsActive()) {
                 move_or_stop(0.2);
                 telemetry.addData("angle", Math.toDegrees(locator.getHeading()));
@@ -183,7 +186,7 @@ public class blueBackStage extends LinearOpMode {
             //telemetry.addData("pos", Center_Stage.location);
             telemetry.update();
             sleep(2000);
-
+*/
         }
     }
 
@@ -208,7 +211,7 @@ public class blueBackStage extends LinearOpMode {
         cameraMonitorViewId = hardwareMap.appContext.getResources().getIdentifier("cameraMonitorViewId", "id", hardwareMap.appContext.getPackageName());
         webcam = hardwareMap.get(WebcamName.class, "webcam");
         camera = OpenCvCameraFactory.getInstance().createWebcam(webcam, cameraMonitorViewId);
-        pipeline = new cameraDetectionAuto.Center_Stage();
+        pipeline = new Center_Stage();
         camera.setPipeline(pipeline);
 
         camera.setMillisecondsPermissionTimeout(2500); // Timeout for obtaining permission is configurable. Set before opening.
@@ -324,7 +327,7 @@ public class blueBackStage extends LinearOpMode {
         double middleRed;
         double middleBlue;
         double rightRed;
-        double rightBlue;
+        double leftBlue;
 
         public enum Location {
             Left,
@@ -334,60 +337,55 @@ public class blueBackStage extends LinearOpMode {
 
         // top left and bottom right corners
         static final Rect middleROI = new Rect(
-                new Point(60, 100),
-                new Point(110, 145));
+                new Point(45, 135),
+                new Point(80, 175));
 
-        static final Rect rightROI = new Rect(
-                new Point(225, 100),
-                new Point(275, 150));
+        static final Rect leftROI = new Rect(
+                new Point(190, 125),
+                new Point(225, 165));
 
-        public cameraDetectionAuto.Center_Stage.Location location;
+        public Location location;
         @Override
         public Mat processFrame(Mat input) {
             Scalar lowBlue = new Scalar(0, 0, 95);
             Scalar highBlue = new Scalar(35, 65, 125);
-            Scalar lowRed = new Scalar(100, 0, 0);
-            Scalar highRed = new Scalar(200, 45, 30);
             Scalar COLOR = new Scalar(100,100,100);
 
             Imgproc.cvtColor(input, mat, Imgproc.COLOR_RGBA2RGB);
 
-            Core.inRange(mat, lowRed, highRed, returnMat);
-            Mat subMatMiddleRed = mat.submat(middleROI);
-            middleRed = (Core.sumElems(subMatMiddleRed).val[0] / middleROI.area() / 255) * 100;
-
-            Core.inRange(mat,lowBlue, highBlue, returnMat);
+            Core.inRange(mat, lowBlue, highBlue, returnMat);
             Mat subMatMiddleBlue = mat.submat(middleROI);
             middleBlue = (Core.sumElems(subMatMiddleBlue).val[0] / middleROI.area() / 255) * 100;
 
-            Core.inRange(input, lowRed, highRed, returnMat);
-            Mat subMatRightRed = returnMat.submat(rightROI);
-            rightRed = (Core.sumElems(subMatRightRed).val[0] / rightROI.area() / 255) * 100;
+            Core.inRange(mat, lowBlue, highBlue, returnMat);
+            Mat subMatRightBlue = returnMat.submat(leftROI);
+            leftBlue = (Core.sumElems(subMatRightBlue).val[0] / leftROI.area() / 255) * 100;
 
-            Core.inRange(input, lowBlue, highBlue, returnMat);
-            Mat subMatRightBlue = returnMat.submat(rightROI);
-            rightBlue = (Core.sumElems(subMatRightBlue).val[0] / rightROI.area() / 255) * 100;
+//            Object [][] results = {{Location.Middle, middleBlue}, {Location.Left, leftBlue}};
+//            Arrays.sort(results, (b, a) -> (int) (Math.round((Double) a[1]) - Math.round((Double) b[1])));
+//
+//            if ((double)results[0][1] < 2){
+//                location = Location.Right;
+//            }else{
+//                location = (Location) results[0][0];
+//            }
 
-            Object [][] results = {{cameraDetectionAuto.Center_Stage.Location.Middle, middleRed}, {cameraDetectionAuto.Center_Stage.Location.Middle, middleBlue}, {cameraDetectionAuto.Center_Stage.Location.Right, rightRed}, {cameraDetectionAuto.Center_Stage.Location.Right,rightBlue}};
-            Arrays.sort(results, (b, a) -> (int) (Math.round((Double) a[1]) - Math.round((Double) b[1])));
-
-            if ((double)results[0][1] < 2){
-                location = cameraDetectionAuto.Center_Stage.Location.Left;
+            if (middleBlue>leftBlue && middleBlue>3){
+                location = Location.Middle;
+            }else if (middleBlue<leftBlue && middleBlue>3){
+                location = Location.Left;
             }else{
-                location = (cameraDetectionAuto.Center_Stage.Location) results[0][0];
+                location = Location.Right;
             }
-
             Imgproc.rectangle(
                     returnMat, // Buffer to draw on
-                    new Point(60, 100),
-                    new Point(110, 145),
+                    leftROI,
                     COLOR, // The color the rectangle is drawn in
                     2); // Thickness of the rectangle lines
 
             Imgproc.rectangle(
                     returnMat, // Buffer to draw on
-                    new Point(225, 100),
-                    new Point(275, 150),
+                    middleROI,
                     COLOR, // The color the rectangle is drawn in
                     2);
             return returnMat;
