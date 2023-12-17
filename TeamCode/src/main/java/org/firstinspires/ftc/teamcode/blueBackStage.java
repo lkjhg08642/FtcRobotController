@@ -339,13 +339,13 @@ public class blueBackStage extends LinearOpMode {
         }
 
         // top left and bottom right corners
-        static final Rect middleROI = new Rect(
-                new Point(80, 135),
-                new Point(115, 175));
-
         static final Rect leftROI = new Rect(
-                new Point(225, 125),
-                new Point(260, 165));
+                new Point(50, 135),
+                new Point(85, 175));
+
+        static final Rect middleROI = new Rect(
+                new Point(210, 125),
+                new Point(245, 165));
 
         public Location location;
         @Override
