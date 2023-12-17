@@ -114,19 +114,22 @@ public class blueBackStage extends LinearOpMode {
         TrajectorySequence right = drive.trajectorySequenceBuilder(startingPosition)
             .splineTo(new Vector2d(-34,12), Math.toRadians(300))
             .waitSeconds(1)
-            .lineToLinearHeading(new Pose2d(-42, 49.25, Math.toRadians(89)))
+            .lineToLinearHeading(new Pose2d(-59, 51, Math.toRadians(89)))
+            .forward(6)
             .build();
 
         TrajectorySequence middle = drive.trajectorySequenceBuilder(startingPosition)
                 .lineTo(new Vector2d(-32.5,19))
                 .back(2)
-                .lineToLinearHeading(new Pose2d(-42, 49.25, Math.toRadians(89)))
+                .lineToLinearHeading(new Pose2d(-59, 51, Math.toRadians(89)))
+                .forward(6)
                 .build();
 
         TrajectorySequence left = drive.trajectorySequenceBuilder(startingPosition)
                 .lineTo(new Vector2d(-40,31))
                 .back(5)
-                .lineToLinearHeading(new Pose2d(-42, 49.25, Math.toRadians(89)))
+                .lineToLinearHeading(new Pose2d(-59, 51, Math.toRadians(89)))
+                .forward(6)
                 .build();
 
 
@@ -337,18 +340,18 @@ public class blueBackStage extends LinearOpMode {
 
         // top left and bottom right corners
         static final Rect middleROI = new Rect(
-                new Point(45, 135),
-                new Point(80, 175));
+                new Point(80, 135),
+                new Point(115, 175));
 
         static final Rect leftROI = new Rect(
-                new Point(190, 125),
-                new Point(225, 165));
+                new Point(225, 125),
+                new Point(260, 165));
 
         public Location location;
         @Override
         public Mat processFrame(Mat input) {
             Scalar lowBlue = new Scalar(0, 0, 95);
-            Scalar highBlue = new Scalar(35, 65, 125);
+            Scalar highBlue = new Scalar(75, 105, 155);
             Scalar COLOR = new Scalar(100,100,100);
 
             Imgproc.cvtColor(input, mat, Imgproc.COLOR_RGBA2RGB);
@@ -372,7 +375,7 @@ public class blueBackStage extends LinearOpMode {
 
             if (middleBlue>leftBlue && middleBlue>3){
                 location = Location.Middle;
-            }else if (middleBlue<leftBlue && middleBlue>3){
+            }else if (middleBlue<leftBlue && leftBlue>3){
                 location = Location.Left;
             }else{
                 location = Location.Right;

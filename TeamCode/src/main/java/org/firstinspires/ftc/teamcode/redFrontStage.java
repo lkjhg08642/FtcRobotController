@@ -137,22 +137,29 @@ public class redFrontStage extends LinearOpMode {
                 .forward(12)
                 .build();
 
+        TrajectorySequence park = drive.trajectorySequenceBuilder(startingPosition)
+                .forward(40)
+                .turn(270)
+                .back(50)
+                .build();
+
 
 
         waitForStart();
         if (opModeIsActive()) {
-            if (pipeline.location == cameraDetectionAuto.Center_Stage.Location.Left) {
-                drive.followTrajectorySequence(left);
-                id = 1;
-            }
-            else if (pipeline.location == cameraDetectionAuto.Center_Stage.Location.Middle) {
-                drive.followTrajectorySequence(middle);
-                id = 2;
-            }
-            else {
-                drive.followTrajectorySequence(right);
-                id = 3;
-            }
+            drive.followTrajectorySequence(park);
+//            if (pipeline.location == cameraDetectionAuto.Center_Stage.Location.Left) {
+//                drive.followTrajectorySequence(left);
+//                id = 1;
+//            }
+//            else if (pipeline.location == cameraDetectionAuto.Center_Stage.Location.Middle) {
+//                drive.followTrajectorySequence(middle);
+//                id = 2;
+//            }
+//            else {
+//                drive.followTrajectorySequence(right);
+//                id = 3;
+//            }
             //drive.followTrajectorySequence(deposit);
 //            isCentered(2);
 //            sleep(5000);
@@ -306,7 +313,7 @@ public class redFrontStage extends LinearOpMode {
         Mat returnMat = new Mat();
         double middleRed;
         double middleBlue;
-        double rightRed;
+        double leftRed;
         double rightBlue;
 
         public enum Location {
@@ -317,18 +324,16 @@ public class redFrontStage extends LinearOpMode {
 
         // top left and bottom right corners
         static final Rect middleROI = new Rect(
-                new Point(60, 100),
-                new Point(110, 145));
+                new Point(80, 135),
+                new Point(115, 175));
 
-        static final Rect rightROI = new Rect(
-                new Point(225, 100),
-                new Point(275, 150));
+        static final Rect leftROI = new Rect(
+                new Point(225, 125),
+                new Point(260, 165));
 
-        public cameraDetectionAuto.Center_Stage.Location location;
+        public Location location;
         @Override
         public Mat processFrame(Mat input) {
-            Scalar lowBlue = new Scalar(0, 0, 95);
-            Scalar highBlue = new Scalar(35, 65, 125);
             Scalar lowRed = new Scalar(100, 0, 0);
             Scalar highRed = new Scalar(200, 45, 30);
             Scalar COLOR = new Scalar(100,100,100);
@@ -339,38 +344,35 @@ public class redFrontStage extends LinearOpMode {
             Mat subMatMiddleRed = mat.submat(middleROI);
             middleRed = (Core.sumElems(subMatMiddleRed).val[0] / middleROI.area() / 255) * 100;
 
-            Core.inRange(mat,lowBlue, highBlue, returnMat);
-            Mat subMatMiddleBlue = mat.submat(middleROI);
-            middleBlue = (Core.sumElems(subMatMiddleBlue).val[0] / middleROI.area() / 255) * 100;
+            Core.inRange(mat, lowRed, highRed, returnMat);
+            Mat subMatRightRed = returnMat.submat(leftROI);
+            leftRed = (Core.sumElems(subMatRightRed).val[0] / leftROI.area() / 255) * 100;
 
-            Core.inRange(input, lowRed, highRed, returnMat);
-            Mat subMatRightRed = returnMat.submat(rightROI);
-            rightRed = (Core.sumElems(subMatRightRed).val[0] / rightROI.area() / 255) * 100;
+//            Object [][] results = {{Location.Middle, middleBlue}, {Location.Left, leftBlue}};
+//            Arrays.sort(results, (b, a) -> (int) (Math.round((Double) a[1]) - Math.round((Double) b[1])));
+//
+//            if ((double)results[0][1] < 2){
+//                location = Location.Right;
+//            }else{
+//                location = (Location) results[0][0];
+//            }
 
-            Core.inRange(input, lowBlue, highBlue, returnMat);
-            Mat subMatRightBlue = returnMat.submat(rightROI);
-            rightBlue = (Core.sumElems(subMatRightBlue).val[0] / rightROI.area() / 255) * 100;
-
-            Object [][] results = {{cameraDetectionAuto.Center_Stage.Location.Middle, middleRed}, {cameraDetectionAuto.Center_Stage.Location.Middle, middleBlue}, {cameraDetectionAuto.Center_Stage.Location.Right, rightRed}, {cameraDetectionAuto.Center_Stage.Location.Right,rightBlue}};
-            Arrays.sort(results, (b, a) -> (int) (Math.round((Double) a[1]) - Math.round((Double) b[1])));
-
-            if ((double)results[0][1] < 2){
-                location = cameraDetectionAuto.Center_Stage.Location.Left;
+            if (middleRed>leftRed && middleRed>3){
+                location = Location.Middle;
+            }else if (leftRed>middleRed && leftRed>3){
+                location = Location.Left;
             }else{
-                location = (cameraDetectionAuto.Center_Stage.Location) results[0][0];
+                location = Location.Right;
             }
-
             Imgproc.rectangle(
                     returnMat, // Buffer to draw on
-                    new Point(60, 100),
-                    new Point(110, 145),
+                    leftROI,
                     COLOR, // The color the rectangle is drawn in
                     2); // Thickness of the rectangle lines
 
             Imgproc.rectangle(
                     returnMat, // Buffer to draw on
-                    new Point(225, 100),
-                    new Point(275, 150),
+                    middleROI,
                     COLOR, // The color the rectangle is drawn in
                     2);
             return returnMat;

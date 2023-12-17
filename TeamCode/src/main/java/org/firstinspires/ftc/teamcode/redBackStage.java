@@ -8,6 +8,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.BuiltinCameraDirection;
@@ -86,6 +87,7 @@ public class redBackStage extends LinearOpMode {
 
         topLeft.setDirection(DcMotor.Direction.REVERSE);
         bottomLeft.setDirection(DcMotor.Direction.REVERSE);
+        leftSlide.setDirection(DcMotor.Direction.REVERSE);
 
         leftSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         rightSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
@@ -113,20 +115,23 @@ public class redBackStage extends LinearOpMode {
         TrajectorySequence right = drive.trajectorySequenceBuilder(startingPosition)
             .splineTo(new Vector2d(39,10), Math.toRadians(240))
             .waitSeconds(1)
-            .lineToLinearHeading(new Pose2d(42, 49.25, Math.toRadians(90)))
+            .lineToLinearHeading(new Pose2d(59, 51, Math.toRadians(89)))
+            .forward(6)
             .build();
 
         TrajectorySequence middle = drive.trajectorySequenceBuilder(startingPosition)
-                .lineTo(new Vector2d(34.5,19))
-                .back(2)
-                .lineToLinearHeading(new Pose2d(42, 49.25, Math.toRadians(90)))
-                .build();
+            .lineTo(new Vector2d(34.5,19))
+            .back(2)
+            .lineToLinearHeading(new Pose2d(59, 51, Math.toRadians(89)))
+            .forward(6)
+            .build();
 
         TrajectorySequence left = drive.trajectorySequenceBuilder(startingPosition)
-                .lineTo(new Vector2d(40,31))
-                .back(5)
-                .lineToLinearHeading(new Pose2d(42, 49.25, Math.toRadians(90)))
-                .build();
+            .lineTo(new Vector2d(40,31))
+            .back(5)
+            .lineToLinearHeading(new Pose2d(59, 51, Math.toRadians(89)))
+            .forward(6)
+            .build();
 
 
 
@@ -348,17 +353,16 @@ public class redBackStage extends LinearOpMode {
             Mat subMatMiddleRed = mat.submat(middleROI);
             middleRed = (Core.sumElems(subMatMiddleRed).val[0] / middleROI.area() / 255) * 100;
 
-            Core.inRange(input, lowRed, highRed, returnMat);
+            Core.inRange(mat, lowRed, highRed, returnMat);
             Mat subMatRightRed = returnMat.submat(rightROI);
             rightRed = (Core.sumElems(subMatRightRed).val[0] / rightROI.area() / 255) * 100;
 
-            Object [][] results = {{location.Middle, middleRed}, {location.Middle, middleBlue}, {location.Right, rightRed}, {location.Right,rightBlue}};
-            Arrays.sort(results, (b, a) -> (int) (Math.round((Double) a[1]) - Math.round((Double) b[1])));
-
-            if ((double)results[0][1] < 2){
+            if (middleRed>rightRed && middleRed>3){
+                location = Location.Middle;
+            }else if (middleRed<rightRed && rightRed>3){
                 location = Location.Left;
             }else{
-                location = (Location) results[0][0];
+                location = Location.Right;
             }
 
             Imgproc.rectangle(
