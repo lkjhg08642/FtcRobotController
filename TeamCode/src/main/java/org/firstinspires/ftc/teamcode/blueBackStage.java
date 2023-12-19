@@ -114,49 +114,49 @@ public class blueBackStage extends LinearOpMode {
         TrajectorySequence right = drive.trajectorySequenceBuilder(startingPosition)
             .splineTo(new Vector2d(-34,12), Math.toRadians(300))
             .waitSeconds(1)
-            .lineToLinearHeading(new Pose2d(-59, 51, Math.toRadians(89)))
-            .forward(6)
+            .lineToLinearHeading(new Pose2d(-40, 53, Math.toRadians(95)))
             .build();
 
         TrajectorySequence middle = drive.trajectorySequenceBuilder(startingPosition)
-                .lineTo(new Vector2d(-32.5,19))
+                .lineTo(new Vector2d(-35,19))
                 .back(2)
-                .lineToLinearHeading(new Pose2d(-59, 51, Math.toRadians(89)))
-                .forward(6)
+                .lineToLinearHeading(new Pose2d(-44, 53, Math.toRadians(95)))
                 .build();
 
         TrajectorySequence left = drive.trajectorySequenceBuilder(startingPosition)
-                .lineTo(new Vector2d(-40,31))
-                .back(5)
-                .lineToLinearHeading(new Pose2d(-59, 51, Math.toRadians(89)))
-                .forward(6)
+                .lineTo(new Vector2d(-40,33))
+                .back(7.5)
+                .lineToLinearHeading(new Pose2d(-52, 60, Math.toRadians(95)))
                 .build();
 
 
 
         waitForStart();
         if (opModeIsActive()) {
+            telemetry.addData("right","");
+            telemetry.addData("left", pipeline.leftBlue);
+            telemetry.addData("middle", pipeline.middleBlue);
             if (pipeline.location == Center_Stage.Location.Left) {
                 drive.followTrajectorySequence(left);
                 initAprilTag();
                 id = 1;
-                telemetry.addData("left", pipeline.leftBlue);
-                telemetry.addData("middle", pipeline.middleBlue);
+//                telemetry.addData("left", pipeline.leftBlue);
+//                telemetry.addData("middle", pipeline.middleBlue);
             }
             else if (pipeline.location == Center_Stage.Location.Middle) {
                 drive.followTrajectorySequence(middle);
                 initAprilTag();
                 id = 2;
-                telemetry.addData("left", pipeline.leftBlue);
-                telemetry.addData("middle", pipeline.middleBlue);
+//                telemetry.addData("left", pipeline.leftBlue);
+//                telemetry.addData("middle", pipeline.middleBlue);
             }
             else {
                 drive.followTrajectorySequence(right);
                 initAprilTag();
                 id = 3;
-                telemetry.addData("rigth","");
-                telemetry.addData("left", pipeline.leftBlue);
-                telemetry.addData("middle", pipeline.middleBlue);
+//                telemetry.addData("right","");
+//                telemetry.addData("left", pipeline.leftBlue);
+//                telemetry.addData("middle", pipeline.middleBlue);
             }
             telemetry.update();
             /*
@@ -340,12 +340,12 @@ public class blueBackStage extends LinearOpMode {
 
         // top left and bottom right corners
         static final Rect leftROI = new Rect(
-                new Point(50, 135),
-                new Point(85, 175));
+                new Point(68, 135),
+                new Point(103, 175));
 
         static final Rect middleROI = new Rect(
-                new Point(210, 125),
-                new Point(245, 165));
+                new Point(215, 125),
+                new Point(250, 165));
 
         public Location location;
         @Override
@@ -357,12 +357,12 @@ public class blueBackStage extends LinearOpMode {
             Imgproc.cvtColor(input, mat, Imgproc.COLOR_RGBA2RGB);
 
             Core.inRange(mat, lowBlue, highBlue, returnMat);
-            Mat subMatMiddleBlue = mat.submat(middleROI);
+            Mat subMatMiddleBlue = returnMat.submat(middleROI);
             middleBlue = (Core.sumElems(subMatMiddleBlue).val[0] / middleROI.area() / 255) * 100;
 
             Core.inRange(mat, lowBlue, highBlue, returnMat);
-            Mat subMatRightBlue = returnMat.submat(leftROI);
-            leftBlue = (Core.sumElems(subMatRightBlue).val[0] / leftROI.area() / 255) * 100;
+            Mat subMatLeftBlue = returnMat.submat(leftROI);
+            leftBlue = (Core.sumElems(subMatLeftBlue).val[0] / leftROI.area() / 255) * 100;
 
 //            Object [][] results = {{Location.Middle, middleBlue}, {Location.Left, leftBlue}};
 //            Arrays.sort(results, (b, a) -> (int) (Math.round((Double) a[1]) - Math.round((Double) b[1])));
@@ -373,9 +373,9 @@ public class blueBackStage extends LinearOpMode {
 //                location = (Location) results[0][0];
 //            }
 
-            if (middleBlue>leftBlue && middleBlue>3){
+            if (middleBlue > leftBlue && middleBlue > 0){
                 location = Location.Middle;
-            }else if (middleBlue<leftBlue && leftBlue>3){
+            }else if (leftBlue > middleBlue && leftBlue > 0){
                 location = Location.Left;
             }else{
                 location = Location.Right;
