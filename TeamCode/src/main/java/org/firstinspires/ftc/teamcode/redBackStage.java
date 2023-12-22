@@ -113,42 +113,43 @@ public class redBackStage extends LinearOpMode {
         drive.setPoseEstimate(startingPosition);
 
         TrajectorySequence right = drive.trajectorySequenceBuilder(startingPosition)
-            .splineTo(new Vector2d(39,10), Math.toRadians(240))
-            .waitSeconds(1)
-            .lineToLinearHeading(new Pose2d(59, 51, Math.toRadians(89)))
-            .forward(6)
-            .build();
+                .splineTo(new Vector2d(34,12), Math.toRadians(300))
+                .waitSeconds(1)
+                .lineToLinearHeading(new Pose2d(53, 55, Math.toRadians(95)))
+                .build();
 
         TrajectorySequence middle = drive.trajectorySequenceBuilder(startingPosition)
-            .lineTo(new Vector2d(34.5,19))
-            .back(2)
-            .lineToLinearHeading(new Pose2d(59, 51, Math.toRadians(89)))
-            .forward(6)
-            .build();
+                .lineTo(new Vector2d(35,19))
+                .back(6)
+                .lineToLinearHeading(new Pose2d(51, 56, Math.toRadians(90)))
+                .build();
 
         TrajectorySequence left = drive.trajectorySequenceBuilder(startingPosition)
-            .lineTo(new Vector2d(40,31))
-            .back(5)
-            .lineToLinearHeading(new Pose2d(59, 51, Math.toRadians(89)))
-            .forward(6)
-            .build();
-
-
+                .lineTo(new Vector2d(40,33))
+                .back(7.5)
+                .lineToLinearHeading(new Pose2d(57, 60, Math.toRadians(90)))
+                .build();
 
         waitForStart();
         if (opModeIsActive()) {
-            if (pipeline.location == pipeline.location.Left) {
+            telemetry.addData("right", pipeline.rightRed);
+            telemetry.addData("middle", pipeline.middleRed);
+            if (pipeline.location == pipeline.location.Right) {
                 drive.followTrajectorySequence(left);
+                telemetry.addData("went right", pipeline.rightRed);
                 id = 4;
             }
             else if (pipeline.location == pipeline.location.Middle) {
                 drive.followTrajectorySequence(middle);
+                telemetry.addData("went middle", pipeline.middleRed);
                 id = 5;
             }
             else {
                 drive.followTrajectorySequence(right);
+                telemetry.addData("went left", "");
                 id = 6;
             }
+            telemetry.update();
             /*
             initAprilTag();
             TrajectorySequence toBackBoard = drive.trajectorySequenceBuilder(new Pose2d(locator.getPoseEstimate().getX(), locator.getPoseEstimate().getY(), locator.getHeading()))
@@ -321,9 +322,7 @@ public class redBackStage extends LinearOpMode {
         Mat mat = new Mat();
         Mat returnMat = new Mat();
         double middleRed;
-        double middleBlue;
         double rightRed;
-        double rightBlue;
 
         public enum Location {
             Left,
@@ -333,12 +332,12 @@ public class redBackStage extends LinearOpMode {
 
         // top left and bottom right corners
         static final Rect middleROI = new Rect(
-                new Point(60, 100),
-                new Point(110, 145));
+                new Point(100, 130),
+                new Point(130, 170));
 
         static final Rect rightROI = new Rect(
-                new Point(225, 100),
-                new Point(275, 150));
+                new Point(245, 135),
+                new Point(280, 175));
 
         public Location location;
         @Override
@@ -357,25 +356,23 @@ public class redBackStage extends LinearOpMode {
             Mat subMatRightRed = returnMat.submat(rightROI);
             rightRed = (Core.sumElems(subMatRightRed).val[0] / rightROI.area() / 255) * 100;
 
-            if (middleRed>rightRed && middleRed>3){
+            if (middleRed>rightRed && middleRed>0){
                 location = Location.Middle;
-            }else if (middleRed<rightRed && rightRed>3){
-                location = Location.Left;
-            }else{
+            }else if (middleRed<rightRed && rightRed>0){
                 location = Location.Right;
+            }else{
+                location = Location.Left;
             }
 
             Imgproc.rectangle(
                     returnMat, // Buffer to draw on
-                    new Point(60, 100),
-                    new Point(110, 145),
+                    rightROI,
                     COLOR, // The color the rectangle is drawn in
                     2); // Thickness of the rectangle lines
 
             Imgproc.rectangle(
                     returnMat, // Buffer to draw on
-                    new Point(225, 100),
-                    new Point(275, 150),
+                    middleROI,
                     COLOR, // The color the rectangle is drawn in
                     2);
             return returnMat;

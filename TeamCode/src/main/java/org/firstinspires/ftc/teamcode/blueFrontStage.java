@@ -107,32 +107,25 @@ public class blueFrontStage extends LinearOpMode {
         //Init Servo Position
         rightArm.setPosition(armsDown);
 
-        Pose2d startingPosition = new Pose2d(.5,-41.5, Math.toRadians(0));
+        Pose2d startingPosition = new Pose2d(-63.75,-40, Math.toRadians(0));
         drive.setPoseEstimate(startingPosition);
 
         TrajectorySequence right = drive.trajectorySequenceBuilder(startingPosition)
-            .lineToLinearHeading(new Pose2d(34,-32, Math.toRadians(300)))
-            .back(3)
-            .lineToLinearHeading(new Pose2d(0, -55, Math.toRadians(270)))
-            .back(60)
-            .build();
+                .splineTo(new Vector2d(-34,-12), Math.toRadians(300))
+                .waitSeconds(1)
+                .lineToLinearHeading(new Pose2d(-40, 53, Math.toRadians(95)))
+                .build();
 
         TrajectorySequence middle = drive.trajectorySequenceBuilder(startingPosition)
-                .lineToLinearHeading(new Pose2d(34, -36, Math.toRadians(0)))
+                .lineTo(new Vector2d(-35,-40))
                 .back(2)
-                .lineToLinearHeading(new Pose2d(42, 49.25, Math.toRadians(90)))
-                .forward(36)
-                .strafeLeft(12)
-                .forward(12)
+                .lineToLinearHeading(new Pose2d(-44, 53, Math.toRadians(95)))
                 .build();
 
         TrajectorySequence left = drive.trajectorySequenceBuilder(startingPosition)
-                .lineToLinearHeading(new Pose2d(34, -36, Math.toRadians(90)))
-                .back(5)
-                .lineToLinearHeading(new Pose2d(42, 49.25, Math.toRadians(90)))
-                .forward(36)
-                .strafeLeft(12)
-                .forward(12)
+                .lineTo(new Vector2d(-40,-25))
+                .back(7.5)
+                .lineToLinearHeading(new Pose2d(-52, 60, Math.toRadians(95)))
                 .build();
 
         TrajectorySequence park = drive.trajectorySequenceBuilder(startingPosition)
@@ -324,13 +317,13 @@ public class blueFrontStage extends LinearOpMode {
         }
 
         // top left and bottom right corners
-        static final Rect middleROI = new Rect(
-                new Point(60, 100),
-                new Point(110, 145));
-
         static final Rect rightROI = new Rect(
-                new Point(225, 100),
-                new Point(275, 150));
+                new Point(68, 135),
+                new Point(103, 175));
+
+        static final Rect middleROI = new Rect(
+                new Point(215, 125),
+                new Point(250, 165));
 
         public Location location;
         @Override
