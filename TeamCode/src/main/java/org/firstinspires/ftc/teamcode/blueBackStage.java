@@ -159,37 +159,29 @@ public class blueBackStage extends LinearOpMode {
 //                telemetry.addData("middle", pipeline.middleBlue);
             }
             telemetry.update();
-            /*
-            while (!isCentered(1) && opModeIsActive()) {
-                move_or_stop(0.2);
-                telemetry.addData("angle", Math.toDegrees(locator.getHeading()));
-                telemetry.update();
-            }
-            move_or_stop(0);
 
-            TrajectorySequence deposit = drive.trajectorySequenceBuilder(new Pose2d(locator.getPoseEstimate().getX(), locator.getPoseEstimate().getY(), locator.getHeading()))
+            drive.followTrajectorySequence(drive.trajectorySequenceBuilder(new Pose2d(locator.getPoseEstimate().getX(), locator.getPoseEstimate().getY(), locator.getHeading()))
                     .lineToLinearHeading(new Pose2d(locator.getPoseEstimate().getX() - 4, locator.getPoseEstimate().getY(), Math.toRadians((89))))
-                    .addTemporalMarker(() -> moveSlides(slidesUpMedium,0.7))
-                    .waitSeconds(1)
-                    .addTemporalMarker(() -> rightArm.setPosition(0.4))
-                    .waitSeconds(1)
-                    .addTemporalMarker(() -> iio.setPosition(0))
+//                    .addTemporalMarker(() -> moveSlides(slidesUpMedium,0.7))
+//                    .waitSeconds(1)
+//                    .addTemporalMarker(() -> rightArm.setPosition(0.4))
+//                    .waitSeconds(1)
+//                    .addTemporalMarker(() -> iio.setPosition(0))
                     .waitSeconds(1)
                     .strafeTo(new Vector2d(-59.25, 51.5))
-                    .UNSTABLE_addTemporalMarkerOffset(0.5, () -> rightArm.setPosition(0))
+//                    .UNSTABLE_addTemporalMarkerOffset(0.5, () -> rightArm.setPosition(0))
                     .forward(2)
-                    .UNSTABLE_addTemporalMarkerOffset(0,() -> moveSlides(slidesDown, 0.7))
+//                    .UNSTABLE_addTemporalMarkerOffset(0,() -> moveSlides(slidesDown, 0.7))
                     .turn(180)
-                    .build();
+                    .build());
 
-            drive.followTrajectorySequence(deposit);
 //            isCentered(2);
 //            sleep(5000);
             //sleep(1000);
             //telemetry.addData("pos", Center_Stage.location);
             telemetry.update();
             sleep(2000);
-*/
+
         }
     }
 
