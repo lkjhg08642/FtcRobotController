@@ -27,17 +27,14 @@ public class cc_teleop extends OpMode {
     LiftState liftState = LiftState.LIFT_SLIDES;
 
     //Declaring Variables
-    double rampBasePos = 0.5;
-    double rampIntakingPos = 0.375;
-    double armsDown = 0.01;
-    double armsUp = 0.4575;
-    double slidesUpLow = 240;
-    double slidesUpMedium = 480;
+    double armsDown = 0;
+    double armsUp = 0;
+    double slidesUpLow = 0;
+    double slidesUpMedium = 0;
     double slidesDown = 0;
-    double iio0 = 0;
-    double iioRelease = 0.3;
     double slideLocation = 0;
-    boolean destinationChosen = false;
+    double intakeOpen = 0;
+    double intakeClosed = 0;
     boolean pixelIntaked = false;
 
     ElapsedTime slidesTimer = new ElapsedTime();
@@ -46,8 +43,8 @@ public class cc_teleop extends OpMode {
     //Declaring Servos and Motors
     Servo ramp;
     Servo rightArm;
-    Servo iio;
-    Servo flapper;
+    CRServo intaker;
+    Servo intakeControl;
 
     DcMotorEx topLeft;
     DcMotorEx bottomLeft;
@@ -55,7 +52,6 @@ public class cc_teleop extends OpMode {
     DcMotorEx bottomRight;
     DcMotorEx leftSlide;
     DcMotorEx rightSlide;
-    DcMotorEx intakeMotor;
 
     DistanceSensor colorSensor;
 
@@ -71,7 +67,6 @@ public class cc_teleop extends OpMode {
         leftSlide = hardwareMap.get(DcMotorEx.class, "leftSlide");
         rightSlide = hardwareMap.get(DcMotorEx.class, "rightSlide");
 
-        intakeMotor = hardwareMap.get(DcMotorEx.class, "intake");
 
         topLeft.setDirection(DcMotor.Direction.REVERSE);
         bottomLeft.setDirection(DcMotor.Direction.REVERSE);
@@ -92,54 +87,42 @@ public class cc_teleop extends OpMode {
 
         ramp = hardwareMap.servo.get("ramp");
         rightArm = hardwareMap.servo.get("rightArm");
-        flapper = hardwareMap.servo.get("flapper");
-        iio = hardwareMap.servo.get("iio");
+        intaker = hardwareMap.crservo.get("intaker");
+        intakeControl = hardwareMap.servo.get("intakeControl");
 
-        iio.setDirection(Servo.Direction.REVERSE);
 
         //Init Servo Position
         rightArm.setPosition(armsDown);
-        ramp.setPosition(rampBasePos);
-        iio.setPosition(0);
-        flapper.setPosition(0);
+        intakeControl.setPosition(0);
 
         colorSensor = hardwareMap.get(DistanceSensor.class, "colorSensor");
     }
 
     public void loop() {
         telemetry.addData("lift state", liftState);
-        telemetry.addData("blockerPos", flapper.getPosition());
+
         telemetry.update();
         //Automated Outtaking
         switch (liftState) {
             case LIFT_SLIDES:
-                if (gamepad2.x) {
-                    slideLocation = slidesUpMedium;
-                    destinationChosen = true;
-                } else if (gamepad2.y) {
-                    slideLocation = slidesUpLow;
-                    destinationChosen = true;
-                }
-                if (gamepad2.dpad_up && destinationChosen) {
-                    moveSlides(slideLocation, 0.7);
+                slideLocation = slidesUpLow;
+                if (gamepad2.square) slideLocation = slidesUpLow;
+                else if (gamepad2.triangle) slideLocation = slidesUpMedium;
+                if (gamepad2.dpad_up) {
+                    moveSlides(slideLocation, 0.5);
                     slidesTimer.reset();
                     liftState = LiftState.MOVE_ARMS;
                 }
                 break;
+
             case MOVE_ARMS:
-                if (slidesTimer.seconds() >= 1/*abritrary number */) {
+                if (slidesTimer.seconds() >= 2) {
                     rightArm.setPosition(armsUp);
-                    liftState = LiftState.DEPOSIT_PIXEL;
-                }
-                break;
-            case DEPOSIT_PIXEL:
-                int count = 0;
-                if (gamepad2.a) {
-                    //Add Code Here (count records the number of pixels dropped
-                    iio.setPosition(0);
+
                     liftState = LiftState.MOVE_ARMS_BACK;
                 }
                 break;
+
             case MOVE_ARMS_BACK:
                 if (gamepad2.dpad_down) {
                     rightArm.setPosition(armsDown);
@@ -147,19 +130,15 @@ public class cc_teleop extends OpMode {
                     liftState = LiftState.LOWER_SLIDES;
                 }
                 break;
+
             case LOWER_SLIDES:
-                if (armsTimer.seconds() >= 1.5 /* another abitrary number */) {
+                if (armsTimer.seconds() >= 2) {
                     moveSlides(slidesDown, 0.5);
-                    pixelIntaked = false;
-                    destinationChosen = false;
-                    slideLocation = 0;
                     liftState = LiftState.LIFT_SLIDES;
                 }
                 break;
 
-            default:
-                // should never be reached, as liftState should never be null
-                liftState = LiftState.LIFT_SLIDES;
+
         }
         // small optimization, instead of repeating ourselves in each
         // lift state case besides LIFT_START for the cancel action,
@@ -185,29 +164,20 @@ public class cc_teleop extends OpMode {
             bottomRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x) * 0.6);
         }
         //Intaking Controls
-        intakeMotor.setPower(-gamepad2.right_stick_y * 0.6);
+        intaker.setPower(-gamepad2.right_stick_y * 0.6);
 
         if (colorSensor.getDistance(DistanceUnit.CM) <= 1 && !pixelIntaked) {
-            iio.setPosition(0.7);
+            gamepad1.rumble(2000);
+            gamepad2.rumble(2000);
             pixelIntaked = true;
         }
 
-        if (gamepad2.b && pixelIntaked) {
-            iio.setPosition(0);
-            pixelIntaked = false;
+        if (gamepad2.left_bumper)
+            intakeControl.setPosition(intakeOpen);
 
-        }
-
-        if (gamepad2.right_bumper) {
-            ramp.setPosition(rampIntakingPos);
-            flapper.setPosition(0.38);
-        }
-        else {
-            ramp.setPosition(rampBasePos);
-            flapper.setPosition(0);
-        }
-
-
+        if (gamepad2.right_bumper)
+            intakeControl.setPosition(intakeClosed);
+        
     }
 
     public void moveSlides(double moveVal, double power) {
