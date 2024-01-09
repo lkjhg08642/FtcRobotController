@@ -3,10 +3,8 @@ package org.firstinspires.ftc.teamcode;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
-import com.qualcomm.robotcore.hardware.ColorSensor;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.DistanceSensor;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -41,19 +39,20 @@ public class cc_teleop extends OpMode {
     ElapsedTime armsTimer = new ElapsedTime();
 
     //Declaring Servos and Motors
-    Servo ramp;
     Servo rightArm;
     CRServo intaker;
     Servo intakeControl;
+    Servo magnetLifter;
 
     DcMotorEx topLeft;
     DcMotorEx bottomLeft;
     DcMotorEx topRight;
     DcMotorEx bottomRight;
-    DcMotorEx leftSlide;
-    DcMotorEx rightSlide;
+    DcMotorEx topSlide;
+    DcMotorEx bottomSlide;
+    DcMotorEx winch;
 
-    DistanceSensor colorSensor;
+    //DistanceSensor colorSensor;
 
     public void init() {
         slidesTimer.reset();
@@ -64,38 +63,38 @@ public class cc_teleop extends OpMode {
         topRight = hardwareMap.get(DcMotorEx.class, "topRight");
         bottomRight = hardwareMap.get(DcMotorEx.class, "bottomRight");
 
-        leftSlide = hardwareMap.get(DcMotorEx.class, "leftSlide");
-        rightSlide = hardwareMap.get(DcMotorEx.class, "rightSlide");
+        topSlide = hardwareMap.get(DcMotorEx.class, "topSlide");
+        bottomSlide = hardwareMap.get(DcMotorEx.class, "bottomSlide");
+
+        winch = hardwareMap.get(DcMotorEx.class, "winch");
 
 
         topLeft.setDirection(DcMotor.Direction.REVERSE);
         bottomLeft.setDirection(DcMotor.Direction.REVERSE);
-        leftSlide.setDirection(DcMotor.Direction.REVERSE);
+        topSlide.setDirection(DcMotor.Direction.REVERSE);
 
-        leftSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        rightSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        leftSlide.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        rightSlide.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        topSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        bottomSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        topSlide.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        bottomSlide.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         DcMotor[] allMotors;
-        allMotors = new DcMotor[]{topLeft, topRight, bottomRight, bottomLeft, leftSlide, rightSlide};
+        allMotors = new DcMotor[]{topLeft, topRight, bottomRight, bottomLeft, topSlide, bottomSlide};
         for (DcMotor motor : allMotors) {
             motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         }
 
         //Configuring Servos
-
-        ramp = hardwareMap.servo.get("ramp");
-        rightArm = hardwareMap.servo.get("rightArm");
+        //rightArm = hardwareMap.servo.get("rightArm");
         intaker = hardwareMap.crservo.get("intaker");
         intakeControl = hardwareMap.servo.get("intakeControl");
-
+        magnetLifter = hardwareMap.servo.get("magnetLifter");
 
         //Init Servo Position
-        rightArm.setPosition(armsDown);
+        //rightArm.setPosition(armsDown);
         intakeControl.setPosition(0);
 
-        colorSensor = hardwareMap.get(DistanceSensor.class, "colorSensor");
+        //colorSensor = hardwareMap.get(DistanceSensor.class, "colorSensor");
     }
 
     public void loop() {
@@ -117,7 +116,7 @@ public class cc_teleop extends OpMode {
 
             case MOVE_ARMS:
                 if (slidesTimer.seconds() >= 2) {
-                    rightArm.setPosition(armsUp);
+                    //rightArm.setPosition(armsUp);
 
                     liftState = LiftState.MOVE_ARMS_BACK;
                 }
@@ -125,7 +124,7 @@ public class cc_teleop extends OpMode {
 
             case MOVE_ARMS_BACK:
                 if (gamepad2.dpad_down) {
-                    rightArm.setPosition(armsDown);
+                    //rightArm.setPosition(armsDown);
                     armsTimer.reset();
                     liftState = LiftState.LOWER_SLIDES;
                 }
@@ -166,32 +165,39 @@ public class cc_teleop extends OpMode {
         //Intaking Controls
         intaker.setPower(-gamepad2.right_stick_y * 0.6);
 
-        if (colorSensor.getDistance(DistanceUnit.CM) <= 1 && !pixelIntaked) {
-            gamepad1.rumble(2000);
-            gamepad2.rumble(2000);
-            pixelIntaked = true;
-        }
+//        if (colorSensor.getDistance(DistanceUnit.CM) <= 1 && !pixelIntaked) {
+//            gamepad1.rumble(2000);
+//            gamepad2.rumble(2000);
+//            pixelIntaked = true;
+//        }
 
         if (gamepad2.left_bumper)
             intakeControl.setPosition(intakeOpen);
 
         if (gamepad2.right_bumper)
             intakeControl.setPosition(intakeClosed);
-        
+
+        if (gamepad2.dpad_up)
+            magnetLifter.setPosition(0.24);
+
+        if(gamepad2.dpad_down)
+            magnetLifter.setPosition(0);
+
+        winch.setPower(gamepad2.right_stick_y);
     }
 
     public void moveSlides(double moveVal, double power) {
-        leftSlide.setTargetPosition((int) moveVal);
-        rightSlide.setTargetPosition((int) moveVal);
-        leftSlide.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        rightSlide.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        leftSlide.setPower(power);
-        rightSlide.setPower(power);
+        topSlide.setTargetPosition((int) moveVal);
+        bottomSlide.setTargetPosition((int) moveVal);
+        topSlide.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        bottomSlide.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        topSlide.setPower(power);
+        bottomSlide.setPower(power);
     }
 
 
     public void resetMotorBehavior() {
-        leftSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        rightSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        topSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        bottomSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
     }
 }

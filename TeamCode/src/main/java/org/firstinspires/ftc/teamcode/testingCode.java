@@ -9,9 +9,6 @@ import com.qualcomm.robotcore.hardware.Servo;
 
 @TeleOp (name = "calibration")
 public class testingCode extends LinearOpMode {
-    Servo ramp;
-    Servo rightArm;
-    Servo leftArm;
     CRServo intaker;
     Servo intakeControl;
     Servo magnetLifter;
@@ -21,8 +18,8 @@ public class testingCode extends LinearOpMode {
     DcMotorEx bottomLeft;
     DcMotorEx topRight;
     DcMotorEx bottomRight;
-    DcMotorEx leftSlide;
-    DcMotorEx rightSlide;
+    DcMotorEx bottomSlide;
+    DcMotorEx topSlide;
     DcMotorEx winch;
 
     @Override
@@ -32,7 +29,6 @@ public class testingCode extends LinearOpMode {
         winch.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         magnetLifter = hardwareMap.servo.get("magnetLifter");
         launcher = hardwareMap.servo.get("launcher");
-        magnetLifter.setDirection(Servo.Direction.REVERSE);
         launcher.setDirection(Servo.Direction.REVERSE);
 
         intaker = hardwareMap.crservo.get("intaker");
