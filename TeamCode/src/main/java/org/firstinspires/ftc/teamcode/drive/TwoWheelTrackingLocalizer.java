@@ -39,10 +39,10 @@ public class TwoWheelTrackingLocalizer extends TwoTrackingWheelLocalizer {
     public static double GEAR_RATIO = 1; // output (wheel) speed / input (encoder) speed
 
     public static double PARALLEL_X = -3; // X is the up and down direction
-    public static double PARALLEL_Y = -7.4; // Y is the strafe direction
+    public static double PARALLEL_Y = -5.275; // Y is the strafe direction
 
     public static double PERPENDICULAR_X = -1.75;
-    public static double PERPENDICULAR_Y = -5.5;
+    public static double PERPENDICULAR_Y = -3.125;
 
     // Parallel/Perpendicular to the forward axis
     // Parallel wheel is parallel to the forward axis
@@ -62,8 +62,8 @@ public class TwoWheelTrackingLocalizer extends TwoTrackingWheelLocalizer {
 
         this.drive = drive;
 
-        parallelEncoder = new Encoder(hardwareMap.get(DcMotorEx.class, "bottomRight"));
-        perpendicularEncoder = new Encoder(hardwareMap.get(DcMotorEx.class, "topLeft"));
+        parallelEncoder = new Encoder(hardwareMap.get(DcMotorEx.class, "topLeft"));
+        perpendicularEncoder = new Encoder(hardwareMap.get(DcMotorEx.class, "bottomRight"));
 
         // TODO: reverse any encoders using Encoder.setDirection(Encoder.Direction.REVERSE)
     }
