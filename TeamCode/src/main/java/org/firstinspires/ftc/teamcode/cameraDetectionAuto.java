@@ -212,8 +212,8 @@ public class cameraDetectionAuto extends LinearOpMode {
         public Location location;
         @Override
         public Mat processFrame(Mat orgInput) {
-            Mat input = new Mat();
-            Core.flip(orgInput, input, 0);
+            Mat input = orgInput;
+            //Core.flip(orgInput, input, 0);
 
             Scalar lowBlue = new Scalar(0, 0, 95);
             Scalar highBlue = new Scalar(35, 65, 125);

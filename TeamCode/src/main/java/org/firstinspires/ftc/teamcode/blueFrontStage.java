@@ -6,6 +6,7 @@ import com.acmerobotics.roadrunner.geometry.Pose2d;
 import com.acmerobotics.roadrunner.geometry.Vector2d;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
@@ -48,25 +49,19 @@ public class blueFrontStage extends LinearOpMode {
 
     private AprilTagProcessor aprilTag;
 
+    Servo rightArm;
+    CRServo intaker;
+    Servo intakeControl;
+    Servo magnetLifter;
+
     DcMotorEx topLeft;
     DcMotorEx bottomLeft;
     DcMotorEx topRight;
     DcMotorEx bottomRight;
-    DcMotorEx leftSlide;
-    DcMotorEx rightSlide;
-
     DcMotor[] allMotors;
-
-    Servo rightArm;
-    Servo iio;
-    Servo flapper;
-
-    double armsDown = 0.01;
-    double armsUp = 0.4;
-    double slidesUpLow = 240;
-    double slidesUpMedium = 480;
-    double slidesDown = 0;
-
+    DcMotorEx topSlide;
+    DcMotorEx bottomSlide;
+    DcMotorEx winch;
     int id = 1;
 
     @Override
@@ -81,31 +76,20 @@ public class blueFrontStage extends LinearOpMode {
         topRight = hardwareMap.get(DcMotorEx.class,"topRight");
         bottomRight = hardwareMap.get(DcMotorEx.class,"bottomRight");
 
-        leftSlide = hardwareMap.get(DcMotorEx.class, "leftSlide");
-        rightSlide = hardwareMap.get(DcMotorEx.class, "rightSlide");
 
         topLeft.setDirection(DcMotor.Direction.REVERSE);
         bottomLeft.setDirection(DcMotor.Direction.REVERSE);
 
-        leftSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        rightSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        leftSlide.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        rightSlide.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
-         allMotors = new DcMotor[]{topLeft, topRight, bottomRight, bottomLeft, leftSlide, rightSlide};
+         allMotors = new DcMotor[]{topLeft, topRight, bottomRight, bottomLeft};
 
         for (DcMotor motor : allMotors){
             motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         }
 
         rightArm = hardwareMap.servo.get("rightArm");
-        flapper = hardwareMap.servo.get("flapper");
-        iio = hardwareMap.servo.get("iio");
-
-        iio.setDirection(Servo.Direction.REVERSE);
 
         //Init Servo Position
-        rightArm.setPosition(armsDown);
 
         Pose2d startingPosition = new Pose2d(-63.75,-40, Math.toRadians(0));
         drive.setPoseEstimate(startingPosition);
@@ -178,14 +162,14 @@ public class blueFrontStage extends LinearOpMode {
         topRight.setPower(power);
     }
 
-    public void moveSlides(double moveVal, double power) {
-        leftSlide.setTargetPosition((int) moveVal);
-        rightSlide.setTargetPosition((int) moveVal);
-        leftSlide.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        rightSlide.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        leftSlide.setPower(power);
-        rightSlide.setPower(power);
-    }
+//    public void moveSlides(double moveVal, double power) {
+//        leftSlide.setTargetPosition((int) moveVal);
+//        rightSlide.setTargetPosition((int) moveVal);
+//        leftSlide.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+//        rightSlide.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+//        leftSlide.setPower(power);
+//        rightSlide.setPower(power);
+//    }
 
     private void initPipeline() {
 

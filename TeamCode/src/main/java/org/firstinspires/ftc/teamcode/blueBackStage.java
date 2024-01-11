@@ -81,52 +81,48 @@ public class blueBackStage extends LinearOpMode {
         topRight = hardwareMap.get(DcMotorEx.class,"topRight");
         bottomRight = hardwareMap.get(DcMotorEx.class,"bottomRight");
 
-        leftSlide = hardwareMap.get(DcMotorEx.class, "leftSlide");
-        rightSlide = hardwareMap.get(DcMotorEx.class, "rightSlide");
+//        leftSlide = hardwareMap.get(DcMotorEx.class, "leftSlide");
+//        rightSlide = hardwareMap.get(DcMotorEx.class, "rightSlide");
 
         topLeft.setDirection(DcMotor.Direction.REVERSE);
         bottomLeft.setDirection(DcMotor.Direction.REVERSE);
-        leftSlide.setDirection(DcMotor.Direction.REVERSE);
+//        leftSlide.setDirection(DcMotor.Direction.REVERSE);
+//
+//        leftSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+//        rightSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+//        leftSlide.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+//        rightSlide.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
-        leftSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        rightSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        leftSlide.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        rightSlide.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-
-         allMotors = new DcMotor[]{topLeft, topRight, bottomRight, bottomLeft, leftSlide, rightSlide};
+         allMotors = new DcMotor[]{topLeft, topRight, bottomRight, bottomLeft, /*leftSlide, rightSlide*/};
 
         for (DcMotor motor : allMotors){
             motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         }
 
-        rightArm = hardwareMap.servo.get("rightArm");
-        flapper = hardwareMap.servo.get("flapper");
-        iio = hardwareMap.servo.get("iio");
-
-        iio.setDirection(Servo.Direction.REVERSE);
+        //rightArm = hardwareMap.servo.get("rightArm");
 
         //Init Servo Position
-        rightArm.setPosition(armsDown);
+        //rightArm.setPosition(armsDown);
 
-        Pose2d startingPosition = new Pose2d(-63.75,18.5, Math.toRadians(0));
+        Pose2d startingPosition = new Pose2d(-64.5,17, Math.toRadians(0));
         drive.setPoseEstimate(startingPosition);
 
         TrajectorySequence right = drive.trajectorySequenceBuilder(startingPosition)
-            .splineTo(new Vector2d(-34,12), Math.toRadians(300))
+            .splineTo(new Vector2d(-44,12), Math.toRadians(300))
             .waitSeconds(1)
-            .lineToLinearHeading(new Pose2d(-40, 53, Math.toRadians(95)))
+            .lineToLinearHeading(new Pose2d(-40, 45, Math.toRadians(90)))
             .build();
 
         TrajectorySequence middle = drive.trajectorySequenceBuilder(startingPosition)
-                .lineTo(new Vector2d(-35,19))
+                .lineTo(new Vector2d(-42,19))
                 .back(2)
-                .lineToLinearHeading(new Pose2d(-44, 53, Math.toRadians(95)))
+                .lineToLinearHeading(new Pose2d(-44.5, 43, Math.toRadians(90)))
                 .build();
 
         TrajectorySequence left = drive.trajectorySequenceBuilder(startingPosition)
-                .lineTo(new Vector2d(-40,33))
+                .lineTo(new Vector2d(-44,24))
                 .back(7.5)
-                .lineToLinearHeading(new Pose2d(-52, 60, Math.toRadians(95)))
+                .lineToLinearHeading(new Pose2d(-49, 43, Math.toRadians(91)))
                 .build();
 
 
@@ -160,21 +156,6 @@ public class blueBackStage extends LinearOpMode {
             }
             telemetry.update();
 
-            drive.followTrajectorySequence(drive.trajectorySequenceBuilder(new Pose2d(locator.getPoseEstimate().getX(), locator.getPoseEstimate().getY(), locator.getHeading()))
-                    .lineToLinearHeading(new Pose2d(locator.getPoseEstimate().getX() - 4, locator.getPoseEstimate().getY(), Math.toRadians((89))))
-//                    .addTemporalMarker(() -> moveSlides(slidesUpMedium,0.7))
-//                    .waitSeconds(1)
-//                    .addTemporalMarker(() -> rightArm.setPosition(0.4))
-//                    .waitSeconds(1)
-//                    .addTemporalMarker(() -> iio.setPosition(0))
-                    .waitSeconds(1)
-                    .strafeTo(new Vector2d(-59.25, 51.5))
-//                    .UNSTABLE_addTemporalMarkerOffset(0.5, () -> rightArm.setPosition(0))
-                    .forward(2)
-//                    .UNSTABLE_addTemporalMarkerOffset(0,() -> moveSlides(slidesDown, 0.7))
-                    .turn(180)
-                    .build());
-
 //            isCentered(2);
 //            sleep(5000);
             //sleep(1000);
@@ -192,14 +173,14 @@ public class blueBackStage extends LinearOpMode {
         topRight.setPower(power * 1.25);
     }
 
-    public void moveSlides(double moveVal, double power) {
-        leftSlide.setTargetPosition((int) moveVal);
-        rightSlide.setTargetPosition((int) moveVal);
-        leftSlide.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        rightSlide.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        leftSlide.setPower(power);
-        rightSlide.setPower(power);
-    }
+//    public void moveSlides(double moveVal, double power) {
+//        leftSlide.setTargetPosition((int) moveVal);
+//        rightSlide.setTargetPosition((int) moveVal);
+//        leftSlide.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+//        rightSlide.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+//        leftSlide.setPower(power);
+//        rightSlide.setPower(power);
+//    }
 
     private void initPipeline() {
 
@@ -331,17 +312,19 @@ public class blueBackStage extends LinearOpMode {
         }
 
         // top left and bottom right corners
-        static final Rect leftROI = new Rect(
-                new Point(68, 135),
-                new Point(103, 175));
-
         static final Rect middleROI = new Rect(
-                new Point(215, 125),
-                new Point(250, 165));
+                new Point(78, 115),
+                new Point(113, 155));
+
+        static final Rect leftROI = new Rect(
+                new Point(245, 125),
+                new Point(280, 165));
 
         public Location location;
         @Override
-        public Mat processFrame(Mat input) {
+        public Mat processFrame(Mat orgInput) {
+            Mat input = new Mat();
+            Core.flip(orgInput, input, 0);
             Scalar lowBlue = new Scalar(0, 0, 95);
             Scalar highBlue = new Scalar(75, 105, 155);
             Scalar COLOR = new Scalar(100,100,100);
