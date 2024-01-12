@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
 
 @TeleOp (name = "calibration")
@@ -13,13 +14,14 @@ public class testingCode extends LinearOpMode {
     Servo intakeControl;
     Servo magnetLifter;
     Servo launcher;
+    Servo arm;
 
     DcMotorEx topLeft;
     DcMotorEx bottomLeft;
     DcMotorEx topRight;
     DcMotorEx bottomRight;
-    DcMotorEx bottomSlide;
-    DcMotorEx topSlide;
+    DcMotorEx lowerSlide;
+    DcMotorEx upperSlide;
     DcMotorEx winch;
 
     @Override
@@ -28,8 +30,23 @@ public class testingCode extends LinearOpMode {
         winch.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         winch.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         magnetLifter = hardwareMap.servo.get("magnetLifter");
-        launcher = hardwareMap.servo.get("launcher");
-        launcher.setDirection(Servo.Direction.REVERSE);
+        arm = hardwareMap.servo.get("arm");
+        //launcher = hardwareMap.servo.get("launcher");
+        //launcher.setDirection(Servo.Direction.REVERSE);
+
+        lowerSlide = hardwareMap.get(DcMotorEx.class, "lowerSlide");
+        upperSlide = hardwareMap.get(DcMotorEx.class, "upperSlide");
+
+        lowerSlide.setDirection(DcMotor.Direction.REVERSE);
+
+        lowerSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        upperSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+
+        lowerSlide.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        upperSlide.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+
+        lowerSlide.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        upperSlide.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         intaker = hardwareMap.crservo.get("intaker");
         intakeControl = hardwareMap.servo.get("intakeControl");
@@ -37,7 +54,9 @@ public class testingCode extends LinearOpMode {
         intakeControl.setPosition(0);
 
         magnetLifter.setPosition(0);
-        launcher.setPosition(0.05);
+        //launcher.setPosition(0.05);
+        //arm.setDirection(Servo.Direction.REVERSE);
+        arm.setPosition(0.1);
 
         winch.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
@@ -45,6 +64,7 @@ public class testingCode extends LinearOpMode {
 
         while (opModeIsActive()) {
             telemetry.addData("magnetPos", magnetLifter.getPosition());
+            telemetry.addData("armPos", arm.getPosition());
             telemetry.addData("intakeControlPos", intakeControl.getPosition());
             telemetry.addData("winchHeight", winch.getCurrentPosition());
             if (gamepad1.dpad_down)
@@ -65,15 +85,20 @@ public class testingCode extends LinearOpMode {
                 //launcher.setPosition(launcher.getPosition() + 0.001);
 
             if (gamepad1.dpad_left)
-                launcher.setPosition(0);
+                arm.setPosition(arm.getPosition() - 0.01);
             else if (gamepad1.dpad_right)
-                launcher.setPosition(0.2);
+                arm.setPosition(arm.getPosition() + 0.01);
 
             intaker.setPower(gamepad1.right_stick_y);
 //            if (winch.getCurrentPosition() >= -10 && winch.getCurrentPosition() <= 1000) {
 //                winch.setPower(-gamepad1.left_stick_y);
 //            }
-            winch.setPower(-gamepad1.left_stick_y);
+//            winch.setPower(-gamepad1.left_stick_y);
+
+            //if (upperSlide.getCurrentPosition() >= 0 && upperSlide.getCurrentPosition() <= 1000) {
+                upperSlide.setPower(-gamepad1.left_stick_y * 0.75);
+                lowerSlide.setPower(-gamepad1.left_stick_y * 0.75);
+            //}
 
             telemetry.update();
         }
