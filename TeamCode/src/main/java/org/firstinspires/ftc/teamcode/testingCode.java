@@ -66,7 +66,7 @@ public class testingCode extends LinearOpMode {
             telemetry.addData("magnetPos", magnetLifter.getPosition());
             telemetry.addData("armPos", arm.getPosition());
             telemetry.addData("intakeControlPos", intakeControl.getPosition());
-            telemetry.addData("winchHeight", winch.getCurrentPosition());
+            telemetry.addData("upperSlide", upperSlide.getCurrentPosition());
             if (gamepad1.dpad_down)
                 magnetLifter.setPosition(magnetLifter.getPosition() - 0.001);
             else if (gamepad1.dpad_up)
