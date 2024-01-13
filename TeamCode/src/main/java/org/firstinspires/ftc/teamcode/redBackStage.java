@@ -341,7 +341,9 @@ public class redBackStage extends LinearOpMode {
 
         public Location location;
         @Override
-        public Mat processFrame(Mat input) {
+        public Mat processFrame(Mat orgInput) {
+            Mat input = new Mat();
+            Core.flip(orgInput, input, 0);
             Scalar lowRed = new Scalar(100, 0, 0);
             Scalar highRed = new Scalar(200, 45, 30);
             Scalar COLOR = new Scalar(100,100,100);
