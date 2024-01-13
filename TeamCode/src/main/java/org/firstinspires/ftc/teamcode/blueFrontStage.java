@@ -40,7 +40,7 @@ import java.util.List;
 @Autonomous (name = "blueFrontStage")
 public class blueFrontStage extends LinearOpMode {
     private VisionPortal visionPortal;
-    cameraDetectionAuto.Center_Stage pipeline;
+    Center_Stage pipeline;
     OpenCvWebcam camera;
     WebcamName webcam;
     int cameraMonitorViewId;
@@ -49,19 +49,25 @@ public class blueFrontStage extends LinearOpMode {
 
     private AprilTagProcessor aprilTag;
 
-    Servo rightArm;
-    CRServo intaker;
-    Servo intakeControl;
-    Servo magnetLifter;
-
     DcMotorEx topLeft;
     DcMotorEx bottomLeft;
     DcMotorEx topRight;
     DcMotorEx bottomRight;
+    DcMotorEx leftSlide;
+    DcMotorEx rightSlide;
+
     DcMotor[] allMotors;
-    DcMotorEx topSlide;
-    DcMotorEx bottomSlide;
-    DcMotorEx winch;
+
+    Servo arm;
+    Servo iio;
+    Servo flapper;
+
+    double armsDown = 0.01;
+    double armsUp = 0.4;
+    double slidesUpLow = 240;
+    double slidesUpMedium = 480;
+    double slidesDown = 0;
+
     int id = 1;
 
     @Override
@@ -76,18 +82,23 @@ public class blueFrontStage extends LinearOpMode {
         topRight = hardwareMap.get(DcMotorEx.class,"topRight");
         bottomRight = hardwareMap.get(DcMotorEx.class,"bottomRight");
 
+//        leftSlide = hardwareMap.get(DcMotorEx.class, "leftSlide");
+//        rightSlide = hardwareMap.get(DcMotorEx.class, "rightSlide");
 
         topLeft.setDirection(DcMotor.Direction.REVERSE);
         bottomLeft.setDirection(DcMotor.Direction.REVERSE);
+//        leftSlide.setDirection(DcMotor.Direction.REVERSE);
+//
+//        leftSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+//        rightSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+//        leftSlide.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+//        rightSlide.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
-
-         allMotors = new DcMotor[]{topLeft, topRight, bottomRight, bottomLeft};
+        allMotors = new DcMotor[]{topLeft, topRight, bottomRight, bottomLeft, /*leftSlide, rightSlide*/};
 
         for (DcMotor motor : allMotors){
             motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         }
-
-        rightArm = hardwareMap.servo.get("rightArm");
 
         //Init Servo Position
 
@@ -101,7 +112,7 @@ public class blueFrontStage extends LinearOpMode {
                 .build();
 
         TrajectorySequence middle = drive.trajectorySequenceBuilder(startingPosition)
-                .lineTo(new Vector2d(-35,-40))
+                .lineTo(new Vector2d(-27,-40.25))
                 .back(2)
                 .lineToLinearHeading(new Pose2d(-44, 53, Math.toRadians(95)))
                 .build();
@@ -176,7 +187,7 @@ public class blueFrontStage extends LinearOpMode {
         cameraMonitorViewId = hardwareMap.appContext.getResources().getIdentifier("cameraMonitorViewId", "id", hardwareMap.appContext.getPackageName());
         webcam = hardwareMap.get(WebcamName.class, "webcam");
         camera = OpenCvCameraFactory.getInstance().createWebcam(webcam, cameraMonitorViewId);
-        pipeline = new cameraDetectionAuto.Center_Stage();
+        pipeline = new Center_Stage();
         camera.setPipeline(pipeline);
 
         camera.setMillisecondsPermissionTimeout(2500); // Timeout for obtaining permission is configurable. Set before opening.
@@ -302,16 +313,18 @@ public class blueFrontStage extends LinearOpMode {
 
         // top left and bottom right corners
         static final Rect rightROI = new Rect(
-                new Point(68, 135),
-                new Point(103, 175));
+                new Point(0, 120),
+                new Point(40, 160));
 
         static final Rect middleROI = new Rect(
-                new Point(215, 125),
-                new Point(250, 165));
+                new Point(185, 115),
+                new Point(220, 155));
 
         public Location location;
         @Override
-        public Mat processFrame(Mat input) {
+        public Mat processFrame(Mat orgInput) {
+            Mat input = new Mat();
+            Core.flip(orgInput, input, 0);
             Scalar lowBlue = new Scalar(0, 0, 95);
             Scalar highBlue = new Scalar(75, 105, 155);
             Scalar COLOR = new Scalar(100,100,100);
@@ -319,12 +332,12 @@ public class blueFrontStage extends LinearOpMode {
             Imgproc.cvtColor(input, mat, Imgproc.COLOR_RGBA2RGB);
 
             Core.inRange(mat, lowBlue, highBlue, returnMat);
-            Mat subMatMiddleBlue = mat.submat(middleROI);
+            Mat subMatMiddleBlue = returnMat.submat(middleROI);
             middleBlue = (Core.sumElems(subMatMiddleBlue).val[0] / middleROI.area() / 255) * 100;
 
             Core.inRange(mat, lowBlue, highBlue, returnMat);
-            Mat subMatRightBlue = returnMat.submat(rightROI);
-            rightBlue = (Core.sumElems(subMatRightBlue).val[0] / rightROI.area() / 255) * 100;
+            Mat subMatLeftBlue = returnMat.submat(rightROI);
+            rightBlue = (Core.sumElems(subMatLeftBlue).val[0] / rightROI.area() / 255) * 100;
 
 //            Object [][] results = {{Location.Middle, middleBlue}, {Location.Left, leftBlue}};
 //            Arrays.sort(results, (b, a) -> (int) (Math.round((Double) a[1]) - Math.round((Double) b[1])));
@@ -335,12 +348,12 @@ public class blueFrontStage extends LinearOpMode {
 //                location = (Location) results[0][0];
 //            }
 
-            if (middleBlue>rightBlue && middleBlue>3){
+            if (middleBlue > rightBlue && middleBlue > 0){
                 location = Location.Middle;
-            }else if (middleBlue<rightBlue && rightBlue>3){
-                location = Location.Left;
-            }else{
+            }else if (rightBlue > middleBlue && rightBlue > 0){
                 location = Location.Right;
+            }else{
+                location = Location.Left;
             }
             Imgproc.rectangle(
                     returnMat, // Buffer to draw on
