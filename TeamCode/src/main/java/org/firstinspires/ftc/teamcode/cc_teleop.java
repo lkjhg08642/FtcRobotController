@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode;
 
+import android.util.Size;
+
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
@@ -9,7 +11,17 @@ import com.qualcomm.robotcore.hardware.DistanceSensor;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.robotcore.external.hardware.camera.BuiltinCameraDirection;
+import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.vision.VisionPortal;
+import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
+import org.firstinspires.ftc.vision.apriltag.AprilTagGameDatabase;
+import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
+import org.openftc.easyopencv.OpenCvWebcam;
+
+import java.util.List;
 
 @TeleOp(name = "wow teleop")
 public class cc_teleop extends OpMode {
@@ -31,15 +43,20 @@ public class cc_teleop extends OpMode {
     double armsUp = 0.35;
     double slidesUpLow = 570;
     double slidesUpMedium = 670;
-    double slidesDown = 0;
+    double slidesDown = 2;
     double slideLocation = 0;
     double intakeOpen = 0.31;
     double intakeClosed = 0.51;
     double intakeDeposit = 0;
-    boolean pixelDeposited = false;
+    boolean close = false;
 
     ElapsedTime slidesTimer = new ElapsedTime();
     ElapsedTime armsTimer = new ElapsedTime();
+
+    //April Tag Stuff
+    private VisionPortal visionPortal;
+    private static final boolean USE_WEBCAM = true;  // true for webcam, false for phone camera
+    private AprilTagProcessor aprilTag;
 
     //Declaring Servos and Motors
     Servo arm;
@@ -99,6 +116,7 @@ public class cc_teleop extends OpMode {
         magnetLifter.setPosition(0);
 
         //colorSensor = hardwareMap.get(DistanceSensor.class, "colorSensor");
+        initAprilTag();
     }
 
     public void loop() {
@@ -185,11 +203,14 @@ public class cc_teleop extends OpMode {
             bottomRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x) * 0.6);
         }
 
-//        if (colorSensor.getDistance(DistanceUnit.CM) <= 1 && !pixelIntaked) {
-//            gamepad1.rumble(2000);
-//            gamepad2.rumble(2000);
-//            pixelIntaked = true;
-//        }
+        if (isClose() && !close/*colorSensor.getDistance(DistanceUnit.CM) <= 1 && !pixelIntaked*/) {
+            gamepad1.rumble(500);
+            gamepad2.rumble(500);
+            close = true;
+            //pixelIntaked = true;
+        }
+        else
+            close = false;
 
         //Intake Outtake
         if (gamepad2.circle) {
@@ -207,7 +228,7 @@ public class cc_teleop extends OpMode {
 
         //Lifter
         if (gamepad2.left_bumper)
-            magnetLifter.setPosition(0.17);
+            magnetLifter.setPosition(0.195);
 
         if (gamepad2.right_bumper)
             magnetLifter.setPosition(0);
@@ -231,5 +252,76 @@ public class cc_teleop extends OpMode {
     public void resetMotorBehavior() {
         upperSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         lowerSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+    }
+
+    private void initAprilTag() {
+        //Create the AprilTag processor.
+        aprilTag = new AprilTagProcessor.Builder()
+                .setDrawAxes(true)
+                .setDrawCubeProjection(true)
+                .setDrawTagOutline(true)
+                .setTagFamily(AprilTagProcessor.TagFamily.TAG_36h11)
+                .setTagLibrary(AprilTagGameDatabase.getCenterStageTagLibrary())
+                .setOutputUnits(DistanceUnit.INCH, AngleUnit.DEGREES)
+
+                // == CAMERA CALIBRATION ==
+                // If you do not manually specify calibration parameters, the SDK will attempt
+                // to load a predefined calibration for your camera.
+                .setLensIntrinsics(814.854, 814.854, 330.682, 231.162)
+
+                // ... these parameters are fx, fy, cx, cy.
+
+                .build();
+
+        // Create the vision portal by using a builder.
+        VisionPortal.Builder builder = new VisionPortal.Builder();
+
+        // Set the camera (webcam vs. built-in RC phone camera).
+        if (USE_WEBCAM) {
+            builder.setCamera(hardwareMap.get(WebcamName.class, "webcam"));
+        } else {
+            builder.setCamera(BuiltinCameraDirection.BACK);
+        }
+
+        // Choose a camera resolution. Not all cameras support all resolutions.
+        builder.setCameraResolution(new Size(640, 480));
+
+        // Enable the RC preview (LiveView).  Set "false" to omit camera monitoring.
+        builder.enableLiveView(true);
+
+        // Set the stream format; MJPEG uses less bandwidth than default YUY2.
+        //builder.setStreamFormat(VisionPortal.StreamFormat.YUY2);
+
+        // Choose whether or not LiveView stops if no processors are enabled.
+        // If set "true", monitor shows solid orange screen if no processors enabled.
+        // If set "false", monitor shows camera view without annotations.
+        builder.setAutoStopLiveView(false);
+
+        // Set and enable the processor.
+        builder.addProcessor(aprilTag);
+
+        // Build the Vision Portal, using the above settings.
+        visionPortal = builder.build();
+
+        // Disable or re-enable the aprilTag processor at any time.
+        visionPortal.setProcessorEnabled(aprilTag, true);
+    }
+
+    private boolean isClose() {
+
+        List<AprilTagDetection> currentDetections = aprilTag.getDetections();
+        telemetry.addData("# AprilTags Detected", currentDetections.size());
+        double total = 0;
+        // Step through the list of detections and display info for each one.
+        for (AprilTagDetection detection : currentDetections) {
+            telemetry.addLine(String.format("\n==== Centered (ID %d)", detection.id));
+            telemetry.addLine(String.format("\n==== (ID %d) %s", detection.id, detection.metadata.name));
+            telemetry.addLine(String.format("XYZ %6.1f %6.1f %6.1f  (inch)", detection.ftcPose.x, detection.ftcPose.y, detection.ftcPose.z));
+            telemetry.addLine(String.format("PRY %6.1f %6.1f %6.1f  (deg)", detection.ftcPose.pitch, detection.ftcPose.roll, detection.ftcPose.yaw));
+            telemetry.addLine(String.format("RBE %6.1f %6.1f %6.1f  (inch, deg, deg)", detection.ftcPose.range, detection.ftcPose.bearing, detection.ftcPose.elevation));
+            total += detection.ftcPose.y;
+        }   // end for() loop
+        if (total / currentDetections.size() <= 8) return true;
+        return false;
     }
 }
