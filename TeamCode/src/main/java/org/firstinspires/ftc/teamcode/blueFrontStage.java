@@ -39,36 +39,30 @@ import java.util.List;
 
 @Autonomous (name = "blueFrontStage")
 public class blueFrontStage extends LinearOpMode {
-    private VisionPortal visionPortal;
     Center_Stage pipeline;
     OpenCvWebcam camera;
     WebcamName webcam;
     int cameraMonitorViewId;
 
-    private static final boolean USE_WEBCAM = true;  // true for webcam, false for phone camera
+    double armsDown = 0.1;
+    double armsMoving = 0;
+    double armsUp = 0.35;
+    double slidesUpLow = 620;
+    double slidesDown = 0;
+    double intakeClosed = 0.51;
+    double intakeDeposit = 0;
+    boolean pixelDeposited = false;
 
-    private AprilTagProcessor aprilTag;
+    //Declaring Servos and Motors
+    Servo arm;
+    CRServo intaker;
+    Servo intakeControl;
+    Servo magnetLifter;
 
-    DcMotorEx topLeft;
-    DcMotorEx bottomLeft;
-    DcMotorEx topRight;
-    DcMotorEx bottomRight;
-    DcMotorEx leftSlide;
-    DcMotorEx rightSlide;
+    DcMotorEx lowerSlide;
+    DcMotorEx upperSlide;
 
     DcMotor[] allMotors;
-
-    Servo arm;
-    Servo iio;
-    Servo flapper;
-
-    double armsDown = 0.01;
-    double armsUp = 0.4;
-    double slidesUpLow = 240;
-    double slidesUpMedium = 480;
-    double slidesDown = 0;
-
-    int id = 1;
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -77,28 +71,32 @@ public class blueFrontStage extends LinearOpMode {
         PigeonConfig drive = new PigeonConfig(hardwareMap);
         TwoWheelTrackingLocalizer locator = new TwoWheelTrackingLocalizer(hardwareMap, drive);
 
-        topLeft = hardwareMap.get(DcMotorEx.class,"topLeft");
-        bottomLeft = hardwareMap.get(DcMotorEx.class,"bottomLeft");
-        topRight = hardwareMap.get(DcMotorEx.class,"topRight");
-        bottomRight = hardwareMap.get(DcMotorEx.class,"bottomRight");
+        upperSlide = hardwareMap.get(DcMotorEx.class, "upperSlide");
+        lowerSlide = hardwareMap.get(DcMotorEx.class, "lowerSlide");
 
-//        leftSlide = hardwareMap.get(DcMotorEx.class, "leftSlide");
-//        rightSlide = hardwareMap.get(DcMotorEx.class, "rightSlide");
+        upperSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        lowerSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        upperSlide.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        lowerSlide.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
-        topLeft.setDirection(DcMotor.Direction.REVERSE);
-        bottomLeft.setDirection(DcMotor.Direction.REVERSE);
-//        leftSlide.setDirection(DcMotor.Direction.REVERSE);
-//
-//        leftSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-//        rightSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-//        leftSlide.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-//        rightSlide.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
-        allMotors = new DcMotor[]{topLeft, topRight, bottomRight, bottomLeft, /*leftSlide, rightSlide*/};
+        allMotors = new DcMotor[]{upperSlide, lowerSlide};
 
         for (DcMotor motor : allMotors){
             motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         }
+
+        lowerSlide.setDirection(DcMotor.Direction.REVERSE);
+
+        //Configuring Servos
+        arm = hardwareMap.servo.get("arm");
+        intaker = hardwareMap.crservo.get("intaker");
+        intakeControl = hardwareMap.servo.get("intakeControl");
+        magnetLifter = hardwareMap.servo.get("magnetLifter");
+
+        //Init Servo Position
+        intakeControl.setPosition(intakeClosed);
+        magnetLifter.setPosition(0);
 
         //Init Servo Position
 
@@ -106,81 +104,67 @@ public class blueFrontStage extends LinearOpMode {
         drive.setPoseEstimate(startingPosition);
 
         TrajectorySequence right = drive.trajectorySequenceBuilder(startingPosition)
-                .splineTo(new Vector2d(-34,-12), Math.toRadians(300))
-                .waitSeconds(1)
-                .lineToLinearHeading(new Pose2d(-40, 53, Math.toRadians(95)))
+                .lineTo(new Vector2d(-44,-47.5))
+                .back(4)
+                .strafeLeft(12)
+                .lineToLinearHeading(new Pose2d(-13.5, -39.75, Math.toRadians(270)))
+                .forward(70)
                 .build();
 
         TrajectorySequence middle = drive.trajectorySequenceBuilder(startingPosition)
-                .lineTo(new Vector2d(-27,-40.25))
-                .back(2)
-                .lineToLinearHeading(new Pose2d(-44, 53, Math.toRadians(95)))
+                .lineTo(new Vector2d(-36,-40.25))
+                .back(4)
+                .turn(Math.toRadians(90))
+                .addTemporalMarker(() -> arm.setPosition(armsMoving))
+                .forward(60)
+                .strafeTo(new Vector2d(-13.5,49.25))
                 .build();
 
         TrajectorySequence left = drive.trajectorySequenceBuilder(startingPosition)
-                .lineTo(new Vector2d(-40,-25))
-                .back(7.5)
-                .lineToLinearHeading(new Pose2d(-52, 60, Math.toRadians(95)))
+                .splineTo(new Vector2d(-43,-32.5), Math.toRadians(60))
+                .back(4)
+                .lineToLinearHeading(new Pose2d(-63, -36, Math.toRadians(90)))
+                .addTemporalMarker(() -> arm.setPosition(armsMoving))
+                .lineTo(new Vector2d(-63, 15))
+                .strafeTo(new Vector2d(-13.5,49.25))
                 .build();
 
-        TrajectorySequence park = drive.trajectorySequenceBuilder(startingPosition)
-                .forward(40)
-                .turn(270)
-                .back(50)
-                .build();
 
 
 
         waitForStart();
         if (opModeIsActive()) {
-//            drive.followTrajectorySequence(right);
-//            if (pipeline.location == cameraDetectionAuto.Center_Stage.Location.Left) {
-//                drive.followTrajectorySequence(left);
-//                id = 1;
-//            }
-//            else if (pipeline.location == cameraDetectionAuto.Center_Stage.Location.Middle) {
-//                drive.followTrajectorySequence(middle);
-//                id = 2;
-//            }
-//            else {
-            telemetry.addData("location", pipeline.middleBlue);
-            telemetry.addData("location2", pipeline.rightBlue);
-            telemetry.update();
-            drive.followTrajectorySequence(park);
+            if (pipeline.location == Center_Stage.Location.Right) {
+                drive.followTrajectorySequence(right);
+            }
+            else if (pipeline.location == Center_Stage.Location.Middle) {
+                drive.followTrajectorySequence(middle);
+            }
+            else {
+                drive.followTrajectorySequence(left);
 //                id = 3;
-//            }
+            }
             //drive.followTrajectorySequence(deposit);
 //            isCentered(2);
 //            sleep(5000);
             //sleep(1000);
-            //telemetry.addData("pos", Center_Stage.location);
+            telemetry.addData("pos", pipeline.location);
+            telemetry.addData("middlePercentage", pipeline.middleBlue);
             telemetry.update();
             sleep(2000);
 
         }
     }
 
-    private void move_or_stop(double power) {
-        bottomLeft.setPower(power * 1.25);
-        topLeft.setPower(-power * 1.25);
-        bottomRight.setPower(-power * 1.25);
-        topRight.setPower(power);
-    }
-    private void forward(double power) {
-        bottomLeft.setPower(power);
-        topLeft.setPower(power);
-        bottomRight.setPower(power);
-        topRight.setPower(power);
-    }
 
-//    public void moveSlides(double moveVal, double power) {
-//        leftSlide.setTargetPosition((int) moveVal);
-//        rightSlide.setTargetPosition((int) moveVal);
-//        leftSlide.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-//        rightSlide.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-//        leftSlide.setPower(power);
-//        rightSlide.setPower(power);
-//    }
+    public void moveSlides(double moveVal, double power) {
+        upperSlide.setTargetPosition((int) moveVal);
+        lowerSlide.setTargetPosition((int) moveVal);
+        upperSlide.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        lowerSlide.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        upperSlide.setPower(power);
+        lowerSlide.setPower(power);
+    }
 
     private void initPipeline() {
 
@@ -202,99 +186,6 @@ public class blueFrontStage extends LinearOpMode {
             }
         });
 
-    }
-
-    private void initAprilTag() {
-        //Create the AprilTag processor.
-        aprilTag = new AprilTagProcessor.Builder()
-                .setDrawAxes(true)
-                .setDrawCubeProjection(true)
-                .setDrawTagOutline(true)
-                .setTagFamily(AprilTagProcessor.TagFamily.TAG_36h11)
-                .setTagLibrary(AprilTagGameDatabase.getCenterStageTagLibrary())
-                .setOutputUnits(DistanceUnit.INCH, AngleUnit.DEGREES)
-
-                // == CAMERA CALIBRATION ==
-                // If you do not manually specify calibration parameters, the SDK will attempt
-                // to load a predefined calibration for your camera.
-                .setLensIntrinsics(814.854, 814.854, 330.682, 231.162)
-
-                // ... these parameters are fx, fy, cx, cy.
-
-                .build();
-
-        // Create the vision portal by using a builder.
-        VisionPortal.Builder builder = new VisionPortal.Builder();
-
-        // Set the camera (webcam vs. built-in RC phone camera).
-        if (USE_WEBCAM) {
-            builder.setCamera(hardwareMap.get(WebcamName.class, "webcam"));
-        } else {
-            builder.setCamera(BuiltinCameraDirection.BACK);
-        }
-
-        // Choose a camera resolution. Not all cameras support all resolutions.
-        builder.setCameraResolution(new Size(640, 480));
-
-        // Enable the RC preview (LiveView).  Set "false" to omit camera monitoring.
-        builder.enableLiveView(false);
-
-        // Set the stream format; MJPEG uses less bandwidth than default YUY2.
-        //builder.setStreamFormat(VisionPortal.StreamFormat.YUY2);
-
-        // Choose whether or not LiveView stops if no processors are enabled.
-        // If set "true", monitor shows solid orange screen if no processors enabled.
-        // If set "false", monitor shows camera view without annotations.
-        builder.setAutoStopLiveView(false);
-
-        // Set and enable the processor.
-        builder.addProcessor(aprilTag);
-
-        // Build the Vision Portal, using the above settings.
-        visionPortal = builder.build();
-
-        // Disable or re-enable the aprilTag processor at any time.
-        visionPortal.setProcessorEnabled(aprilTag, true);
-    }
-
-    private boolean isCentered(double id) {
-
-        List<AprilTagDetection> currentDetections = aprilTag.getDetections();
-        telemetry.addData("# AprilTags Detected", currentDetections.size());
-
-        // Step through the list of detections and display info for each one.
-        for (AprilTagDetection detection : currentDetections) {
-            telemetry.addLine(String.format("\n==== Centered (ID %d)", detection.id));
-            telemetry.addLine(String.format("\n==== (ID %d) %s", detection.id, detection.metadata.name));
-            telemetry.addLine(String.format("XYZ %6.1f %6.1f %6.1f  (inch)", detection.ftcPose.x, detection.ftcPose.y, detection.ftcPose.z));
-            telemetry.addLine(String.format("PRY %6.1f %6.1f %6.1f  (deg)", detection.ftcPose.pitch, detection.ftcPose.roll, detection.ftcPose.yaw));
-            telemetry.addLine(String.format("RBE %6.1f %6.1f %6.1f  (inch, deg, deg)", detection.ftcPose.range, detection.ftcPose.bearing, detection.ftcPose.elevation));
-            if ((detection.ftcPose.x > -2 && detection.ftcPose.x < 2) && (detection.ftcPose.yaw < 15 && detection.ftcPose.yaw > -15)) {
-                telemetry.addLine(String.format("\n==== Actual centered (ID %d)", detection.id));
-                if (detection.id == id) return true;
-            }
-        }   // end for() loop
-        return false;
-    }
-
-    private boolean isClose(double id) {
-
-        List<AprilTagDetection> currentDetections = aprilTag.getDetections();
-        telemetry.addData("# AprilTags Detected", currentDetections.size());
-
-        // Step through the list of detections and display info for each one.
-        for (AprilTagDetection detection : currentDetections) {
-            telemetry.addLine(String.format("\n==== Centered (ID %d)", detection.id));
-            telemetry.addLine(String.format("\n==== (ID %d) %s", detection.id, detection.metadata.name));
-            telemetry.addLine(String.format("XYZ %6.1f %6.1f %6.1f  (inch)", detection.ftcPose.x, detection.ftcPose.y, detection.ftcPose.z));
-            telemetry.addLine(String.format("PRY %6.1f %6.1f %6.1f  (deg)", detection.ftcPose.pitch, detection.ftcPose.roll, detection.ftcPose.yaw));
-            telemetry.addLine(String.format("RBE %6.1f %6.1f %6.1f  (inch, deg, deg)", detection.ftcPose.range, detection.ftcPose.bearing, detection.ftcPose.elevation));
-            if ((detection.ftcPose.z > 0.5 && detection.ftcPose.z < 2) && (detection.ftcPose.yaw < 15 && detection.ftcPose.yaw > -15)) {
-                telemetry.addLine(String.format("\n==== Actual centered (ID %d)", detection.id));
-                if (detection.id == id) return true;
-            }
-        }   // end for() loop
-        return false;
     }
 
     public static class Center_Stage extends OpenCvPipeline {
@@ -336,8 +227,8 @@ public class blueFrontStage extends LinearOpMode {
             middleBlue = (Core.sumElems(subMatMiddleBlue).val[0] / middleROI.area() / 255) * 100;
 
             Core.inRange(mat, lowBlue, highBlue, returnMat);
-            Mat subMatLeftBlue = returnMat.submat(rightROI);
-            rightBlue = (Core.sumElems(subMatLeftBlue).val[0] / rightROI.area() / 255) * 100;
+            Mat subMatRightBlue = returnMat.submat(rightROI);
+            rightBlue = (Core.sumElems(subMatRightBlue).val[0] / rightROI.area() / 255) * 100;
 
 //            Object [][] results = {{Location.Middle, middleBlue}, {Location.Left, leftBlue}};
 //            Arrays.sort(results, (b, a) -> (int) (Math.round((Double) a[1]) - Math.round((Double) b[1])));

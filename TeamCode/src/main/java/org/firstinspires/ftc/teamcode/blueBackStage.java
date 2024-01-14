@@ -46,24 +46,14 @@ public class blueBackStage extends LinearOpMode {
     WebcamName webcam;
     int cameraMonitorViewId;
 
-    private static final boolean USE_WEBCAM = true;  // true for webcam, false for phone camera
-
-    private AprilTagProcessor aprilTag;
-
     double armsDown = 0.1;
     double armsMoving = 0;
     double armsUp = 0.35;
     double slidesUpLow = 620;
-    double slidesUpMedium = 670;
     double slidesDown = 0;
-    double slideLocation = 0;
-    double intakeOpen = 0.31;
     double intakeClosed = 0.51;
     double intakeDeposit = 0;
     boolean pixelDeposited = false;
-
-    ElapsedTime slidesTimer = new ElapsedTime();
-    ElapsedTime armsTimer = new ElapsedTime();
 
     //Declaring Servos and Motors
     Servo arm;
