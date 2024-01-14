@@ -57,16 +57,21 @@ public class redBackStage extends LinearOpMode {
     DcMotorEx rightSlide;
 
     DcMotor[] allMotors;
-
+    Servo arm;
     Servo rightArm;
     Servo iio;
     Servo flapper;
+    Servo intakeControl;
+    Servo magnetLifter;
 
     double armsDown = 0.01;
     double armsUp = 0.4;
     double slidesUpLow = 240;
     double slidesUpMedium = 480;
     double slidesDown = 0;
+    double armsMoving = 0;
+    double intakeClosed = 0.51;
+    double intakeDeposit = 0;
 
     int id = 1;
 
@@ -100,34 +105,104 @@ public class redBackStage extends LinearOpMode {
             motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         }
 
+        arm = hardwareMap.servo.get("arm");
         rightArm = hardwareMap.servo.get("rightArm");
         flapper = hardwareMap.servo.get("flapper");
         iio = hardwareMap.servo.get("iio");
+        intakeControl = hardwareMap.servo.get("intakeControl");
+        magnetLifter = hardwareMap.servo.get("magnetLifter");
 
+        intakeControl.setPosition(intakeClosed);
         iio.setDirection(Servo.Direction.REVERSE);
 
         //Init Servo Position
         rightArm.setPosition(armsDown);
 
-        Pose2d startingPosition = new Pose2d(63.75,18.5, Math.toRadians(180));
+        Pose2d startingPosition = new Pose2d(-64.5,17, Math.toRadians(0));
         drive.setPoseEstimate(startingPosition);
 
         TrajectorySequence right = drive.trajectorySequenceBuilder(startingPosition)
-                .splineTo(new Vector2d(34,12), Math.toRadians(300))
-                .waitSeconds(1)
-                .lineToLinearHeading(new Pose2d(53, 55, Math.toRadians(95)))
-                .build();
+            .splineTo(new Vector2d(40,10), Math.toRadians(300))
+            .waitSeconds(1)
+            //Deposit step
+            .addTemporalMarker(() -> arm.setPosition(armsMoving))
+            .lineToLinearHeading(new Pose2d(32, 43, Math.toRadians(90)))
+            .addTemporalMarker(() -> moveSlides(slidesUpLow, 0.825))
+            .forward(2)
+            .waitSeconds(0.75)
+            .addTemporalMarker(() -> arm.setPosition(armsUp))
+            .lineTo(new Vector2d(32,49.5))
+            //deposit
+            .waitSeconds(0.25)
+            .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
+            .waitSeconds(0.15)
+            .back(2.5)
+            .addTemporalMarker(() -> intakeControl.setPosition(intakeClosed))
+            .waitSeconds(0.25)
+            //park
+            .addTemporalMarker(() -> arm.setPosition(armsMoving))
+            .waitSeconds(1)
+            .back(4)
+            .addTemporalMarker(() -> moveSlides(slidesDown, 0.5))
+            .strafeTo(new Vector2d(63, 51.5))
+            .addTemporalMarker(() -> arm.setPosition(armsDown))
+            .forward(4)
+            .build();
 
         TrajectorySequence middle = drive.trajectorySequenceBuilder(startingPosition)
-                .lineTo(new Vector2d(35,19))
-                .back(6)
-                .lineToLinearHeading(new Pose2d(51, 56, Math.toRadians(90)))
+                .lineTo(new Vector2d(36,19))
+                .back(4)
+                //Moving to deposit
+                .addTemporalMarker(() -> arm.setPosition(armsMoving))
+                .lineToLinearHeading(new Pose2d(40, 43, Math.toRadians(90)))
+                .addTemporalMarker(() -> moveSlides(slidesUpLow, 0.825))
+                .forward(2)
+                .waitSeconds(0.75)
+                .addTemporalMarker(() -> arm.setPosition(armsUp))
+                .lineTo(new Vector2d(40,49.5))
+                //deposit
+                .waitSeconds(0.25)
+                .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
+                .waitSeconds(0.15)
+                .back(2.5)
+                .addTemporalMarker(() -> intakeControl.setPosition(intakeClosed))
+                .waitSeconds(0.25)
+                //park
+                .addTemporalMarker(() -> arm.setPosition(armsMoving))
+                .waitSeconds(1)
+                .back(4)
+                .addTemporalMarker(() -> moveSlides(slidesDown, 0.5))
+                .strafeTo(new Vector2d(63, 51.5))
+                .addTemporalMarker(() -> arm.setPosition(armsDown))
+                .forward(4)
                 .build();
 
         TrajectorySequence left = drive.trajectorySequenceBuilder(startingPosition)
-                .lineTo(new Vector2d(40,33))
+                .lineTo(new Vector2d(44,24))
                 .back(7.5)
-                .lineToLinearHeading(new Pose2d(57, 60, Math.toRadians(90)))
+                //Deposit step
+                .addTemporalMarker(() -> arm.setPosition(armsMoving))
+                .lineToLinearHeading(new Pose2d(46, 43, Math.toRadians(91)))
+                .addTemporalMarker(() -> moveSlides(slidesUpLow, 0.825))
+                .forward(2)
+                .waitSeconds(0.75)
+                .addTemporalMarker(() -> arm.setPosition(armsUp))
+                .lineTo(new Vector2d(46,49.5))
+                //deposit
+                .waitSeconds(0.25)
+                .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
+                .waitSeconds(0.15)
+                .back(2.5)
+                .addTemporalMarker(() -> intakeControl.setPosition(intakeClosed))
+                .waitSeconds(0.25)
+                //park
+                .addTemporalMarker(() -> arm.setPosition(armsMoving))
+                .waitSeconds(1)
+                .back(4)
+                .addTemporalMarker(() -> moveSlides(slidesDown, 0.5))
+                .strafeTo(new Vector2d(63, 51.5))
+                .addTemporalMarker(() -> arm.setPosition(armsDown))
+                .forward(4)
                 .build();
 
         waitForStart();
@@ -332,12 +407,12 @@ public class redBackStage extends LinearOpMode {
 
         // top left and bottom right corners
         static final Rect middleROI = new Rect(
-                new Point(100, 130),
-                new Point(130, 170));
+                new Point(78, 115),
+                new Point(113, 155));
 
         static final Rect rightROI = new Rect(
-                new Point(245, 135),
-                new Point(280, 175));
+                new Point(245, 125),
+                new Point(280, 165));
 
         public Location location;
         @Override
