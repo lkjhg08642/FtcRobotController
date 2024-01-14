@@ -158,7 +158,7 @@ public class cc_teleop extends OpMode {
                 break;
 
             case LOWER_SLIDES:
-                if (armsTimer.seconds() >= 1.75) {
+                if (armsTimer.seconds() >= 0.75) {
                     moveSlides(slidesDown, 0.5);
                     slidesTimer.reset();
                     liftState = LiftState.INTAKE_DOWN;
@@ -166,7 +166,7 @@ public class cc_teleop extends OpMode {
                 break;
 
             case INTAKE_DOWN:
-                if (slidesTimer.seconds() >= 0.5) {
+                if (slidesTimer.seconds() >= 0.75) {
                     arm.setPosition(armsDown);
                     intakeControl.setPosition(intakeOpen);
                     liftState = LiftState.LIFT_SLIDES;
@@ -233,7 +233,7 @@ public class cc_teleop extends OpMode {
         if (gamepad2.right_bumper)
             magnetLifter.setPosition(0);
 
-        winch.setPower(-Math.abs(gamepad2.right_stick_y));
+        winch.setPower((gamepad2.right_stick_y));
         telemetry.addData("arm servo pos", arm.getPosition());
         telemetry.addData("lift state", liftState);
         telemetry.update();
