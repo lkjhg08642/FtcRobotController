@@ -1,27 +1,17 @@
 package org.firstinspires.ftc.teamcode;
 
-import android.util.Size;
-
 import com.acmerobotics.roadrunner.geometry.Pose2d;
 import com.acmerobotics.roadrunner.geometry.Vector2d;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
 
-import org.firstinspires.ftc.robotcore.external.hardware.camera.BuiltinCameraDirection;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.drive.PigeonConfig;
 import org.firstinspires.ftc.teamcode.drive.TwoWheelTrackingLocalizer;
 import org.firstinspires.ftc.teamcode.trajectorysequence.TrajectorySequence;
-import org.firstinspires.ftc.vision.VisionPortal;
-import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
-import org.firstinspires.ftc.vision.apriltag.AprilTagGameDatabase;
-import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 import org.opencv.core.Core;
 import org.opencv.core.Mat;
 import org.opencv.core.Point;
@@ -34,40 +24,28 @@ import org.openftc.easyopencv.OpenCvCameraRotation;
 import org.openftc.easyopencv.OpenCvPipeline;
 import org.openftc.easyopencv.OpenCvWebcam;
 
-import java.util.Arrays;
-import java.util.List;
-
 @Autonomous (name = "redBackStage")
 public class redBackStage extends LinearOpMode {
-    private VisionPortal visionPortal;
     Center_Stage pipeline;
     OpenCvWebcam camera;
     WebcamName webcam;
     int cameraMonitorViewId;
 
-    private static final boolean USE_WEBCAM = true;  // true for webcam, false for phone camera
-
-    private AprilTagProcessor aprilTag;
-
     DcMotorEx topLeft;
     DcMotorEx bottomLeft;
     DcMotorEx topRight;
     DcMotorEx bottomRight;
-    DcMotorEx leftSlide;
-    DcMotorEx rightSlide;
+    DcMotorEx upperSlide;
+    DcMotorEx lowerSlide;
 
     DcMotor[] allMotors;
     Servo arm;
-    Servo rightArm;
-    Servo iio;
-    Servo flapper;
     Servo intakeControl;
     Servo magnetLifter;
 
     double armsDown = 0.01;
     double armsUp = 0.4;
     double slidesUpLow = 240;
-    double slidesUpMedium = 480;
     double slidesDown = 0;
     double armsMoving = 0;
     double intakeClosed = 0.51;
@@ -87,42 +65,37 @@ public class redBackStage extends LinearOpMode {
         topRight = hardwareMap.get(DcMotorEx.class,"topRight");
         bottomRight = hardwareMap.get(DcMotorEx.class,"bottomRight");
 
-        leftSlide = hardwareMap.get(DcMotorEx.class, "leftSlide");
-        rightSlide = hardwareMap.get(DcMotorEx.class, "rightSlide");
+        upperSlide = hardwareMap.get(DcMotorEx.class, "upperSlide");
+        lowerSlide = hardwareMap.get(DcMotorEx.class, "lowerSlide");
 
         topLeft.setDirection(DcMotor.Direction.REVERSE);
         bottomLeft.setDirection(DcMotor.Direction.REVERSE);
-        leftSlide.setDirection(DcMotor.Direction.REVERSE);
+        upperSlide.setDirection(DcMotor.Direction.REVERSE);
 
-        leftSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        rightSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        leftSlide.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        rightSlide.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        upperSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        lowerSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        upperSlide.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        lowerSlide.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
-         allMotors = new DcMotor[]{topLeft, topRight, bottomRight, bottomLeft, leftSlide, rightSlide};
+         allMotors = new DcMotor[]{topLeft, topRight, bottomRight, bottomLeft, upperSlide, lowerSlide};
 
         for (DcMotor motor : allMotors){
             motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         }
 
         arm = hardwareMap.servo.get("arm");
-        rightArm = hardwareMap.servo.get("rightArm");
-        flapper = hardwareMap.servo.get("flapper");
-        iio = hardwareMap.servo.get("iio");
         intakeControl = hardwareMap.servo.get("intakeControl");
         magnetLifter = hardwareMap.servo.get("magnetLifter");
 
         intakeControl.setPosition(intakeClosed);
-        iio.setDirection(Servo.Direction.REVERSE);
+        magnetLifter.setPosition(0);
 
         //Init Servo Position
-        rightArm.setPosition(armsDown);
-
-        Pose2d startingPosition = new Pose2d(-64.5,17, Math.toRadians(0));
+        Pose2d startingPosition = new Pose2d(64.5,17, Math.toRadians(180));
         drive.setPoseEstimate(startingPosition);
 
         TrajectorySequence right = drive.trajectorySequenceBuilder(startingPosition)
-            .splineTo(new Vector2d(40,10), Math.toRadians(300))
+            .splineTo(new Vector2d(40,10), Math.toRadians(150))
             .waitSeconds(1)
             //Deposit step
             .addTemporalMarker(() -> arm.setPosition(armsMoving))
@@ -255,26 +228,13 @@ public class redBackStage extends LinearOpMode {
         }
     }
 
-    private void move_or_stop(double power) {
-        bottomLeft.setPower(power * 1.25);
-        topLeft.setPower(-power * 1.25);
-        bottomRight.setPower(-power * 1.25);
-        topRight.setPower(power);
-    }
-    private void forward(double power) {
-        bottomLeft.setPower(power);
-        topLeft.setPower(power);
-        bottomRight.setPower(power);
-        topRight.setPower(power);
-    }
-
     public void moveSlides(double moveVal, double power) {
-        leftSlide.setTargetPosition((int) moveVal);
-        rightSlide.setTargetPosition((int) moveVal);
-        leftSlide.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        rightSlide.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        leftSlide.setPower(power);
-        rightSlide.setPower(power);
+        upperSlide.setTargetPosition((int) moveVal);
+        lowerSlide.setTargetPosition((int) moveVal);
+        upperSlide.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        lowerSlide.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        upperSlide.setPower(power);
+        lowerSlide.setPower(power);
     }
 
     private void initPipeline() {
@@ -299,100 +259,6 @@ public class redBackStage extends LinearOpMode {
 
     }
 
-    private void initAprilTag() {
-        //Create the AprilTag processor.
-        aprilTag = new AprilTagProcessor.Builder()
-                .setDrawAxes(true)
-                .setDrawCubeProjection(true)
-                .setDrawTagOutline(true)
-                .setTagFamily(AprilTagProcessor.TagFamily.TAG_36h11)
-                .setTagLibrary(AprilTagGameDatabase.getCenterStageTagLibrary())
-                .setOutputUnits(DistanceUnit.INCH, AngleUnit.DEGREES)
-
-                // == CAMERA CALIBRATION ==
-                // If you do not manually specify calibration parameters, the SDK will attempt
-                // to load a predefined calibration for your camera.
-                .setLensIntrinsics(814.854, 814.854, 330.682, 231.162)
-
-                // ... these parameters are fx, fy, cx, cy.
-
-                .build();
-
-        // Create the vision portal by using a builder.
-        VisionPortal.Builder builder = new VisionPortal.Builder();
-
-        // Set the camera (webcam vs. built-in RC phone camera).
-        if (USE_WEBCAM) {
-            builder.setCamera(hardwareMap.get(WebcamName.class, "webcam"));
-        } else {
-            builder.setCamera(BuiltinCameraDirection.BACK);
-        }
-
-        // Choose a camera resolution. Not all cameras support all resolutions.
-        builder.setCameraResolution(new Size(640, 480));
-
-        // Enable the RC preview (LiveView).  Set "false" to omit camera monitoring.
-        builder.enableLiveView(false);
-
-        // Set the stream format; MJPEG uses less bandwidth than default YUY2.
-        //builder.setStreamFormat(VisionPortal.StreamFormat.YUY2);
-
-        // Choose whether or not LiveView stops if no processors are enabled.
-        // If set "true", monitor shows solid orange screen if no processors enabled.
-        // If set "false", monitor shows camera view without annotations.
-        builder.setAutoStopLiveView(false);
-
-        // Set and enable the processor.
-        builder.addProcessor(aprilTag);
-
-        // Build the Vision Portal, using the above settings.
-        visionPortal = builder.build();
-
-        // Disable or re-enable the aprilTag processor at any time.
-        visionPortal.setProcessorEnabled(aprilTag, true);
-    }
-
-    private double isCentered(double id) {
-
-        List<AprilTagDetection> currentDetections = aprilTag.getDetections();
-        telemetry.addData("# AprilTags Detected", currentDetections.size());
-
-        // Step through the list of detections and display info for each one.
-        for (AprilTagDetection detection : currentDetections) {
-            telemetry.addLine(String.format("\n==== Centered (ID %d)", detection.id));
-            telemetry.addLine(String.format("\n==== (ID %d) %s", detection.id, detection.metadata.name));
-            telemetry.addLine(String.format("XYZ %6.1f %6.1f %6.1f  (inch)", detection.ftcPose.x, detection.ftcPose.y, detection.ftcPose.z));
-            telemetry.addLine(String.format("PRY %6.1f %6.1f %6.1f  (deg)", detection.ftcPose.pitch, detection.ftcPose.roll, detection.ftcPose.yaw));
-            telemetry.addLine(String.format("RBE %6.1f %6.1f %6.1f  (inch, deg, deg)", detection.ftcPose.range, detection.ftcPose.bearing, detection.ftcPose.elevation));
-            if (detection.id == id) return detection.ftcPose.x;
-//            if ((detection.ftcPose.x > -2 && detection.ftcPose.x < 2) && (detection.ftcPose.yaw < 15 && detection.ftcPose.yaw > -15)) {
-//                telemetry.addLine(String.format("\n==== Actual centered (ID %d)", detection.id));
-//                if (detection.id == id) return true;
-//            }
-        }   // end for() loop
-        return 0;
-    }
-
-    private boolean isClose(double id) {
-
-        List<AprilTagDetection> currentDetections = aprilTag.getDetections();
-        telemetry.addData("# AprilTags Detected", currentDetections.size());
-
-        // Step through the list of detections and display info for each one.
-        for (AprilTagDetection detection : currentDetections) {
-            telemetry.addLine(String.format("\n==== Centered (ID %d)", detection.id));
-            telemetry.addLine(String.format("\n==== (ID %d) %s", detection.id, detection.metadata.name));
-            telemetry.addLine(String.format("XYZ %6.1f %6.1f %6.1f  (inch)", detection.ftcPose.x, detection.ftcPose.y, detection.ftcPose.z));
-            telemetry.addLine(String.format("PRY %6.1f %6.1f %6.1f  (deg)", detection.ftcPose.pitch, detection.ftcPose.roll, detection.ftcPose.yaw));
-            telemetry.addLine(String.format("RBE %6.1f %6.1f %6.1f  (inch, deg, deg)", detection.ftcPose.range, detection.ftcPose.bearing, detection.ftcPose.elevation));
-            if ((detection.ftcPose.z > 0.5 && detection.ftcPose.z < 2) && (detection.ftcPose.yaw < 15 && detection.ftcPose.yaw > -15)) {
-                telemetry.addLine(String.format("\n==== Actual centered (ID %d)", detection.id));
-                if (detection.id == id) return true;
-            }
-        }   // end for() loop
-        return false;
-    }
-
     public static class Center_Stage extends OpenCvPipeline {
         Mat mat = new Mat();
         Mat returnMat = new Mat();
@@ -406,13 +272,13 @@ public class redBackStage extends LinearOpMode {
         }
 
         // top left and bottom right corners
-        static final Rect middleROI = new Rect(
-                new Point(78, 115),
-                new Point(113, 155));
-
         static final Rect rightROI = new Rect(
-                new Point(245, 125),
-                new Point(280, 165));
+                new Point(10, 125),
+                new Point(50, 165));
+
+        static final Rect middleROI = new Rect(
+                new Point(175, 123),
+                new Point(210, 163));
 
         public Location location;
         @Override
@@ -420,7 +286,7 @@ public class redBackStage extends LinearOpMode {
             Mat input = new Mat();
             Core.flip(orgInput, input, 0);
             Scalar lowRed = new Scalar(100, 0, 0);
-            Scalar highRed = new Scalar(200, 45, 30);
+            Scalar highRed = new Scalar(252,92,88);
             Scalar COLOR = new Scalar(100,100,100);
 
             Imgproc.cvtColor(input, mat, Imgproc.COLOR_RGBA2RGB);
