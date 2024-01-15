@@ -135,7 +135,7 @@ public class cc_teleop extends OpMode {
                 break;
 
             case MOVE_ARMS:
-                if (slidesTimer.seconds() >= 1) {
+                if (slidesTimer.seconds() >= 0.5) {
                     arm.setPosition(armsUp);
                     liftState = LiftState.INTAKE_MOVING;
                 }
@@ -158,7 +158,7 @@ public class cc_teleop extends OpMode {
                 break;
 
             case LOWER_SLIDES:
-                if (armsTimer.seconds() >= 0.75) {
+                if (armsTimer.seconds() >= 0.5) {
                     moveSlides(slidesDown, 0.5);
                     slidesTimer.reset();
                     liftState = LiftState.INTAKE_DOWN;
@@ -166,7 +166,7 @@ public class cc_teleop extends OpMode {
                 break;
 
             case INTAKE_DOWN:
-                if (slidesTimer.seconds() >= 0.75) {
+                if (slidesTimer.seconds() >= 1.25) {
                     arm.setPosition(armsDown);
                     intakeControl.setPosition(intakeOpen);
                     liftState = LiftState.LIFT_SLIDES;

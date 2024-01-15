@@ -43,15 +43,13 @@ public class redBackStage extends LinearOpMode {
     Servo intakeControl;
     Servo magnetLifter;
 
-    double armsDown = 0.01;
-    double armsUp = 0.4;
-    double slidesUpLow = 240;
-    double slidesDown = 0;
+    double armsDown = 0.1;
     double armsMoving = 0;
+    double armsUp = 0.35;
+    double slidesUpLow = 620;
+    double slidesDown = 0;
     double intakeClosed = 0.51;
     double intakeDeposit = 0;
-
-    int id = 1;
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -70,7 +68,7 @@ public class redBackStage extends LinearOpMode {
 
         topLeft.setDirection(DcMotor.Direction.REVERSE);
         bottomLeft.setDirection(DcMotor.Direction.REVERSE);
-        upperSlide.setDirection(DcMotor.Direction.REVERSE);
+        lowerSlide.setDirection(DcMotor.Direction.REVERSE);
 
         upperSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         lowerSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
@@ -96,86 +94,86 @@ public class redBackStage extends LinearOpMode {
 
         TrajectorySequence left = drive.trajectorySequenceBuilder(startingPosition)
             .splineTo(new Vector2d(40,7), Math.toRadians(230))
+            .back(3)
+            //Deposit step
+            .addTemporalMarker(() -> arm.setPosition(armsMoving))
+            .lineToLinearHeading(new Pose2d(30, 43, Math.toRadians(90)))
+            .addTemporalMarker(() -> moveSlides(slidesUpLow, 0.825))
+            .forward(2)
+            .waitSeconds(0.75)
+            .addTemporalMarker(() -> arm.setPosition(armsUp))
+            .lineTo(new Vector2d(30,51))
+            //deposit
+            .waitSeconds(0.25)
+            .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
+            .waitSeconds(0.15)
+            .back(2.5)
+            .addTemporalMarker(() -> intakeControl.setPosition(intakeClosed))
+            .waitSeconds(0.25)
+            //park
+            .addTemporalMarker(() -> arm.setPosition(armsMoving))
             .waitSeconds(1)
-//            //Deposit step
-//            .addTemporalMarker(() -> arm.setPosition(armsMoving))
-//            .lineToLinearHeading(new Pose2d(32, 43, Math.toRadians(90)))
-//            .addTemporalMarker(() -> moveSlides(slidesUpLow, 0.825))
-//            .forward(2)
-//            .waitSeconds(0.75)
-//            .addTemporalMarker(() -> arm.setPosition(armsUp))
-//            .lineTo(new Vector2d(32,49.5))
-//            //deposit
-//            .waitSeconds(0.25)
-//            .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
-//            .waitSeconds(0.15)
-//            .back(2.5)
-//            .addTemporalMarker(() -> intakeControl.setPosition(intakeClosed))
-//            .waitSeconds(0.25)
-//            //park
-//            .addTemporalMarker(() -> arm.setPosition(armsMoving))
-//            .waitSeconds(1)
-//            .back(4)
-//            .addTemporalMarker(() -> moveSlides(slidesDown, 0.5))
-//            .strafeTo(new Vector2d(63, 51.5))
-//            .addTemporalMarker(() -> arm.setPosition(armsDown))
-//            .forward(4)
+            .back(4)
+            .addTemporalMarker(() -> moveSlides(slidesDown, 0.5))
+            .strafeTo(new Vector2d(63, 51.5))
+            .addTemporalMarker(() -> arm.setPosition(armsDown))
+            .forward(4)
             .build();
 
         TrajectorySequence middle = drive.trajectorySequenceBuilder(startingPosition)
-                .lineTo(new Vector2d(34,19))
+                .lineTo(new Vector2d(34,18))
                 .back(4)
-//                //Moving to deposit
-//                .addTemporalMarker(() -> arm.setPosition(armsMoving))
-//                .lineToLinearHeading(new Pose2d(40, 43, Math.toRadians(90)))
-//                .addTemporalMarker(() -> moveSlides(slidesUpLow, 0.825))
-//                .forward(2)
-//                .waitSeconds(0.75)
-//                .addTemporalMarker(() -> arm.setPosition(armsUp))
-//                .lineTo(new Vector2d(40,49.5))
-//                //deposit
-//                .waitSeconds(0.25)
-//                .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
-//                .waitSeconds(0.15)
-//                .back(2.5)
-//                .addTemporalMarker(() -> intakeControl.setPosition(intakeClosed))
-//                .waitSeconds(0.25)
-//                //park
-//                .addTemporalMarker(() -> arm.setPosition(armsMoving))
-//                .waitSeconds(1)
-//                .back(4)
-//                .addTemporalMarker(() -> moveSlides(slidesDown, 0.5))
-//                .strafeTo(new Vector2d(63, 51.5))
-//                .addTemporalMarker(() -> arm.setPosition(armsDown))
-//                .forward(4)
+                //Moving to deposit
+                .addTemporalMarker(() -> arm.setPosition(armsMoving))
+                .lineToLinearHeading(new Pose2d(36, 43, Math.toRadians(90)))
+                .addTemporalMarker(() -> moveSlides(slidesUpLow, 0.825))
+                .forward(2)
+                .waitSeconds(0.75)
+                .addTemporalMarker(() -> arm.setPosition(armsUp))
+                .lineTo(new Vector2d(36,50))
+                //deposit
+                .waitSeconds(0.25)
+                .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
+                .waitSeconds(0.15)
+                .back(2.5)
+                .addTemporalMarker(() -> intakeControl.setPosition(intakeClosed))
+                .waitSeconds(0.25)
+                //park
+                .addTemporalMarker(() -> arm.setPosition(armsMoving))
+                .waitSeconds(1)
+                .back(4)
+                .addTemporalMarker(() -> moveSlides(slidesDown, 0.5))
+                .strafeTo(new Vector2d(63, 51.5))
+                .addTemporalMarker(() -> arm.setPosition(armsDown))
+                .forward(4)
                 .build();
 
         TrajectorySequence right = drive.trajectorySequenceBuilder(startingPosition)
-                .lineTo(new Vector2d(41,24))
+                .lineTo(new Vector2d(41,23))
                 .back(7.5)
-//                //Deposit step
-//                .addTemporalMarker(() -> arm.setPosition(armsMoving))
-//                .lineToLinearHeading(new Pose2d(50, 43, Math.toRadians(91)))
-//                .addTemporalMarker(() -> moveSlides(slidesUpLow, 0.825))
-//                .forward(2)
-//                .waitSeconds(0.75)
-//                .addTemporalMarker(() -> arm.setPosition(armsUp))
-//                .lineTo(new Vector2d(46,49.5))
-//                //deposit
-//                .waitSeconds(0.25)
-//                .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
-//                .waitSeconds(0.15)
-//                .back(2.5)
-//                .addTemporalMarker(() -> intakeControl.setPosition(intakeClosed))
-//                .waitSeconds(0.25)
-//                //park
-//                .addTemporalMarker(() -> arm.setPosition(armsMoving))
-//                .waitSeconds(1)
-//                .back(4)
-//                .addTemporalMarker(() -> moveSlides(slidesDown, 0.5))
-//                .strafeTo(new Vector2d(63, 51.5))
-//                .addTemporalMarker(() -> arm.setPosition(armsDown))
-//                .forward(4)
+                //Deposit step
+                .addTemporalMarker(() -> arm.setPosition(armsMoving))
+                .lineToLinearHeading(new Pose2d(43, 43, Math.toRadians(90)))
+                .addTemporalMarker(() -> moveSlides(slidesUpLow, 0.825))
+                .forward(2)
+                .waitSeconds(0.75)
+                .addTemporalMarker(() -> arm.setPosition(armsUp))
+                .lineTo(new Vector2d(43,50.5))
+                //deposit
+                .waitSeconds(0.25)
+                .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
+                .waitSeconds(0.15)
+                .back(2.5)
+                .addTemporalMarker(() -> intakeControl.setPosition(intakeClosed))
+                .waitSeconds(0.25)
+                //park
+                .addTemporalMarker(() -> arm.setPosition(armsMoving))
+                .waitSeconds(1)
+                .back(4)
+                .addTemporalMarker(() -> moveSlides(slidesDown, 0.5))
+                .strafeTo(new Vector2d(63, 51.5))
+                .addTemporalMarker(() -> arm.setPosition(armsDown))
+                .forward(4)
                 .build();
 
         waitForStart();
@@ -185,47 +183,17 @@ public class redBackStage extends LinearOpMode {
             if (pipeline.location == pipeline.location.Right) {
                 drive.followTrajectorySequence(right);
                 telemetry.addData("went right", pipeline.rightRed);
-                id = 4;
             }
             else if (pipeline.location == pipeline.location.Middle) {
                 drive.followTrajectorySequence(middle);
                 telemetry.addData("went middle", pipeline.middleRed);
-                id = 5;
             }
             else {
                 drive.followTrajectorySequence(left);
                 telemetry.addData("went left", "");
-                id = 6;
             }
             telemetry.update();
             sleep(2000);
-            /*
-            initAprilTag();
-            TrajectorySequence toBackBoard = drive.trajectorySequenceBuilder(new Pose2d(locator.getPoseEstimate().getX(), locator.getPoseEstimate().getY(), locator.getHeading()))
-                    .strafeTo(new Vector2d(locator.getPoseEstimate().getX() + isCentered(id),))
-                    .build();
-            move_or_stop(0);
-            TrajectorySequence deposit = drive.trajectorySequenceBuilder(new Pose2d(locator.getPoseEstimate().getX(), locator.getPoseEstimate().getY(), locator.getHeading()))
-                    .addTemporalMarker(() -> moveSlides(slidesUpMedium,0.7))
-                    .waitSeconds(1)
-                    .addTemporalMarker(() -> rightArm.setPosition(0.4))
-                    .waitSeconds(1)
-                    .addTemporalMarker(() -> iio.setPosition(0))
-                    .waitSeconds(1)
-                    .lineTo(new Vector2d(59.25, 51.5))
-                    .UNSTABLE_addTemporalMarkerOffset(0.5, () -> rightArm.setPosition(0))
-                    .forward(2)
-                    .UNSTABLE_addTemporalMarkerOffset(0,() -> moveSlides(slidesDown, 0.7))
-                    .turn(180)
-                    .build();
-            //drive.followTrajectorySequence(deposit);
-//            isCentered(2);
-//            sleep(5000);
-            //sleep(1000);
-            //telemetry.addData("pos", Center_Stage.location);
-            telemetry.update();
-            sleep(2000);
-*/
         }
     }
 
