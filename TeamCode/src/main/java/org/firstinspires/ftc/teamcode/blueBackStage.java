@@ -105,7 +105,7 @@ public class blueBackStage extends LinearOpMode {
 
         TrajectorySequence right = drive.trajectorySequenceBuilder(startingPosition)
             .splineTo(new Vector2d(-40,10), Math.toRadians(300))
-            .waitSeconds(1)
+            .back(4)
             //Deposit step
             .addTemporalMarker(() -> arm.setPosition(armsMoving))
             .lineToLinearHeading(new Pose2d(-32, 43, Math.toRadians(90)))
@@ -113,7 +113,7 @@ public class blueBackStage extends LinearOpMode {
             .forward(2)
             .waitSeconds(0.75)
             .addTemporalMarker(() -> arm.setPosition(armsUp))
-            .lineTo(new Vector2d(-32,49.5))
+            .lineTo(new Vector2d(-32,50.5))
             //deposit
             .waitSeconds(0.25)
             .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
@@ -141,7 +141,7 @@ public class blueBackStage extends LinearOpMode {
                 .forward(2)
                 .waitSeconds(0.75)
                 .addTemporalMarker(() -> arm.setPosition(armsUp))
-                .lineTo(new Vector2d(-40,49.5))
+                .lineTo(new Vector2d(-38,50.5))
                 //deposit
                 .waitSeconds(0.25)
                 .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
@@ -160,7 +160,7 @@ public class blueBackStage extends LinearOpMode {
                 .build();
 
         TrajectorySequence left = drive.trajectorySequenceBuilder(startingPosition)
-                .lineTo(new Vector2d(-44,24))
+                .lineTo(new Vector2d(-44,26))
                 .back(7.5)
                 //Deposit step
                 .addTemporalMarker(() -> arm.setPosition(armsMoving))
@@ -169,7 +169,7 @@ public class blueBackStage extends LinearOpMode {
                 .forward(2)
                 .waitSeconds(0.75)
                 .addTemporalMarker(() -> arm.setPosition(armsUp))
-                .lineTo(new Vector2d(-46,49.5))
+                .lineTo(new Vector2d(-46,50.5))
                 //deposit
                 .waitSeconds(0.25)
                 .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))

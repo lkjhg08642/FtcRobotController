@@ -100,30 +100,30 @@ public class redFrontStage extends LinearOpMode {
         intakeControl.setPosition(intakeClosed);
         magnetLifter.setPosition(0);
 
-        Pose2d startingPosition = new Pose2d(63.75,-40, Math.toRadians(0));
+        Pose2d startingPosition = new Pose2d(63.75,-40, Math.toRadians(180));
         drive.setPoseEstimate(startingPosition);
 
         TrajectorySequence left = drive.trajectorySequenceBuilder(startingPosition)
-                .lineTo(new Vector2d(44,-47.5))
+                .lineTo(new Vector2d(43,-47))
                 .back(4)
-                .strafeRight(12)
-                .lineToLinearHeading(new Pose2d(13.5, -39.75, Math.toRadians(270)))
-                .forward(70)
+                .strafeRight(16)
+                .lineToLinearHeading(new Pose2d(13.5, -39.75, Math.toRadians(90)))
+                .forward(90)
                 .build();
 
         TrajectorySequence middle = drive.trajectorySequenceBuilder(startingPosition)
-                .lineTo(new Vector2d(36,-40.25))
+                .lineTo(new Vector2d(32,-40.25))
                 .back(4)
-                .turn(Math.toRadians(90))
+                .turn(Math.toRadians(-90))
                 .addTemporalMarker(() -> arm.setPosition(armsMoving))
                 .forward(60)
                 .strafeTo(new Vector2d(13.5,49.25))
                 .build();
 
         TrajectorySequence right = drive.trajectorySequenceBuilder(startingPosition)
-                .splineTo(new Vector2d(43,-32.5), Math.toRadians(150))
-                .back(4)
-                .lineToLinearHeading(new Pose2d(63, -36, Math.toRadians(90)))
+                .splineTo(new Vector2d(42,-31), Math.toRadians(140))
+                .back(10)
+                .lineToLinearHeading(new Pose2d(60, -36, Math.toRadians(90)))
                 .addTemporalMarker(() -> arm.setPosition(armsMoving))
                 .lineTo(new Vector2d(63, 15))
                 .strafeTo(new Vector2d(13.5,49.25))
@@ -134,20 +134,16 @@ public class redFrontStage extends LinearOpMode {
 
         waitForStart();
         if (opModeIsActive()) {
-            if (pipeline.location == Center_Stage.Location.Right) {
-                drive.followTrajectorySequence(right);
+            if (pipeline.location == Center_Stage.Location.Left) {
+                drive.followTrajectorySequence(left);
             }
             else if (pipeline.location == Center_Stage.Location.Middle) {
                 drive.followTrajectorySequence(middle);
             }
             else {
-                drive.followTrajectorySequence(left);
-//                id = 3;
+                drive.followTrajectorySequence(right);
             }
-            //drive.followTrajectorySequence(deposit);
-//            isCentered(2);
-//            sleep(5000);
-            //sleep(1000);
+
             telemetry.addData("pos", pipeline.location);
             telemetry.addData("middlePercentage", pipeline.middleBlue);
             telemetry.update();
@@ -215,13 +211,13 @@ public class redFrontStage extends LinearOpMode {
         }
 
         // top left and bottom right corners
-        static final Rect leftROI = new Rect(
-                new Point(0, 120),
-                new Point(40, 160));
-
         static final Rect middleROI = new Rect(
-                new Point(185, 115),
-                new Point(220, 155));
+                new Point(78, 115),
+                new Point(113, 155));
+
+        static final Rect leftROI = new Rect(
+                new Point(245, 125),
+                new Point(280, 165));
 
         public Location location;
         @Override
@@ -247,7 +243,7 @@ public class redFrontStage extends LinearOpMode {
             }else if (middleRed<leftRed && leftRed>25){
                 location = Location.Left;
             }else{
-                location = Location.Left;
+                location = Location.Right;
             }
 
             Imgproc.rectangle(
