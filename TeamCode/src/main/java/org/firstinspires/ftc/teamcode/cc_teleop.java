@@ -7,7 +7,6 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DistanceSensor;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
@@ -19,7 +18,6 @@ import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagGameDatabase;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
-import org.openftc.easyopencv.OpenCvWebcam;
 
 import java.util.List;
 
@@ -41,15 +39,17 @@ public class cc_teleop extends OpMode {
     double armsDown = 0.1;
     double armsMoving = 0;
     double armsUp = 0.35;
-    double slidesUpLow = 570;
+    double slidesUpLow = 625;
     double slidesUpMedium = 670;
     double slidesDown = 2;
     double slideLocation = 0;
     double intakeOpen = 0.31;
+    double outtakeOpen = 0.15;
     double intakeClosed = 0.51;
     double intakeDeposit = 0;
     boolean close = false;
     boolean lifterUp = false;
+    double timer;
 
     ElapsedTime slidesTimer = new ElapsedTime();
     ElapsedTime armsTimer = new ElapsedTime();
@@ -128,8 +128,9 @@ public class cc_teleop extends OpMode {
         switch (liftState) {
             case LIFT_SLIDES:
                 slideLocation = slidesUpLow;
-                if (gamepad2.square) slideLocation = slidesUpLow;
-                else if (gamepad2.triangle) slideLocation = slidesUpMedium;
+                //conflicts with intake open
+//                if (gamepad2.square) slideLocation = slidesUpLow;
+                /*else */ if (gamepad2.triangle) slideLocation = slidesUpMedium;
                 if (gamepad2.dpad_up) {
                     arm.setPosition(armsMoving);
                     moveSlides(slideLocation, 0.75);
@@ -139,7 +140,7 @@ public class cc_teleop extends OpMode {
                 break;
 
             case MOVE_ARMS:
-                if (slidesTimer.seconds() >= 0.5) {
+                if (slidesTimer.seconds() >= 0.75) {
                     arm.setPosition(armsUp);
                     liftState = LiftState.INTAKE_MOVING;
                 }
@@ -164,6 +165,7 @@ public class cc_teleop extends OpMode {
 
             case LOWER_SLIDES:
                 if (armsTimer.seconds() >= 0.5) {
+                    timer = upperSlide.getCurrentPosition()/slidesUpLow;
                     moveSlides(slidesDown, 0.5);
                     slidesTimer.reset();
                     liftState = LiftState.INTAKE_DOWN;
@@ -171,12 +173,11 @@ public class cc_teleop extends OpMode {
                 break;
 
             case INTAKE_DOWN:
-                if (slidesTimer.seconds() >= 1) {
+                if (slidesTimer.seconds() >= timer) {
                     arm.setPosition(armsDown);
                     intakeControl.setPosition(intakeOpen);
                     liftState = LiftState.LIFT_SLIDES;
                 }
-
                 break;
 
         }
@@ -227,7 +228,7 @@ public class cc_teleop extends OpMode {
         }
         //Only for driver related errors
         if (gamepad2.square)
-            intakeControl.setPosition(intakeOpen);
+            intakeControl.setPosition(outtakeOpen);
 
         intaker.setPower(-gamepad2.left_stick_y);
 
