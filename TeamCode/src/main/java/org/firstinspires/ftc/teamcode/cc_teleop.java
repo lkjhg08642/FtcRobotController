@@ -45,7 +45,7 @@ public class cc_teleop extends OpMode {
     double slidesUpMedium = 670;
     double slidesDown = 2;
     double slideLocation = 0;
-    double intakeOpen = 0.32;
+    double intakeOpen = 0.42;
     double intakeClosed = 0.51;
     double intakeDeposit = 0;
     boolean close = false;
@@ -233,7 +233,7 @@ public class cc_teleop extends OpMode {
 
         //Lifter
         if (gamepad2.left_bumper) {
-            magnetLifter.setPosition(0.195);
+            magnetLifter.setPosition(0.185);
             lifterUp = true;
         }
 
