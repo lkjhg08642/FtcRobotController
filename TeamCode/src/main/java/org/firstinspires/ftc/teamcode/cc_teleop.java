@@ -139,7 +139,7 @@ public class cc_teleop extends OpMode {
                 break;
 
             case MOVE_ARMS:
-                if (slidesTimer.seconds() >= 0.5) {
+                if (slidesTimer.seconds() >= 0.75) {
                     arm.setPosition(armsUp);
                     liftState = LiftState.INTAKE_MOVING;
                 }
