@@ -64,6 +64,7 @@ public class cc_teleop extends OpMode {
     CRServo intaker;
     Servo intakeControl;
     Servo magnetLifter;
+    Servo stopper;
 
     DcMotorEx topLeft;
     DcMotorEx bottomLeft;
@@ -110,11 +111,13 @@ public class cc_teleop extends OpMode {
         intaker = hardwareMap.crservo.get("intaker");
         intakeControl = hardwareMap.servo.get("intakeControl");
         magnetLifter = hardwareMap.servo.get("magnetLifter");
+        stopper = hardwareMap.servo.get("stopper");
 
         //Init Servo Position
         arm.setPosition(armsDown);
         intakeControl.setPosition(intakeOpen);
         magnetLifter.setPosition(0);
+        stopper.setPosition(0);
 
         //colorSensor = hardwareMap.get(DistanceSensor.class, "colorSensor");
         initAprilTag();
@@ -168,7 +171,7 @@ public class cc_teleop extends OpMode {
                 break;
 
             case INTAKE_DOWN:
-                if (slidesTimer.seconds() >= 0.75) {
+                if (slidesTimer.seconds() >= 1) {
                     arm.setPosition(armsDown);
                     intakeControl.setPosition(intakeOpen);
                     liftState = LiftState.LIFT_SLIDES;
@@ -239,6 +242,12 @@ public class cc_teleop extends OpMode {
 
         if (lifterUp)
             winch.setPower((gamepad2.right_stick_y));
+
+        if(gamepad2.dpad_right)
+            stopper.setPosition(0);
+
+        if(gamepad2.dpad_left)
+            stopper.setPosition(0.3);
 
         telemetry.addData("arm servo pos", arm.getPosition());
         telemetry.addData("lift state", liftState);
