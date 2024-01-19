@@ -38,14 +38,14 @@ public class cc_teleop extends OpMode {
     LiftState liftState = LiftState.LIFT_SLIDES;
 
     //Declaring Variables
-    double armsDown = 0.1;
+    double armsDown = 0.098;
     double armsMoving = 0;
     double armsUp = 0.35;
     double slidesUpLow = 570;
     double slidesUpMedium = 670;
     double slidesDown = 2;
     double slideLocation = 0;
-    double intakeOpen = 0.31;
+    double intakeOpen = 0.32;
     double intakeClosed = 0.51;
     double intakeDeposit = 0;
     boolean close = false;
