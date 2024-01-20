@@ -233,7 +233,7 @@ public class cc_teleop extends OpMode {
 
         //Lifter
         if (gamepad2.left_bumper) {
-            magnetLifter.setPosition(0.185);
+            magnetLifter.setPosition(0.2);
             lifterUp = true;
         }
 
