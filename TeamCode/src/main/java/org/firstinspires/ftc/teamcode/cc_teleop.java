@@ -122,7 +122,7 @@ public class cc_teleop extends OpMode {
         //Init Servo Position
         arm.setPosition(armsUp);
         intakeControl.setPosition(intakeDeposit);
-        magnetLifter.setPosition(0);
+        magnetLifter.setPosition(0.05);
         stopper.setPosition(0.1);
 
         //colorSensor = hardwareMap.get(DistanceSensor.class, "colorSensor");
@@ -130,6 +130,7 @@ public class cc_teleop extends OpMode {
     }
 
     public void loop() {
+
         //Copying previous gamepad inputs
         previousGamepad1.copy(currentGamepad1);
         currentGamepad1.copy(gamepad1);
@@ -158,7 +159,10 @@ public class cc_teleop extends OpMode {
                 break;
 
             case INTAKE_MOVING:
-                moveSlides(slidesUpLow + (gamepad2.left_trigger * 150), 0.75);
+                if (gamepad2.share) moveSlides(slidesUpLow + 160, 0.75);
+                else if (gamepad2.options) moveSlides(slidesUpLow + 80, 0.75);
+                else if (gamepad2.touchpad) moveSlides(slidesUpLow, 0.75);
+
                 if (gamepad2.dpad_down) {
                     intakeControl.setPosition(intakeClosed);
                     slidesTimer.reset();
@@ -259,15 +263,16 @@ public class cc_teleop extends OpMode {
             lifterUp = true;
         }
 
-        if (gamepad2.right_bumper)
-            magnetLifter.setPosition(0);
+        else if (gamepad2.right_bumper)
+            magnetLifter.setPosition(0.015);
 
         if (lifterUp)
             winch.setPower((gamepad2.right_stick_y));
 
-        if(gamepad2.touchpad)
+        if(gamepad1.touchpad)
             stopper.setPosition(0.3);
-        else stopper.setPosition(0.1);
+        else
+            stopper.setPosition(0.1);
 
         telemetry.addData("arm servo pos", arm.getPosition());
         telemetry.addData("lift state", liftState);

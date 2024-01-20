@@ -96,7 +96,6 @@ public class blueFrontStage extends LinearOpMode {
 
         //Init Servo Position
         intakeControl.setPosition(intakeClosed);
-        magnetLifter.setPosition(0);
 
         //Init Servo Position
 
@@ -108,11 +107,11 @@ public class blueFrontStage extends LinearOpMode {
                 .back(4)
                 .strafeLeft(12)
                 .lineToLinearHeading(new Pose2d(-13.5, -39.75, Math.toRadians(270)))
-                .forward(70)
+                .back(70)
                 .build();
 
         TrajectorySequence middle = drive.trajectorySequenceBuilder(startingPosition)
-                .lineTo(new Vector2d(-36,-40.25))
+                .lineTo(new Vector2d(-34,-40.25))
                 .back(4)
                 .turn(Math.toRadians(90))
                 .addTemporalMarker(() -> arm.setPosition(armsMoving))
@@ -121,8 +120,8 @@ public class blueFrontStage extends LinearOpMode {
                 .build();
 
         TrajectorySequence left = drive.trajectorySequenceBuilder(startingPosition)
-                .splineTo(new Vector2d(-43,-32.5), Math.toRadians(60))
-                .back(4)
+                .splineTo(new Vector2d(-41,-32.5), Math.toRadians(60))
+                .back(8)
                 .lineToLinearHeading(new Pose2d(-63, -36, Math.toRadians(90)))
                 .addTemporalMarker(() -> arm.setPosition(armsMoving))
                 .lineTo(new Vector2d(-63, 15))
