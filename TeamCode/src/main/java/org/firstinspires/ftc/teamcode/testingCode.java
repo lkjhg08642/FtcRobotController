@@ -15,6 +15,7 @@ public class testingCode extends LinearOpMode {
     Servo magnetLifter;
     Servo launcher;
     Servo arm;
+    Servo stopper;
 
     DcMotorEx topLeft;
     DcMotorEx bottomLeft;
@@ -31,6 +32,7 @@ public class testingCode extends LinearOpMode {
         winch.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         magnetLifter = hardwareMap.servo.get("magnetLifter");
         arm = hardwareMap.servo.get("arm");
+        stopper = hardwareMap.servo.get("stopper");
         //launcher = hardwareMap.servo.get("launcher");
         //launcher.setDirection(Servo.Direction.REVERSE);
 
@@ -57,6 +59,7 @@ public class testingCode extends LinearOpMode {
         //launcher.setPosition(0.05);
         //arm.setDirection(Servo.Direction.REVERSE);
         arm.setPosition(0.1);
+        stopper.setPosition(0.1);
 
         winch.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 

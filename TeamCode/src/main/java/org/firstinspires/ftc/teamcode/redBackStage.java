@@ -115,7 +115,7 @@ public class redBackStage extends LinearOpMode {
             .waitSeconds(1)
             .back(4)
             .addTemporalMarker(() -> moveSlides(slidesDown, 0.5))
-            .strafeTo(new Vector2d(63, 51.5))
+            .strafeTo(new Vector2d(63, 52))
             .addTemporalMarker(() -> arm.setPosition(armsDown))
             .forward(4)
             .build();
@@ -130,7 +130,7 @@ public class redBackStage extends LinearOpMode {
                 .forward(2)
                 .waitSeconds(0.75)
                 .addTemporalMarker(() -> arm.setPosition(armsUp))
-                .lineTo(new Vector2d(36,50))
+                .lineTo(new Vector2d(36,53))
                 //deposit
                 .waitSeconds(0.25)
                 .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
@@ -149,7 +149,7 @@ public class redBackStage extends LinearOpMode {
                 .build();
 
         TrajectorySequence right = drive.trajectorySequenceBuilder(startingPosition)
-                .lineTo(new Vector2d(41,23))
+                .lineTo(new Vector2d(41,24))
                 .back(7.5)
                 //Deposit step
                 .addTemporalMarker(() -> arm.setPosition(armsMoving))
@@ -158,7 +158,7 @@ public class redBackStage extends LinearOpMode {
                 .forward(2)
                 .waitSeconds(0.75)
                 .addTemporalMarker(() -> arm.setPosition(armsUp))
-                .lineTo(new Vector2d(43,50.5))
+                .lineTo(new Vector2d(43,51))
                 //deposit
                 .waitSeconds(0.25)
                 .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))

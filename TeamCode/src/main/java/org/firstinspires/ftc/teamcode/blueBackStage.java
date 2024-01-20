@@ -113,7 +113,7 @@ public class blueBackStage extends LinearOpMode {
             .forward(2)
             .waitSeconds(0.75)
             .addTemporalMarker(() -> arm.setPosition(armsUp))
-            .lineTo(new Vector2d(-32,50.5))
+            .lineTo(new Vector2d(-32,52))
             //deposit
             .waitSeconds(0.25)
             .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
@@ -132,7 +132,7 @@ public class blueBackStage extends LinearOpMode {
             .build();
 
         TrajectorySequence middle = drive.trajectorySequenceBuilder(startingPosition)
-                .lineTo(new Vector2d(-36,19))
+                .lineTo(new Vector2d(-35,19))
                 .back(4)
                 //Moving to deposit
                 .addTemporalMarker(() -> arm.setPosition(armsMoving))
@@ -141,7 +141,7 @@ public class blueBackStage extends LinearOpMode {
                 .forward(2)
                 .waitSeconds(0.75)
                 .addTemporalMarker(() -> arm.setPosition(armsUp))
-                .lineTo(new Vector2d(-38,50.5))
+                .lineTo(new Vector2d(-36,52.5))
                 //deposit
                 .waitSeconds(0.25)
                 .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
@@ -164,12 +164,12 @@ public class blueBackStage extends LinearOpMode {
                 .back(7.5)
                 //Deposit step
                 .addTemporalMarker(() -> arm.setPosition(armsMoving))
-                .lineToLinearHeading(new Pose2d(-46, 43, Math.toRadians(91)))
+                .lineToLinearHeading(new Pose2d(-44, 43, Math.toRadians(91)))
                 .addTemporalMarker(() -> moveSlides(slidesUpLow, 0.825))
                 .forward(2)
                 .waitSeconds(0.75)
                 .addTemporalMarker(() -> arm.setPosition(armsUp))
-                .lineTo(new Vector2d(-46,50.5))
+                .lineTo(new Vector2d(-44,52.5))
                 //deposit
                 .waitSeconds(0.25)
                 .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
