@@ -48,7 +48,7 @@ public class redBackStage extends LinearOpMode {
     double armsUp = 0.35;
     double slidesUpLow = 620;
     double slidesDown = 0;
-    double intakeClosed = 0.51;
+    double intakeClosed = 0.53;
     double intakeDeposit = 0;
 
     @Override
@@ -93,6 +93,8 @@ public class redBackStage extends LinearOpMode {
         drive.setPoseEstimate(startingPosition);
 
         TrajectorySequence left = drive.trajectorySequenceBuilder(startingPosition)
+            .addTemporalMarker(()-> intakeControl.setPosition(intakeClosed))
+            .waitSeconds(0.5)
             .splineTo(new Vector2d(40,7), Math.toRadians(230))
             .back(3)
             //Deposit step
@@ -121,6 +123,8 @@ public class redBackStage extends LinearOpMode {
             .build();
 
         TrajectorySequence middle = drive.trajectorySequenceBuilder(startingPosition)
+                .addTemporalMarker(()-> intakeControl.setPosition(intakeClosed))
+                .waitSeconds(0.5)
                 .lineTo(new Vector2d(34,18))
                 .back(4)
                 //Moving to deposit
@@ -149,6 +153,8 @@ public class redBackStage extends LinearOpMode {
                 .build();
 
         TrajectorySequence right = drive.trajectorySequenceBuilder(startingPosition)
+                .addTemporalMarker(()-> intakeControl.setPosition(intakeClosed))
+                .waitSeconds(0.5)
                 .lineTo(new Vector2d(41,24))
                 .back(7.5)
                 //Deposit step
@@ -254,8 +260,8 @@ public class redBackStage extends LinearOpMode {
         public Mat processFrame(Mat orgInput) {
             Mat input = new Mat();
             Core.flip(orgInput, input, 0);
-            Scalar lowRed = new Scalar(100,0,0);
-            Scalar highRed = new Scalar(252,92,88);
+            Scalar lowRed = new Scalar(90,0,0);
+            Scalar highRed = new Scalar(255,92,98);
             Scalar COLOR = new Scalar(100,100,100);
 
             Imgproc.cvtColor(input, mat, Imgproc.COLOR_RGBA2RGB);

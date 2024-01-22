@@ -51,7 +51,7 @@ public class blueBackStage extends LinearOpMode {
     double armsUp = 0.35;
     double slidesUpLow = 620;
     double slidesDown = 0;
-    double intakeClosed = 0.51;
+    double intakeClosed = 0.53;
     double intakeDeposit = 0;
     boolean pixelDeposited = false;
 
@@ -97,13 +97,15 @@ public class blueBackStage extends LinearOpMode {
         magnetLifter = hardwareMap.servo.get("magnetLifter");
 
         //Init Servo Position
-        intakeControl.setPosition(intakeClosed);
+        intakeControl.setPosition(0);
         magnetLifter.setPosition(0);
 
         Pose2d startingPosition = new Pose2d(-64.5,17, Math.toRadians(0));
         drive.setPoseEstimate(startingPosition);
 
         TrajectorySequence right = drive.trajectorySequenceBuilder(startingPosition)
+            .addTemporalMarker(()-> intakeControl.setPosition(intakeClosed))
+            .waitSeconds(0.5)
             .splineTo(new Vector2d(-40,10), Math.toRadians(300))
             .back(4)
             //Deposit step
@@ -132,6 +134,8 @@ public class blueBackStage extends LinearOpMode {
             .build();
 
         TrajectorySequence middle = drive.trajectorySequenceBuilder(startingPosition)
+                .addTemporalMarker(()-> intakeControl.setPosition(intakeClosed))
+                .waitSeconds(0.5)
                 .lineTo(new Vector2d(-35,19))
                 .back(4)
                 //Moving to deposit
@@ -160,6 +164,8 @@ public class blueBackStage extends LinearOpMode {
                 .build();
 
         TrajectorySequence left = drive.trajectorySequenceBuilder(startingPosition)
+                .addTemporalMarker(()-> intakeControl.setPosition(intakeClosed))
+                .waitSeconds(0.5)
                 .lineTo(new Vector2d(-44,26))
                 .back(7.5)
                 //Deposit step
@@ -281,8 +287,8 @@ public class blueBackStage extends LinearOpMode {
         public Mat processFrame(Mat orgInput) {
             Mat input = new Mat();
             Core.flip(orgInput, input, 0);
-            Scalar lowBlue = new Scalar(0, 0, 95);
-            Scalar highBlue = new Scalar(75, 105, 155);
+            Scalar lowBlue = new Scalar(0, 0, 90);
+            Scalar highBlue = new Scalar(85, 115, 165);
             Scalar COLOR = new Scalar(100,100,100);
 
             Imgproc.cvtColor(input, mat, Imgproc.COLOR_RGBA2RGB);

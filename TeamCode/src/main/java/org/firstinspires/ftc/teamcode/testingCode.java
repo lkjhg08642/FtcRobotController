@@ -58,7 +58,7 @@ public class testingCode extends LinearOpMode {
         magnetLifter.setPosition(0);
         //launcher.setPosition(0.05);
         //arm.setDirection(Servo.Direction.REVERSE);
-        arm.setPosition(0.1);
+        arm.setPosition(0.9);
         stopper.setPosition(0.1);
 
         winch.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);

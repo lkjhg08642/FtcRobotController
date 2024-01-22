@@ -60,7 +60,7 @@ public class redFrontStage extends LinearOpMode {
     double armsUp = 0.35;
     double slidesUpLow = 620;
     double slidesDown = 0;
-    double intakeClosed = 0.51;
+    double intakeClosed = 0.53;
     double intakeDeposit = 0;
 
     @Override
@@ -108,6 +108,7 @@ public class redFrontStage extends LinearOpMode {
                 .back(4)
                 .strafeRight(16)
                 .lineToLinearHeading(new Pose2d(13.5, -39.75, Math.toRadians(90)))
+                .waitSeconds(5)
                 .forward(90)
                 .build();
 
@@ -116,6 +117,7 @@ public class redFrontStage extends LinearOpMode {
                 .back(4)
                 .turn(Math.toRadians(-90))
                 .addTemporalMarker(() -> arm.setPosition(armsMoving))
+                .waitSeconds(8)
                 .forward(60)
                 .strafeTo(new Vector2d(13.5,49.25))
                 .build();
@@ -124,6 +126,7 @@ public class redFrontStage extends LinearOpMode {
                 .splineTo(new Vector2d(42,-31), Math.toRadians(140))
                 .back(10)
                 .lineToLinearHeading(new Pose2d(60, -36, Math.toRadians(90)))
+                .waitSeconds(8)
                 .addTemporalMarker(() -> arm.setPosition(armsMoving))
                 .lineTo(new Vector2d(63, 15))
                 .strafeTo(new Vector2d(13.5,49.25))
@@ -224,8 +227,8 @@ public class redFrontStage extends LinearOpMode {
         public Mat processFrame(Mat orgInput) {
             Mat input = new Mat();
             Core.flip(orgInput, input, 0);
-            Scalar lowRed = new Scalar(100,0,0);
-            Scalar highRed = new Scalar(252,92,88);
+            Scalar lowRed = new Scalar(90,0,0);
+            Scalar highRed = new Scalar(255,92,98);
             Scalar COLOR = new Scalar(100,100,100);
 
             Imgproc.cvtColor(input, mat, Imgproc.COLOR_RGBA2RGB);

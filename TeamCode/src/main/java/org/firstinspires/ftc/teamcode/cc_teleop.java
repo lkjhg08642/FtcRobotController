@@ -44,10 +44,10 @@ public class cc_teleop extends OpMode {
     double armsUp = 0.35;
     double slidesUpLow = 570;
     double slidesUpMedium = 670;
-    double slidesDown = 2;
+    double slidesDown = 2   ;
     double slideLocation = 0;
-    double intakeOpen = 0.24;
-    double intakeClosed = 0.51;
+    double intakeOpen = 0.2575;
+    double intakeClosed = 0.53;
     double intakeDeposit = 0;
     boolean close = false;
     boolean lifterUp = false;
@@ -145,23 +145,23 @@ public class cc_teleop extends OpMode {
                     depositing = true;
                     arm.setPosition(armsMoving);
                     intakeControl.setPosition(intakeClosed);
-                    moveSlides(slideLocation, 0.75);
+                    moveSlides(slideLocation, 0.8);
                     slidesTimer.reset();
                     liftState = LiftState.MOVE_ARMS;
                 }
                 break;
 
             case MOVE_ARMS:
-                if (slidesTimer.seconds() >= 0.75) {
+                if (slidesTimer.seconds() >= 1.25) {
                     arm.setPosition(armsUp);
                     liftState = LiftState.INTAKE_MOVING;
                 }
                 break;
 
             case INTAKE_MOVING:
-                if (gamepad2.share) moveSlides(slidesUpLow + 160, 0.75);
-                else if (gamepad2.options) moveSlides(slidesUpLow + 80, 0.75);
-                else if (gamepad2.touchpad) moveSlides(slidesUpLow, 0.75);
+                if (gamepad2.left_bumper) moveSlides(slidesUpLow + 160, 0.8);
+                else if (gamepad2.right_bumper) moveSlides(slidesUpLow + 80, 0.8);
+                else if (gamepad2.touchpad) moveSlides(slidesUpLow, 500);
 
                 if (gamepad2.dpad_down) {
                     intakeControl.setPosition(intakeClosed);
@@ -180,7 +180,7 @@ public class cc_teleop extends OpMode {
 
             case LOWER_SLIDES:
                 if (armsTimer.seconds() >= 0.5) {
-                    moveSlides(slidesDown, 0.5);
+                    moveSlides(slidesDown, 0.7);
                     slidesTimer.reset();
                     liftState = LiftState.INTAKE_DOWN;
                 }
@@ -258,13 +258,13 @@ public class cc_teleop extends OpMode {
             arm.setPosition(armsDown);
 
         //Lifter
-        if (gamepad2.left_bumper) {
-            magnetLifter.setPosition(0.185);
+        if (gamepad2.share) {
+            magnetLifter.setPosition(0.38);
             lifterUp = true;
         }
 
-        else if (gamepad2.right_bumper)
-            magnetLifter.setPosition(0.015);
+        else if (gamepad2.options)
+            magnetLifter.setPosition(0);
 
         if (lifterUp)
             winch.setPower((gamepad2.right_stick_y));
@@ -274,7 +274,10 @@ public class cc_teleop extends OpMode {
         else
             stopper.setPosition(0.1);
 
-        telemetry.addData("arm servo pos", arm.getPosition());
+        if (gamepad1.square) magnetLifter.setPosition(magnetLifter.getPosition() + 0.001);
+        else if (gamepad1.circle) magnetLifter.setPosition(magnetLifter.getPosition() - 0.001);
+
+        telemetry.addData("magnet servo pos", magnetLifter.getPosition());
         telemetry.addData("lift state", liftState);
         telemetry.update();
     }

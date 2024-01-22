@@ -49,7 +49,7 @@ public class blueFrontStage extends LinearOpMode {
     double armsUp = 0.35;
     double slidesUpLow = 620;
     double slidesDown = 0;
-    double intakeClosed = 0.51;
+    double intakeClosed = 0.53;
     double intakeDeposit = 0;
     boolean pixelDeposited = false;
 
@@ -107,6 +107,7 @@ public class blueFrontStage extends LinearOpMode {
                 .back(4)
                 .strafeLeft(12)
                 .lineToLinearHeading(new Pose2d(-13.5, -39.75, Math.toRadians(270)))
+                .waitSeconds(5)
                 .back(70)
                 .build();
 
@@ -114,6 +115,7 @@ public class blueFrontStage extends LinearOpMode {
                 .lineTo(new Vector2d(-34,-40.25))
                 .back(4)
                 .turn(Math.toRadians(90))
+                .waitSeconds(8)
                 .addTemporalMarker(() -> arm.setPosition(armsMoving))
                 .forward(60)
                 .strafeTo(new Vector2d(-13.5,49.25))
@@ -123,6 +125,7 @@ public class blueFrontStage extends LinearOpMode {
                 .splineTo(new Vector2d(-41,-32.5), Math.toRadians(60))
                 .back(8)
                 .lineToLinearHeading(new Pose2d(-63, -36, Math.toRadians(90)))
+                .waitSeconds(8)
                 .addTemporalMarker(() -> arm.setPosition(armsMoving))
                 .lineTo(new Vector2d(-63, 15))
                 .strafeTo(new Vector2d(-13.5,49.25))
@@ -215,8 +218,8 @@ public class blueFrontStage extends LinearOpMode {
         public Mat processFrame(Mat orgInput) {
             Mat input = new Mat();
             Core.flip(orgInput, input, 0);
-            Scalar lowBlue = new Scalar(0, 0, 95);
-            Scalar highBlue = new Scalar(75, 105, 155);
+            Scalar lowBlue = new Scalar(0, 0, 90);
+            Scalar highBlue = new Scalar(85, 115, 165);
             Scalar COLOR = new Scalar(100,100,100);
 
             Imgproc.cvtColor(input, mat, Imgproc.COLOR_RGBA2RGB);
