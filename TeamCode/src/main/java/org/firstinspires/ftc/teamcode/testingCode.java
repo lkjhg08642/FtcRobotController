@@ -41,11 +41,11 @@ public class testingCode extends LinearOpMode {
 
         lowerSlide.setDirection(DcMotor.Direction.REVERSE);
 
-        lowerSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        upperSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-
-        lowerSlide.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        upperSlide.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+//        lowerSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+//        upperSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+//
+//        lowerSlide.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+//        upperSlide.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
         lowerSlide.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         upperSlide.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -69,7 +69,7 @@ public class testingCode extends LinearOpMode {
             telemetry.addData("magnetPos", magnetLifter.getPosition());
             telemetry.addData("armPos", arm.getPosition());
             telemetry.addData("intakeControlPos", intakeControl.getPosition());
-            telemetry.addData("upperSlide", upperSlide.getCurrentPosition());
+            //telemetry.addData("upperSlide", upperSlide.getCurrentPosition());
             if (gamepad1.dpad_down)
                 magnetLifter.setPosition(magnetLifter.getPosition() - 0.001);
             else if (gamepad1.dpad_up)

@@ -46,7 +46,7 @@ public class redBackStage extends LinearOpMode {
     double armsDown = 0.1;
     double armsMoving = 0;
     double armsUp = 0.35;
-    double slidesUpLow = 620;
+    double slidesUpLow = 590;
     double slidesDown = 0;
     double intakeClosed = 0.53;
     double intakeDeposit = 0;

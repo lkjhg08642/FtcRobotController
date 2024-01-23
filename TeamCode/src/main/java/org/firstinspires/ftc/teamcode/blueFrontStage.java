@@ -107,8 +107,30 @@ public class blueFrontStage extends LinearOpMode {
                 .back(4)
                 .strafeLeft(12)
                 .lineToLinearHeading(new Pose2d(-13.5, -39.75, Math.toRadians(270)))
+                .addTemporalMarker(() -> arm.setPosition(armsMoving))
                 .waitSeconds(5)
-                .back(70)
+                .back(40)
+                .turn(180)
+                //move
+                .strafeTo(new Vector2d(-32, 43))
+                .addTemporalMarker(() -> moveSlides(slidesUpLow, 0.825))
+                .forward(2)
+                .waitSeconds(0.75)
+                .addTemporalMarker(() -> arm.setPosition(armsUp))
+                .lineTo(new Vector2d(-32,52))
+                //deposit
+                .waitSeconds(0.25)
+                .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
+                .waitSeconds(0.15)
+                .back(2.5)
+                .addTemporalMarker(() -> intakeControl.setPosition(intakeClosed))
+                .waitSeconds(0.25)
+                //park
+                .addTemporalMarker(() -> arm.setPosition(armsMoving))
+                .waitSeconds(1)
+                .back(4)
+                .addTemporalMarker(() -> moveSlides(slidesDown, 0.5))
+                .strafeTo(new Vector2d(-13.5,49.25))
                 .build();
 
         TrajectorySequence middle = drive.trajectorySequenceBuilder(startingPosition)

@@ -145,23 +145,21 @@ public class cc_teleop extends OpMode {
                     depositing = true;
                     arm.setPosition(armsMoving);
                     intakeControl.setPosition(intakeClosed);
-                    moveSlides(slideLocation, 0.8);
+                    moveSlides(slideLocation, 1);
                     slidesTimer.reset();
                     liftState = LiftState.MOVE_ARMS;
                 }
                 break;
 
             case MOVE_ARMS:
-                if (slidesTimer.seconds() >= 1.25) {
+                if (slidesTimer.seconds() >= 1) {
                     arm.setPosition(armsUp);
                     liftState = LiftState.INTAKE_MOVING;
                 }
                 break;
 
             case INTAKE_MOVING:
-                if (gamepad2.left_bumper) moveSlides(slidesUpLow + 160, 0.8);
-                else if (gamepad2.right_bumper) moveSlides(slidesUpLow + 80, 0.8);
-                else if (gamepad2.touchpad) moveSlides(slidesUpLow, 500);
+                moveSlides(slidesUpLow + gamepad2.left_trigger * 80 + gamepad2.right_trigger * 80, 0.8);
 
                 if (gamepad2.dpad_down) {
                     intakeControl.setPosition(intakeClosed);
@@ -225,14 +223,14 @@ public class cc_teleop extends OpMode {
             bottomRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x) * 0.6);
         }
 
-        if (isClose() && !close/*colorSensor.getDistance(DistanceUnit.CM) <= 1 && !pixelIntaked*/) {
-            gamepad1.rumble(500);
-            gamepad2.rumble(500);
-            close = true;
-            //pixelIntaked = true;
-        }
-        else
-            close = false;
+//        if (isNotAngled() && !close/*colorSensor.getDistance(DistanceUnit.CM) <= 1 && !pixelIntaked*/) {
+//            gamepad1.rumble(500);
+//            gamepad2.rumble(500);
+//            close = true;
+//            //pixelIntaked = true;
+//        }
+//        else
+//            close = false;
 
         //Intake Outtake
         if (gamepad2.circle) {
@@ -259,7 +257,7 @@ public class cc_teleop extends OpMode {
 
         //Lifter
         if (gamepad2.share) {
-            magnetLifter.setPosition(0.38);
+            magnetLifter.setPosition(0.33);
             lifterUp = true;
         }
 
@@ -274,8 +272,8 @@ public class cc_teleop extends OpMode {
         else
             stopper.setPosition(0.1);
 
-        if (gamepad1.square) magnetLifter.setPosition(magnetLifter.getPosition() + 0.001);
-        else if (gamepad1.circle) magnetLifter.setPosition(magnetLifter.getPosition() - 0.001);
+        if (gamepad1.square) magnetLifter.setPosition(magnetLifter.getPosition() + 0.0025);
+        else if (gamepad1.circle) magnetLifter.setPosition(magnetLifter.getPosition() - 0.0025);
 
         telemetry.addData("magnet servo pos", magnetLifter.getPosition());
         telemetry.addData("lift state", liftState);
@@ -350,7 +348,7 @@ public class cc_teleop extends OpMode {
         visionPortal.setProcessorEnabled(aprilTag, true);
     }
 
-    private boolean isClose() {
+    private boolean isNotAngled() {
 
         List<AprilTagDetection> currentDetections = aprilTag.getDetections();
         telemetry.addData("# AprilTags Detected", currentDetections.size());
@@ -362,9 +360,9 @@ public class cc_teleop extends OpMode {
             telemetry.addLine(String.format("XYZ %6.1f %6.1f %6.1f  (inch)", detection.ftcPose.x, detection.ftcPose.y, detection.ftcPose.z));
             telemetry.addLine(String.format("PRY %6.1f %6.1f %6.1f  (deg)", detection.ftcPose.pitch, detection.ftcPose.roll, detection.ftcPose.yaw));
             telemetry.addLine(String.format("RBE %6.1f %6.1f %6.1f  (inch, deg, deg)", detection.ftcPose.range, detection.ftcPose.bearing, detection.ftcPose.elevation));
-            total += detection.ftcPose.y;
+            total += Math.abs(detection.ftcPose.yaw);
         }   // end for() loop
-        if (total / currentDetections.size() <= 8) return true;
+        if (total / currentDetections.size() <= 15) return true;
         return false;
     }
 }
