@@ -46,7 +46,7 @@ public class redBackStage extends LinearOpMode {
     double armsDown = 0.1;
     double armsMoving = 0;
     double armsUp = 0.35;
-    double slidesUpLow = 590;
+    double slidesUpLow = 1520;
     double slidesDown = 0;
     double intakeClosed = 0.53;
     double intakeDeposit = 0;
@@ -116,7 +116,7 @@ public class redBackStage extends LinearOpMode {
             .addTemporalMarker(() -> arm.setPosition(armsMoving))
             .waitSeconds(1)
             .back(4)
-            .addTemporalMarker(() -> moveSlides(slidesDown, 0.5))
+            .addTemporalMarker(() -> moveSlides(slidesDown, 0.8))
             .strafeTo(new Vector2d(63, 52))
             .addTemporalMarker(() -> arm.setPosition(armsDown))
             .forward(4)
@@ -146,7 +146,7 @@ public class redBackStage extends LinearOpMode {
                 .addTemporalMarker(() -> arm.setPosition(armsMoving))
                 .waitSeconds(1)
                 .back(4)
-                .addTemporalMarker(() -> moveSlides(slidesDown, 0.5))
+                .addTemporalMarker(() -> moveSlides(slidesDown, 0.8))
                 .strafeTo(new Vector2d(63, 51.5))
                 .addTemporalMarker(() -> arm.setPosition(armsDown))
                 .forward(4)
@@ -164,7 +164,7 @@ public class redBackStage extends LinearOpMode {
                 .forward(2)
                 .waitSeconds(0.75)
                 .addTemporalMarker(() -> arm.setPosition(armsUp))
-                .lineTo(new Vector2d(43,51))
+                .lineTo(new Vector2d(43.5,51.5))
                 //deposit
                 .waitSeconds(0.25)
                 .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
@@ -176,7 +176,7 @@ public class redBackStage extends LinearOpMode {
                 .addTemporalMarker(() -> arm.setPosition(armsMoving))
                 .waitSeconds(1)
                 .back(4)
-                .addTemporalMarker(() -> moveSlides(slidesDown, 0.5))
+                .addTemporalMarker(() -> moveSlides(slidesDown, 0.8))
                 .strafeTo(new Vector2d(63, 51.5))
                 .addTemporalMarker(() -> arm.setPosition(armsDown))
                 .forward(4)
@@ -248,12 +248,12 @@ public class redBackStage extends LinearOpMode {
 
         // top left and bottom right corners
         static final Rect rightROI = new Rect(
-                new Point(27, 125),
-                new Point(62, 165));
+                new Point(37, 155),
+                new Point(72, 195));
 
         static final Rect middleROI = new Rect(
-                new Point(178, 118),
-                new Point(213, 158));
+                new Point(203, 158),
+                new Point(238, 198));
 
         public Location location;
         @Override

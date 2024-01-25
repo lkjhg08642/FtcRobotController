@@ -49,7 +49,7 @@ public class blueBackStage extends LinearOpMode {
     double armsDown = 0.1;
     double armsMoving = 0;
     double armsUp = 0.35;
-    double slidesUpLow = 590;
+    double slidesUpLow = 1520;
     double slidesDown = 0;
     double intakeClosed = 0.53;
     double intakeDeposit = 0;
@@ -127,7 +127,7 @@ public class blueBackStage extends LinearOpMode {
             .addTemporalMarker(() -> arm.setPosition(armsMoving))
             .waitSeconds(1)
             .back(4)
-            .addTemporalMarker(() -> moveSlides(slidesDown, 0.5))
+            .addTemporalMarker(() -> moveSlides(slidesDown, 0.8))
             .strafeTo(new Vector2d(-63, 51.5))
             .addTemporalMarker(() -> arm.setPosition(armsDown))
             .forward(4)
@@ -157,7 +157,7 @@ public class blueBackStage extends LinearOpMode {
                 .addTemporalMarker(() -> arm.setPosition(armsMoving))
                 .waitSeconds(1)
                 .back(4)
-                .addTemporalMarker(() -> moveSlides(slidesDown, 0.5))
+                .addTemporalMarker(() -> moveSlides(slidesDown, 0.8))
                 .strafeTo(new Vector2d(-63, 51.5))
                 .addTemporalMarker(() -> arm.setPosition(armsDown))
                 .forward(4)
@@ -187,7 +187,7 @@ public class blueBackStage extends LinearOpMode {
                 .addTemporalMarker(() -> arm.setPosition(armsMoving))
                 .waitSeconds(1)
                 .back(4)
-                .addTemporalMarker(() -> moveSlides(slidesDown, 0.5))
+                .addTemporalMarker(() -> moveSlides(slidesDown, 0.8))
                 .strafeTo(new Vector2d(-63, 51.5))
                 .addTemporalMarker(() -> arm.setPosition(armsDown))
                 .forward(4)
@@ -275,20 +275,20 @@ public class blueBackStage extends LinearOpMode {
 
         // top left and bottom right corners
         static final Rect middleROI = new Rect(
-                new Point(78, 115),
-                new Point(113, 155));
+                new Point(103, 145),
+                new Point(138, 185));
 
         static final Rect leftROI = new Rect(
-                new Point(245, 125),
-                new Point(280, 165));
+                new Point(265, 150),
+                new Point(300, 190));
 
         public Location location;
         @Override
         public Mat processFrame(Mat orgInput) {
             Mat input = new Mat();
             Core.flip(orgInput, input, 0);
-            Scalar lowBlue = new Scalar(0, 0, 90);
-            Scalar highBlue = new Scalar(85, 115, 165);
+            Scalar lowBlue = new Scalar(0, 0, 80);
+            Scalar highBlue = new Scalar(85, 115, 255);
             Scalar COLOR = new Scalar(100,100,100);
 
             Imgproc.cvtColor(input, mat, Imgproc.COLOR_RGBA2RGB);

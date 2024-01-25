@@ -42,7 +42,7 @@ public class cc_teleop extends OpMode {
     double armsDown = 0.1;
     double armsMoving = 0;
     double armsUp = 0.35;
-    double slidesUpLow = 570;
+    double slidesUpLow = 1510;
     double slidesUpMedium = 670;
     double slidesDown = 2   ;
     double slideLocation = 0;
@@ -159,7 +159,7 @@ public class cc_teleop extends OpMode {
                 break;
 
             case INTAKE_MOVING:
-                moveSlides(slidesUpLow + gamepad2.left_trigger * 80 + gamepad2.right_trigger * 80, 0.8);
+                moveSlides(slidesUpLow + gamepad2.left_trigger * 210 + gamepad2.right_trigger * 210, 0.8);
 
                 if (gamepad2.dpad_down) {
                     intakeControl.setPosition(intakeClosed);

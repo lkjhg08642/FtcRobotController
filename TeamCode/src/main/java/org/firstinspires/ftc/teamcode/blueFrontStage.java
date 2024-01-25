@@ -47,7 +47,7 @@ public class blueFrontStage extends LinearOpMode {
     double armsDown = 0.1;
     double armsMoving = 0;
     double armsUp = 0.35;
-    double slidesUpLow = 620;
+    double slidesUpLow = 1520;
     double slidesDown = 0;
     double intakeClosed = 0.53;
     double intakeDeposit = 0;
@@ -140,17 +140,58 @@ public class blueFrontStage extends LinearOpMode {
                 .waitSeconds(8)
                 .addTemporalMarker(() -> arm.setPosition(armsMoving))
                 .forward(60)
+                .lineToLinearHeading(new Pose2d(-40, 43, Math.toRadians(90)))
+                .addTemporalMarker(() -> moveSlides(slidesUpLow, 0.825))
+                .forward(2)
+                .waitSeconds(0.75)
+                .addTemporalMarker(() -> arm.setPosition(armsUp))
+                .lineTo(new Vector2d(-36,52.5))
+                //deposit
+                .waitSeconds(0.25)
+                .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
+                .waitSeconds(0.15)
+                .back(3.5)
+                .addTemporalMarker(() -> intakeControl.setPosition(intakeClosed))
+                .waitSeconds(0.25)
+                //park
+                .addTemporalMarker(() -> arm.setPosition(armsMoving))
+                .waitSeconds(1)
+                .back(4)
+                .addTemporalMarker(() -> moveSlides(slidesDown, 0.8))
                 .strafeTo(new Vector2d(-13.5,49.25))
+                .addTemporalMarker(() -> arm.setPosition(armsDown))
+                .forward(4)
                 .build();
 
         TrajectorySequence left = drive.trajectorySequenceBuilder(startingPosition)
                 .splineTo(new Vector2d(-41,-32.5), Math.toRadians(60))
                 .back(8)
-                .lineToLinearHeading(new Pose2d(-63, -36, Math.toRadians(90)))
+                .lineToLinearHeading(new Pose2d(-62, -36, Math.toRadians(90)))
                 .waitSeconds(8)
                 .addTemporalMarker(() -> arm.setPosition(armsMoving))
-                .lineTo(new Vector2d(-63, 15))
+                .lineTo(new Vector2d(-62, 15))
+                //Deposit step
+                .lineToLinearHeading(new Pose2d(-44, 43, Math.toRadians(91)))
+                .addTemporalMarker(() -> moveSlides(slidesUpLow, 0.825))
+                .forward(2)
+                .waitSeconds(0.75)
+                .addTemporalMarker(() -> arm.setPosition(armsUp))
+                .lineTo(new Vector2d(-44,52.5))
+                //deposit
+                .waitSeconds(0.25)
+                .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
+                .waitSeconds(0.15)
+                .back(2.5)
+                .addTemporalMarker(() -> intakeControl.setPosition(intakeClosed))
+                .waitSeconds(0.25)
+                //park
+                .addTemporalMarker(() -> arm.setPosition(armsMoving))
+                .waitSeconds(1)
+                .back(4)
+                .addTemporalMarker(() -> moveSlides(slidesDown, 0.8))
                 .strafeTo(new Vector2d(-13.5,49.25))
+                .addTemporalMarker(() -> arm.setPosition(armsDown))
+                .forward(4)
                 .build();
 
 
@@ -159,12 +200,15 @@ public class blueFrontStage extends LinearOpMode {
         waitForStart();
         if (opModeIsActive()) {
             if (pipeline.location == Center_Stage.Location.Right) {
+                //camera.stopRecordingPipeline();
                 drive.followTrajectorySequence(right);
             }
             else if (pipeline.location == Center_Stage.Location.Middle) {
+                //camera.stopRecordingPipeline();
                 drive.followTrajectorySequence(middle);
             }
             else {
+                //camera.stopRecordingPipeline();
                 drive.followTrajectorySequence(left);
 //                id = 3;
             }
@@ -173,7 +217,7 @@ public class blueFrontStage extends LinearOpMode {
 //            sleep(5000);
             //sleep(1000);
             telemetry.addData("pos", pipeline.location);
-            telemetry.addData("middlePercentage", pipeline.middleBlue);
+            telemetry.addData("rightPercentage", pipeline.rightBlue);
             telemetry.update();
             sleep(2000);
 
@@ -228,20 +272,20 @@ public class blueFrontStage extends LinearOpMode {
 
         // top left and bottom right corners
         static final Rect rightROI = new Rect(
-                new Point(0, 120),
-                new Point(40, 160));
+                new Point(40, 170),
+                new Point(80, 210));
 
         static final Rect middleROI = new Rect(
-                new Point(185, 115),
-                new Point(220, 155));
+                new Point(195, 145),
+                new Point(230, 185));
 
         public Location location;
         @Override
         public Mat processFrame(Mat orgInput) {
             Mat input = new Mat();
             Core.flip(orgInput, input, 0);
-            Scalar lowBlue = new Scalar(0, 0, 90);
-            Scalar highBlue = new Scalar(85, 115, 165);
+            Scalar lowBlue = new Scalar(0, 0, 80);
+            Scalar highBlue = new Scalar(85, 115, 255);
             Scalar COLOR = new Scalar(100,100,100);
 
             Imgproc.cvtColor(input, mat, Imgproc.COLOR_RGBA2RGB);
@@ -263,9 +307,9 @@ public class blueFrontStage extends LinearOpMode {
 //                location = (Location) results[0][0];
 //            }
 
-            if (middleBlue > rightBlue && middleBlue > 0){
+            if (middleBlue > rightBlue && middleBlue > 25){
                 location = Location.Middle;
-            }else if (rightBlue > middleBlue && rightBlue > 0){
+            }else if (rightBlue > middleBlue && rightBlue > 25){
                 location = Location.Right;
             }else{
                 location = Location.Left;
