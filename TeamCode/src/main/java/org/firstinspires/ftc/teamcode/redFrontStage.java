@@ -104,7 +104,7 @@ public class redFrontStage extends LinearOpMode {
         drive.setPoseEstimate(startingPosition);
 
         TrajectorySequence left = drive.trajectorySequenceBuilder(startingPosition)
-                .lineTo(new Vector2d(43,-46))
+                .lineTo(new Vector2d(43,-48))
                 .back(4)
                 .strafeRight(12)
                 .forward(40)
@@ -175,12 +175,12 @@ public class redFrontStage extends LinearOpMode {
                 .addTemporalMarker(() -> arm.setPosition(armsMoving))
                 .lineTo(new Vector2d(60, 15))
                 //Deposit step
-                .lineToLinearHeading(new Pose2d(40, 43, Math.toRadians(90)))
+                .lineToLinearHeading(new Pose2d(41, 43, Math.toRadians(90)))
                 .addTemporalMarker(() -> moveSlides(slidesUpLow, 0.825))
                 .forward(2)
                 .waitSeconds(0.75)
                 .addTemporalMarker(() -> arm.setPosition(armsUp))
-                .lineTo(new Vector2d(40,52))
+                .lineTo(new Vector2d(41,52))
                 //deposit
                 .waitSeconds(0.25)
                 .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
