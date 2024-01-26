@@ -118,7 +118,7 @@ public class redFrontStage extends LinearOpMode {
                 .forward(2)
                 .waitSeconds(0.75)
                 .addTemporalMarker(() -> arm.setPosition(armsUp))
-                .lineTo(new Vector2d(30,51))
+                .lineTo(new Vector2d(30,52))
                 //deposit
                 .waitSeconds(0.25)
                 .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
@@ -175,12 +175,12 @@ public class redFrontStage extends LinearOpMode {
                 .addTemporalMarker(() -> arm.setPosition(armsMoving))
                 .lineTo(new Vector2d(60, 15))
                 //Deposit step
-                .lineToLinearHeading(new Pose2d(43, 43, Math.toRadians(90)))
+                .lineToLinearHeading(new Pose2d(40, 43, Math.toRadians(90)))
                 .addTemporalMarker(() -> moveSlides(slidesUpLow, 0.825))
                 .forward(2)
                 .waitSeconds(0.75)
                 .addTemporalMarker(() -> arm.setPosition(armsUp))
-                .lineTo(new Vector2d(43.5,51.5))
+                .lineTo(new Vector2d(40,52))
                 //deposit
                 .waitSeconds(0.25)
                 .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
@@ -221,19 +221,6 @@ public class redFrontStage extends LinearOpMode {
         }
     }
 
-    private void move_or_stop(double power) {
-        bottomLeft.setPower(power * 1.25);
-        topLeft.setPower(-power * 1.25);
-        bottomRight.setPower(-power * 1.25);
-        topRight.setPower(power);
-    }
-    private void forward(double power) {
-        bottomLeft.setPower(power);
-        topLeft.setPower(power);
-        bottomRight.setPower(power);
-        topRight.setPower(power);
-    }
-
     public void moveSlides(double moveVal, double power) {
         upperSlide.setTargetPosition((int) moveVal);
         lowerSlide.setTargetPosition((int) moveVal);
@@ -271,7 +258,6 @@ public class redFrontStage extends LinearOpMode {
         double middleRed;
         double middleBlue;
         double leftRed;
-        double rightBlue;
 
         public enum Location {
             Left,
@@ -281,12 +267,12 @@ public class redFrontStage extends LinearOpMode {
 
         // top left and bottom right corners
         static final Rect middleROI = new Rect(
-                new Point(103, 145),
-                new Point(138, 185));
+                new Point(83, 145),
+                new Point(118, 185));
 
         static final Rect leftROI = new Rect(
-                new Point(265, 150),
-                new Point(300, 190));
+                new Point(245, 150),
+                new Point(280, 190));
 
         public Location location;
         @Override

@@ -104,7 +104,7 @@ public class redBackStage extends LinearOpMode {
             .forward(2)
             .waitSeconds(0.75)
             .addTemporalMarker(() -> arm.setPosition(armsUp))
-            .lineTo(new Vector2d(30,51))
+            .lineTo(new Vector2d(30,53))
             //deposit
             .waitSeconds(0.25)
             .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
@@ -119,7 +119,7 @@ public class redBackStage extends LinearOpMode {
             .addTemporalMarker(() -> moveSlides(slidesDown, 0.8))
             .strafeTo(new Vector2d(63, 52))
             .addTemporalMarker(() -> arm.setPosition(armsDown))
-            .forward(4)
+            .forward(10)
             .build();
 
         TrajectorySequence middle = drive.trajectorySequenceBuilder(startingPosition)
@@ -149,7 +149,7 @@ public class redBackStage extends LinearOpMode {
                 .addTemporalMarker(() -> moveSlides(slidesDown, 0.8))
                 .strafeTo(new Vector2d(63, 51.5))
                 .addTemporalMarker(() -> arm.setPosition(armsDown))
-                .forward(4)
+                .forward(10)
                 .build();
 
         TrajectorySequence right = drive.trajectorySequenceBuilder(startingPosition)
@@ -164,7 +164,7 @@ public class redBackStage extends LinearOpMode {
                 .forward(2)
                 .waitSeconds(0.75)
                 .addTemporalMarker(() -> arm.setPosition(armsUp))
-                .lineTo(new Vector2d(43.5,51.5))
+                .lineTo(new Vector2d(44,53))
                 //deposit
                 .waitSeconds(0.25)
                 .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
@@ -179,7 +179,7 @@ public class redBackStage extends LinearOpMode {
                 .addTemporalMarker(() -> moveSlides(slidesDown, 0.8))
                 .strafeTo(new Vector2d(63, 51.5))
                 .addTemporalMarker(() -> arm.setPosition(armsDown))
-                .forward(4)
+                .forward(10)
                 .build();
 
         waitForStart();
@@ -252,8 +252,8 @@ public class redBackStage extends LinearOpMode {
                 new Point(72, 195));
 
         static final Rect middleROI = new Rect(
-                new Point(203, 158),
-                new Point(238, 198));
+                new Point(173, 148),
+                new Point(208, 188));
 
         public Location location;
         @Override

@@ -145,7 +145,7 @@ public class blueBackStage extends LinearOpMode {
                 .forward(2)
                 .waitSeconds(0.75)
                 .addTemporalMarker(() -> arm.setPosition(armsUp))
-                .lineTo(new Vector2d(-36,52.5))
+                .lineTo(new Vector2d(-36,53))
                 //deposit
                 .waitSeconds(0.25)
                 .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
@@ -175,7 +175,7 @@ public class blueBackStage extends LinearOpMode {
                 .forward(2)
                 .waitSeconds(0.75)
                 .addTemporalMarker(() -> arm.setPosition(armsUp))
-                .lineTo(new Vector2d(-44,52.5))
+                .lineTo(new Vector2d(-44,53))
                 //deposit
                 .waitSeconds(0.25)
                 .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
@@ -188,7 +188,7 @@ public class blueBackStage extends LinearOpMode {
                 .waitSeconds(1)
                 .back(4)
                 .addTemporalMarker(() -> moveSlides(slidesDown, 0.8))
-                .strafeTo(new Vector2d(-63, 51.5))
+                .strafeTo(new Vector2d(-63, 53))
                 .addTemporalMarker(() -> arm.setPosition(armsDown))
                 .forward(4)
                 .build();
@@ -310,9 +310,9 @@ public class blueBackStage extends LinearOpMode {
 //                location = (Location) results[0][0];
 //            }
 
-            if (middleBlue > leftBlue && middleBlue > 0){
+            if (middleBlue > leftBlue && middleBlue > 25){
                 location = Location.Middle;
-            }else if (leftBlue > middleBlue && leftBlue > 0){
+            }else if (leftBlue > middleBlue && leftBlue > 25){
                 location = Location.Left;
             }else{
                 location = Location.Right;
