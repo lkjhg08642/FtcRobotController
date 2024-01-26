@@ -104,7 +104,7 @@ public class redFrontStage extends LinearOpMode {
         drive.setPoseEstimate(startingPosition);
 
         TrajectorySequence left = drive.trajectorySequenceBuilder(startingPosition)
-                .lineTo(new Vector2d(43,-47))
+                .lineTo(new Vector2d(43,-46))
                 .back(4)
                 .strafeRight(12)
                 .forward(40)
