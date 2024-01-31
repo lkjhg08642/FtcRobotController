@@ -70,28 +70,39 @@ public class testingCode extends LinearOpMode {
             telemetry.addData("armPos", arm.getPosition());
             telemetry.addData("intakeControlPos", intakeControl.getPosition());
             //telemetry.addData("upperSlide", upperSlide.getCurrentPosition());
-            if (gamepad1.dpad_down)
+            if (gamepad1.dpad_down) {
                 magnetLifter.setPosition(magnetLifter.getPosition() - 0.001);
-            else if (gamepad1.dpad_up)
+            } else if (gamepad1.dpad_up) {
                 magnetLifter.setPosition(magnetLifter.getPosition() + 0.001);
+            }
 
-            if (gamepad1.x)
+            if (gamepad1.x) {
                 magnetLifter.setPosition(0.17);
-            else if (gamepad1.y)
+            } else if (gamepad1.y) {
                 magnetLifter.setPosition(0);
+            }
 
-            if (gamepad1.a)
+            if (gamepad1.a) {
                 intakeControl.setPosition(intakeControl.getPosition() - 0.001);
                 //launcher.setPosition(launcher.getPosition() - 0.001);
-            else if (gamepad1.b)
+            } else if (gamepad1.b) {
                 intakeControl.setPosition(intakeControl.getPosition() + 0.001);
                 //launcher.setPosition(launcher.getPosition() + 0.001);
+            }
 
+<<<<<<< HEAD
             if (gamepad1.dpad_left)
                 arm.setPosition(0.1);
             else if (gamepad1.dpad_right)
                 arm.setPosition(0);
 
+=======
+            if (gamepad1.dpad_left) {
+                arm.setPosition(arm.getPosition() - 0.01);
+            } else if (gamepad1.dpad_right) {
+                arm.setPosition(arm.getPosition() + 0.01);
+            }
+>>>>>>> 3a4a07243008245f7e87dd858d99b624679dbb59
             intaker.setPower(gamepad1.right_stick_y);
 //            if (winch.getCurrentPosition() >= -10 && winch.getCurrentPosition() <= 1000) {
 //                winch.setPower(-gamepad1.left_stick_y);
