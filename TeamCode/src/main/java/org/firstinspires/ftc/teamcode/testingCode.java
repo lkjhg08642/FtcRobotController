@@ -98,10 +98,10 @@ public class testingCode extends LinearOpMode {
 //            }
 //            winch.setPower(-gamepad1.left_stick_y);
 
-            //if (upperSlide.getCurrentPosition() >= 0 && upperSlide.getCurrentPosition() <= 1000) {
+            if (upperSlide.getCurrentPosition() >= 0 && upperSlide.getCurrentPosition() <= 1600) {
                 upperSlide.setPower(-gamepad1.left_stick_y * 0.75);
                 lowerSlide.setPower(-gamepad1.left_stick_y * 0.75);
-            //}
+            }
 
             telemetry.update();
         }
