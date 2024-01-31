@@ -129,7 +129,7 @@ public class blueFrontStage extends LinearOpMode {
                 .addTemporalMarker(() -> arm.setPosition(armsMoving))
                 .waitSeconds(0.5)
                 .back(4)
-                .addTemporalMarker(() -> moveSlides(slidesDown, 0.5))
+                .addTemporalMarker(() -> moveSlides(slidesDown, 1))
                 .strafeTo(new Vector2d(-13.5,49.25))
                 .build();
 
@@ -157,7 +157,7 @@ public class blueFrontStage extends LinearOpMode {
                 .addTemporalMarker(() -> arm.setPosition(armsMoving))
                 .waitSeconds(1)
                 .back(4)
-                .addTemporalMarker(() -> moveSlides(slidesDown, 0.8))
+                .addTemporalMarker(() -> moveSlides(slidesDown, 1))
                 .strafeTo(new Vector2d(-13.5,49.25))
                 .addTemporalMarker(() -> arm.setPosition(armsDown))
                 .forward(4)
@@ -188,7 +188,7 @@ public class blueFrontStage extends LinearOpMode {
                 .addTemporalMarker(() -> arm.setPosition(armsMoving))
                 .waitSeconds(1)
                 .back(4)
-                .addTemporalMarker(() -> moveSlides(slidesDown, 0.8))
+                .addTemporalMarker(() -> moveSlides(slidesDown, 1))
                 .strafeTo(new Vector2d(-13.5,49.25))
                 .addTemporalMarker(() -> arm.setPosition(armsDown))
                 .forward(4)

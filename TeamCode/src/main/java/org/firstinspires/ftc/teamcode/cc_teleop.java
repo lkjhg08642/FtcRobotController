@@ -178,7 +178,7 @@ public class cc_teleop extends OpMode {
 
             case LOWER_SLIDES:
                 if (armsTimer.seconds() >= 0.5) {
-                    moveSlides(slidesDown, 0.7);
+                    moveSlides(slidesDown, 1);
                     slidesTimer.reset();
                     liftState = LiftState.INTAKE_DOWN;
                 }
@@ -277,6 +277,7 @@ public class cc_teleop extends OpMode {
 
         telemetry.addData("magnet servo pos", magnetLifter.getPosition());
         telemetry.addData("lift state", liftState);
+        telemetry.addData("slideEncoder value", upperSlide.getCurrentPosition());
         telemetry.update();
     }
 
