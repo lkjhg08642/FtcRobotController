@@ -88,9 +88,9 @@ public class testingCode extends LinearOpMode {
                 //launcher.setPosition(launcher.getPosition() + 0.001);
 
             if (gamepad1.dpad_left)
-                arm.setPosition(arm.getPosition() - 0.01);
+                arm.setPosition(0.1);
             else if (gamepad1.dpad_right)
-                arm.setPosition(arm.getPosition() + 0.01);
+                arm.setPosition(0);
 
             intaker.setPower(gamepad1.right_stick_y);
 //            if (winch.getCurrentPosition() >= -10 && winch.getCurrentPosition() <= 1000) {
