@@ -44,7 +44,7 @@ public class cc_teleop extends OpMode {
     double armsUp = 0.35;
     double slidesUpLow = 1510;
     double slidesUpMedium = 670;
-    double slidesDown = 2   ;
+    double slidesDown = 2;
     double slideLocation = 0;
     double intakeOpen = 0.2575;
     double intakeClosed = 0.53;
@@ -138,14 +138,13 @@ public class cc_teleop extends OpMode {
         //Automated Outtaking
         switch (liftState) {
             case LIFT_SLIDES:
-                slideLocation = slidesUpLow;
 //                if (gamepad2.square) slideLocation = slidesUpLow;
 //                else if (gamepad2.triangle) slideLocation = slidesUpMedium;
                 if (gamepad2.dpad_up) {
                     depositing = true;
                     arm.setPosition(armsMoving);
                     intakeControl.setPosition(intakeClosed);
-                    moveSlides(slideLocation, 1);
+                    moveSlides(slidesUpLow, 1);
                     slidesTimer.reset();
                     liftState = LiftState.MOVE_ARMS;
                 }

@@ -90,19 +90,17 @@ public class testingCode extends LinearOpMode {
                 //launcher.setPosition(launcher.getPosition() + 0.001);
             }
 
-<<<<<<< HEAD
             if (gamepad1.dpad_left)
                 arm.setPosition(0.1);
             else if (gamepad1.dpad_right)
                 arm.setPosition(0);
 
-=======
             if (gamepad1.dpad_left) {
                 arm.setPosition(arm.getPosition() - 0.01);
             } else if (gamepad1.dpad_right) {
                 arm.setPosition(arm.getPosition() + 0.01);
             }
->>>>>>> 3a4a07243008245f7e87dd858d99b624679dbb59
+
             intaker.setPower(gamepad1.right_stick_y);
 //            if (winch.getCurrentPosition() >= -10 && winch.getCurrentPosition() <= 1000) {
 //                winch.setPower(-gamepad1.left_stick_y);
