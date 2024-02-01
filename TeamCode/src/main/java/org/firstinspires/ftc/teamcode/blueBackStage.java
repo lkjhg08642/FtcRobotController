@@ -107,12 +107,12 @@ public class blueBackStage extends LinearOpMode {
             .back(4)
             //Deposit step
             .addTemporalMarker(() -> arm.setPosition(armsMoving))
+            .UNSTABLE_addTemporalMarkerOffset(0.75, () -> moveSlides(slidesUpLow, 0.825))
             .lineToLinearHeading(new Pose2d(-32, 43, Math.toRadians(90)))
-            .addTemporalMarker(() -> moveSlides(slidesUpLow, 0.825))
             .forward(2)
             .waitSeconds(0.75)
             .addTemporalMarker(() -> arm.setPosition(armsUp))
-            .lineTo(new Vector2d(-32,52))
+            .lineTo(new Vector2d(-32,53.5))
             //deposit
             .waitSeconds(0.25)
             .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
@@ -122,9 +122,8 @@ public class blueBackStage extends LinearOpMode {
             .waitSeconds(0.25)
             //park
             .addTemporalMarker(() -> arm.setPosition(armsMoving))
-            .waitSeconds(1)
             .back(4)
-            .addTemporalMarker(() -> moveSlides(slidesDown, 1))
+            .UNSTABLE_addTemporalMarkerOffset(0.5, () -> moveSlides(slidesDown, 1))
             .strafeTo(new Vector2d(-63, 51.5))
             .addTemporalMarker(() -> arm.setPosition(armsDown))
             .forward(4)
@@ -135,12 +134,12 @@ public class blueBackStage extends LinearOpMode {
                 .back(4)
                 //Moving to deposit
                 .addTemporalMarker(() -> arm.setPosition(armsMoving))
+                .UNSTABLE_addTemporalMarkerOffset(0.75, () -> moveSlides(slidesUpLow, 0.825))
                 .lineToLinearHeading(new Pose2d(-40, 43, Math.toRadians(90)))
-                .addTemporalMarker(() -> moveSlides(slidesUpLow, 0.825))
                 .forward(2)
                 .waitSeconds(0.75)
                 .addTemporalMarker(() -> arm.setPosition(armsUp))
-                .lineTo(new Vector2d(-36,53))
+                .lineTo(new Vector2d(-35.5,53.5))
                 //deposit
                 .waitSeconds(0.25)
                 .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
@@ -150,9 +149,8 @@ public class blueBackStage extends LinearOpMode {
                 .waitSeconds(0.25)
                 //park
                 .addTemporalMarker(() -> arm.setPosition(armsMoving))
-                .waitSeconds(1)
                 .back(4)
-                .addTemporalMarker(() -> moveSlides(slidesDown, 1))
+                .UNSTABLE_addTemporalMarkerOffset(0.5, () -> moveSlides(slidesDown, 1))
                 .strafeTo(new Vector2d(-63, 51.5))
                 .addTemporalMarker(() -> arm.setPosition(armsDown))
                 .forward(4)
@@ -163,10 +161,9 @@ public class blueBackStage extends LinearOpMode {
                 .back(7.5)
                 //Deposit step
                 .addTemporalMarker(() -> arm.setPosition(armsMoving))
+                .UNSTABLE_addTemporalMarkerOffset(0.75, () -> moveSlides(slidesUpLow, 0.825))
                 .lineToLinearHeading(new Pose2d(-44, 43, Math.toRadians(91)))
-                .addTemporalMarker(() -> moveSlides(slidesUpLow, 0.825))
                 .forward(2)
-                .waitSeconds(0.75)
                 .addTemporalMarker(() -> arm.setPosition(armsUp))
                 .lineTo(new Vector2d(-44,53))
                 //deposit
@@ -178,9 +175,8 @@ public class blueBackStage extends LinearOpMode {
                 .waitSeconds(0.25)
                 //park
                 .addTemporalMarker(() -> arm.setPosition(armsMoving))
-                .waitSeconds(1)
                 .back(4)
-                .addTemporalMarker(() -> moveSlides(slidesDown, 1))
+                .UNSTABLE_addTemporalMarkerOffset(0.5, () -> moveSlides(slidesDown, 1))
                 .strafeTo(new Vector2d(-63, 53))
                 .addTemporalMarker(() -> arm.setPosition(armsDown))
                 .forward(4)

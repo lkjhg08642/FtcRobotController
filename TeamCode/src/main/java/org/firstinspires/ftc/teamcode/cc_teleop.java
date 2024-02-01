@@ -158,7 +158,7 @@ public class cc_teleop extends OpMode {
                 break;
 
             case INTAKE_MOVING:
-                moveSlides(slidesUpLow + gamepad2.left_trigger * 210 + gamepad2.right_trigger * 210, 0.8);
+                moveSlides(slidesUpLow + gamepad2.left_trigger * 210 + gamepad2.right_trigger * 210, 0.6);
 
                 if (gamepad2.dpad_down) {
                     intakeControl.setPosition(intakeClosed);
@@ -276,7 +276,7 @@ public class cc_teleop extends OpMode {
 
         telemetry.addData("magnet servo pos", magnetLifter.getPosition());
         telemetry.addData("lift state", liftState);
-        telemetry.addData("slideEncoder value", upperSlide.getCurrentPosition());
+        telemetry.addData("slideEncoder value", lowerSlide.getCurrentPosition());
         telemetry.update();
     }
 
