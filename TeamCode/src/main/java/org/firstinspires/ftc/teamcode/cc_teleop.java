@@ -122,7 +122,7 @@ public class cc_teleop extends OpMode {
         //Init Servo Position
         arm.setPosition(armsUp);
         intakeControl.setPosition(intakeDeposit);
-        magnetLifter.setPosition(0.05);
+        magnetLifter.setPosition(0);
         stopper.setPosition(0.1);
 
         //colorSensor = hardwareMap.get(DistanceSensor.class, "colorSensor");
@@ -198,15 +198,8 @@ public class cc_teleop extends OpMode {
         // lift state case besides LIFT_START for the cancel action,
         // it's just handled here
         //Driver Controls
-        if (gamepad1.dpad_up) {
-            //Fast Mode
-            topRight.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x));
-            topLeft.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x));
-            bottomLeft.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x - gamepad1.left_stick_x));
-            bottomRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x));
-        }
 
-        else if (gamepad1.left_bumper) {
+        if (gamepad1.left_bumper) {
             //Micro Controls
             topRight.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x) * 0.2);
             topLeft.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x) * 0.2);
@@ -216,20 +209,20 @@ public class cc_teleop extends OpMode {
 
         else {
             //Regular Speed
-            topRight.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x) * 0.6);
-            topLeft.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x) * 0.6);
-            bottomLeft.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x - gamepad1.left_stick_x) * 0.6);
-            bottomRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x) * 0.6);
+            topRight.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x));
+            topLeft.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x));
+            bottomLeft.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x - gamepad1.left_stick_x));
+            bottomRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x));
         }
 
-//        if (isNotAngled() && !close/*colorSensor.getDistance(DistanceUnit.CM) <= 1 && !pixelIntaked*/) {
-//            gamepad1.rumble(500);
-//            gamepad2.rumble(500);
-//            close = true;
-//            //pixelIntaked = true;
-//        }
-//        else
-//            close = false;
+        if (isNotAngled() && !close/*colorSensor.getDistance(DistanceUnit.CM) <= 1 && !pixelIntaked*/) {
+            gamepad1.rumble(500);
+            gamepad2.rumble(500);
+            close = true;
+            //pixelIntaked = true;
+        }
+        else
+            close = false;
 
         //Intake Outtake
         if (gamepad2.circle) {
