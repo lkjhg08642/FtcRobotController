@@ -8,6 +8,7 @@ import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DistanceSensor;
+import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
@@ -38,21 +39,26 @@ public class cc_teleop extends OpMode {
     LiftState liftState = LiftState.LIFT_SLIDES;
 
     //Declaring Variables
-    double armsDown = 0.098;
+    double armsDown = 0.1;
     double armsMoving = 0;
     double armsUp = 0.35;
-    double slidesUpLow = 570;
+    double slidesUpLow = 1510;
     double slidesUpMedium = 670;
     double slidesDown = 2;
     double slideLocation = 0;
-    double intakeOpen = 0.42;
-    double intakeClosed = 0.51;
+    double intakeOpen = 0.2575;
+    double intakeClosed = 0.53;
     double intakeDeposit = 0;
     boolean close = false;
     boolean lifterUp = false;
+    boolean armUp = true;
+    boolean depositing = false;
 
     ElapsedTime slidesTimer = new ElapsedTime();
     ElapsedTime armsTimer = new ElapsedTime();
+
+    Gamepad currentGamepad1 = new Gamepad();
+    Gamepad previousGamepad1 = new Gamepad();
 
     //April Tag Stuff
     private VisionPortal visionPortal;
@@ -114,39 +120,46 @@ public class cc_teleop extends OpMode {
         stopper = hardwareMap.servo.get("stopper");
 
         //Init Servo Position
-        arm.setPosition(armsDown);
-        intakeControl.setPosition(intakeOpen);
+        arm.setPosition(armsUp);
+        intakeControl.setPosition(intakeDeposit);
         magnetLifter.setPosition(0);
-        stopper.setPosition(0);
+        stopper.setPosition(0.1);
 
         //colorSensor = hardwareMap.get(DistanceSensor.class, "colorSensor");
         initAprilTag();
     }
 
     public void loop() {
+
+        //Copying previous gamepad inputs
+        previousGamepad1.copy(currentGamepad1);
+        currentGamepad1.copy(gamepad1);
+
         //Automated Outtaking
         switch (liftState) {
             case LIFT_SLIDES:
-                slideLocation = slidesUpLow;
-                if (gamepad2.square) slideLocation = slidesUpLow;
-                else if (gamepad2.triangle) slideLocation = slidesUpMedium;
+//                if (gamepad2.square) slideLocation = slidesUpLow;
+//                else if (gamepad2.triangle) slideLocation = slidesUpMedium;
                 if (gamepad2.dpad_up) {
+                    depositing = true;
                     arm.setPosition(armsMoving);
-                    moveSlides(slideLocation, 0.75);
+                    intakeControl.setPosition(intakeClosed);
+                    moveSlides(slidesUpLow, 1);
                     slidesTimer.reset();
                     liftState = LiftState.MOVE_ARMS;
                 }
                 break;
 
             case MOVE_ARMS:
-                if (slidesTimer.seconds() >= 0.75) {
+                if (slidesTimer.seconds() >= 1) {
                     arm.setPosition(armsUp);
                     liftState = LiftState.INTAKE_MOVING;
                 }
                 break;
 
             case INTAKE_MOVING:
-                moveSlides(slidesUpLow + (gamepad2.left_trigger * 150), 0.75);
+                moveSlides(slidesUpLow + gamepad2.left_trigger * 210 + gamepad2.right_trigger * 210, 0.6);
+
                 if (gamepad2.dpad_down) {
                     intakeControl.setPosition(intakeClosed);
                     slidesTimer.reset();
@@ -164,7 +177,7 @@ public class cc_teleop extends OpMode {
 
             case LOWER_SLIDES:
                 if (armsTimer.seconds() >= 0.5) {
-                    moveSlides(slidesDown, 0.5);
+                    moveSlides(slidesDown, 1);
                     slidesTimer.reset();
                     liftState = LiftState.INTAKE_DOWN;
                 }
@@ -172,8 +185,9 @@ public class cc_teleop extends OpMode {
 
             case INTAKE_DOWN:
                 if (slidesTimer.seconds() >= 1) {
-                    arm.setPosition(armsDown);
+                    //arm.setPosition(armsDown);
                     intakeControl.setPosition(intakeOpen);
+                    depositing = false;
                     liftState = LiftState.LIFT_SLIDES;
                 }
 
@@ -184,15 +198,8 @@ public class cc_teleop extends OpMode {
         // lift state case besides LIFT_START for the cancel action,
         // it's just handled here
         //Driver Controls
-        if (gamepad1.right_bumper) {
-            //Fast Mode
-            topRight.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x));
-            topLeft.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x));
-            bottomLeft.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x - gamepad1.left_stick_x));
-            bottomRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x));
-        }
 
-        else if (gamepad1.left_bumper) {
+        if (gamepad1.left_bumper) {
             //Micro Controls
             topRight.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x) * 0.2);
             topLeft.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x) * 0.2);
@@ -202,13 +209,13 @@ public class cc_teleop extends OpMode {
 
         else {
             //Regular Speed
-            topRight.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x) * 0.6);
-            topLeft.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x) * 0.6);
-            bottomLeft.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x - gamepad1.left_stick_x) * 0.6);
-            bottomRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x) * 0.6);
+            topRight.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x));
+            topLeft.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x));
+            bottomLeft.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x - gamepad1.left_stick_x));
+            bottomRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x));
         }
 
-        if (isClose() && !close/*colorSensor.getDistance(DistanceUnit.CM) <= 1 && !pixelIntaked*/) {
+        if (isNotAngled() && !close/*colorSensor.getDistance(DistanceUnit.CM) <= 1 && !pixelIntaked*/) {
             gamepad1.rumble(500);
             gamepad2.rumble(500);
             close = true;
@@ -222,7 +229,7 @@ public class cc_teleop extends OpMode {
             intakeControl.setPosition(intakeClosed);
         }
         //only run when depositing
-        if (gamepad2.x) {
+        if (gamepad2.cross) {
             intakeControl.setPosition(intakeDeposit);
         }
         //Only for driver related errors
@@ -231,26 +238,38 @@ public class cc_teleop extends OpMode {
 
         intaker.setPower(-gamepad2.left_stick_y);
 
+        //Arm
+        if (currentGamepad1.right_bumper && !previousGamepad1.right_bumper)
+            armUp = !armUp;
+
+        if (armUp && !depositing)
+            arm.setPosition(armsMoving);
+        else if (!depositing)
+            arm.setPosition(armsDown);
+
         //Lifter
-        if (gamepad2.left_bumper) {
-            magnetLifter.setPosition(0.2);
+        if (gamepad2.share) {
+            magnetLifter.setPosition(0.33);
             lifterUp = true;
         }
 
-        if (gamepad2.right_bumper)
+        else if (gamepad2.options)
             magnetLifter.setPosition(0);
 
         if (lifterUp)
             winch.setPower((gamepad2.right_stick_y));
 
-        if(gamepad2.dpad_right)
-            stopper.setPosition(0);
-
-        if(gamepad2.dpad_left)
+        if(gamepad1.touchpad)
             stopper.setPosition(0.3);
+        else
+            stopper.setPosition(0.1);
 
-        telemetry.addData("arm servo pos", arm.getPosition());
+        if (gamepad1.square) magnetLifter.setPosition(magnetLifter.getPosition() + 0.0025);
+        else if (gamepad1.circle) magnetLifter.setPosition(magnetLifter.getPosition() - 0.0025);
+
+        telemetry.addData("magnet servo pos", magnetLifter.getPosition());
         telemetry.addData("lift state", liftState);
+        telemetry.addData("slideEncoder value", lowerSlide.getCurrentPosition());
         telemetry.update();
     }
 
@@ -322,7 +341,7 @@ public class cc_teleop extends OpMode {
         visionPortal.setProcessorEnabled(aprilTag, true);
     }
 
-    private boolean isClose() {
+    private boolean isNotAngled() {
 
         List<AprilTagDetection> currentDetections = aprilTag.getDetections();
         telemetry.addData("# AprilTags Detected", currentDetections.size());
@@ -334,9 +353,9 @@ public class cc_teleop extends OpMode {
             telemetry.addLine(String.format("XYZ %6.1f %6.1f %6.1f  (inch)", detection.ftcPose.x, detection.ftcPose.y, detection.ftcPose.z));
             telemetry.addLine(String.format("PRY %6.1f %6.1f %6.1f  (deg)", detection.ftcPose.pitch, detection.ftcPose.roll, detection.ftcPose.yaw));
             telemetry.addLine(String.format("RBE %6.1f %6.1f %6.1f  (inch, deg, deg)", detection.ftcPose.range, detection.ftcPose.bearing, detection.ftcPose.elevation));
-            total += detection.ftcPose.y;
+            total += Math.abs(detection.ftcPose.yaw);
         }   // end for() loop
-        if (total / currentDetections.size() <= 8) return true;
+        if (total / currentDetections.size() <= 15) return true;
         return false;
     }
 }

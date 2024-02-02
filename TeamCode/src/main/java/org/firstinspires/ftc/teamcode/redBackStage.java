@@ -46,9 +46,9 @@ public class redBackStage extends LinearOpMode {
     double armsDown = 0.1;
     double armsMoving = 0;
     double armsUp = 0.35;
-    double slidesUpLow = 620;
+    double slidesUpLow = 1730;
     double slidesDown = 0;
-    double intakeClosed = 0.51;
+    double intakeClosed = 0.53;
     double intakeDeposit = 0;
 
     @Override
@@ -93,16 +93,18 @@ public class redBackStage extends LinearOpMode {
         drive.setPoseEstimate(startingPosition);
 
         TrajectorySequence left = drive.trajectorySequenceBuilder(startingPosition)
+            .addTemporalMarker(()-> intakeControl.setPosition(intakeClosed))
+            .waitSeconds(0.5)
             .splineTo(new Vector2d(40,7), Math.toRadians(230))
             .back(3)
             //Deposit step
             .addTemporalMarker(() -> arm.setPosition(armsMoving))
+            .UNSTABLE_addTemporalMarkerOffset(0.75, () -> moveSlides(slidesUpLow, 0.825))
             .lineToLinearHeading(new Pose2d(30, 43, Math.toRadians(90)))
-            .addTemporalMarker(() -> moveSlides(slidesUpLow, 0.825))
             .forward(2)
             .waitSeconds(0.75)
             .addTemporalMarker(() -> arm.setPosition(armsUp))
-            .lineTo(new Vector2d(30,51))
+            .lineTo(new Vector2d(30,53))
             //deposit
             .waitSeconds(0.25)
             .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
@@ -114,23 +116,25 @@ public class redBackStage extends LinearOpMode {
             .addTemporalMarker(() -> arm.setPosition(armsMoving))
             .waitSeconds(1)
             .back(4)
-            .addTemporalMarker(() -> moveSlides(slidesDown, 0.5))
-            .strafeTo(new Vector2d(63, 51.5))
+            .UNSTABLE_addTemporalMarkerOffset(0.5, () -> moveSlides(slidesDown, 1))
+            .strafeTo(new Vector2d(63, 52))
             .addTemporalMarker(() -> arm.setPosition(armsDown))
-            .forward(4)
+            .forward(10)
             .build();
 
         TrajectorySequence middle = drive.trajectorySequenceBuilder(startingPosition)
+                .addTemporalMarker(()-> intakeControl.setPosition(intakeClosed))
+                .waitSeconds(0.5)
                 .lineTo(new Vector2d(34,18))
                 .back(4)
                 //Moving to deposit
                 .addTemporalMarker(() -> arm.setPosition(armsMoving))
+                .UNSTABLE_addTemporalMarkerOffset(0.75, () -> moveSlides(slidesUpLow, 0.825))
                 .lineToLinearHeading(new Pose2d(36, 43, Math.toRadians(90)))
-                .addTemporalMarker(() -> moveSlides(slidesUpLow, 0.825))
                 .forward(2)
                 .waitSeconds(0.75)
                 .addTemporalMarker(() -> arm.setPosition(armsUp))
-                .lineTo(new Vector2d(36,50))
+                .lineTo(new Vector2d(36,53))
                 //deposit
                 .waitSeconds(0.25)
                 .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
@@ -142,23 +146,25 @@ public class redBackStage extends LinearOpMode {
                 .addTemporalMarker(() -> arm.setPosition(armsMoving))
                 .waitSeconds(1)
                 .back(4)
-                .addTemporalMarker(() -> moveSlides(slidesDown, 0.5))
+                .UNSTABLE_addTemporalMarkerOffset(0.5, () -> moveSlides(slidesDown, 1))
                 .strafeTo(new Vector2d(63, 51.5))
                 .addTemporalMarker(() -> arm.setPosition(armsDown))
-                .forward(4)
+                .forward(10)
                 .build();
 
         TrajectorySequence right = drive.trajectorySequenceBuilder(startingPosition)
-                .lineTo(new Vector2d(41,23))
+                .addTemporalMarker(()-> intakeControl.setPosition(intakeClosed))
+                .waitSeconds(0.5)
+                .lineTo(new Vector2d(41,24))
                 .back(7.5)
                 //Deposit step
                 .addTemporalMarker(() -> arm.setPosition(armsMoving))
-                .lineToLinearHeading(new Pose2d(43, 43, Math.toRadians(90)))
-                .addTemporalMarker(() -> moveSlides(slidesUpLow, 0.825))
+                .UNSTABLE_addTemporalMarkerOffset(0.5, () -> moveSlides(slidesUpLow, 0.825))
+                .lineToLinearHeading(new Pose2d(41, 43, Math.toRadians(90)))
                 .forward(2)
                 .waitSeconds(0.75)
                 .addTemporalMarker(() -> arm.setPosition(armsUp))
-                .lineTo(new Vector2d(43,50.5))
+                .lineTo(new Vector2d(41,53))
                 //deposit
                 .waitSeconds(0.25)
                 .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
@@ -170,10 +176,10 @@ public class redBackStage extends LinearOpMode {
                 .addTemporalMarker(() -> arm.setPosition(armsMoving))
                 .waitSeconds(1)
                 .back(4)
-                .addTemporalMarker(() -> moveSlides(slidesDown, 0.5))
+                .UNSTABLE_addTemporalMarkerOffset(0.5, () -> moveSlides(slidesDown, 1))
                 .strafeTo(new Vector2d(63, 51.5))
                 .addTemporalMarker(() -> arm.setPosition(armsDown))
-                .forward(4)
+                .forward(10)
                 .build();
 
         waitForStart();
@@ -242,20 +248,20 @@ public class redBackStage extends LinearOpMode {
 
         // top left and bottom right corners
         static final Rect rightROI = new Rect(
-                new Point(27, 125),
-                new Point(62, 165));
+                new Point(37, 155),
+                new Point(72, 195));
 
         static final Rect middleROI = new Rect(
-                new Point(178, 118),
-                new Point(213, 158));
+                new Point(173, 148),
+                new Point(208, 188));
 
         public Location location;
         @Override
         public Mat processFrame(Mat orgInput) {
             Mat input = new Mat();
             Core.flip(orgInput, input, 0);
-            Scalar lowRed = new Scalar(100,0,0);
-            Scalar highRed = new Scalar(252,92,88);
+            Scalar lowRed = new Scalar(90,0,0);
+            Scalar highRed = new Scalar(255,92,98);
             Scalar COLOR = new Scalar(100,100,100);
 
             Imgproc.cvtColor(input, mat, Imgproc.COLOR_RGBA2RGB);
