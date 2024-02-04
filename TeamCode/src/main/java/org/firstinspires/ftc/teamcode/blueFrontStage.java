@@ -47,7 +47,7 @@ public class blueFrontStage extends LinearOpMode {
     double armsDown = 0.1;
     double armsMoving = 0;
     double armsUp = 0.35;
-    double slidesUpLow = 1730;
+    double slidesUpLow = 1650;
     double slidesDown = 0;
     double intakeClosed = 0.53;
     double intakeDeposit = 0;
@@ -95,14 +95,17 @@ public class blueFrontStage extends LinearOpMode {
         magnetLifter = hardwareMap.servo.get("magnetLifter");
 
         //Init Servo Position
-        intakeControl.setPosition(intakeClosed);
+        intakeControl.setPosition(intakeDeposit);
 
         //Init Servo Position
 
-        Pose2d startingPosition = new Pose2d(-63.75,-40, Math.toRadians(0));
+        Pose2d startingPosition = new Pose2d(-61.75,-40, Math.toRadians(0));
         drive.setPoseEstimate(startingPosition);
 
         TrajectorySequence right = drive.trajectorySequenceBuilder(startingPosition)
+                .forward(2.75)
+                .addTemporalMarker(() -> intakeControl.setPosition(intakeClosed))
+                .waitSeconds(0.75)
                 .lineTo(new Vector2d(-44,-47.5))
                 .back(4)
                 .addTemporalMarker(() -> arm.setPosition(armsMoving))
@@ -112,12 +115,10 @@ public class blueFrontStage extends LinearOpMode {
                 .waitSeconds(5)
                 .forward(70)
                 //move
-                .UNSTABLE_addTemporalMarkerOffset(0.5, () -> moveSlides(slidesUpLow, 0.825))
-                .strafeTo(new Vector2d(-32, 43))
-                .forward(2)
-                .waitSeconds(0.75)
+                .UNSTABLE_addTemporalMarkerOffset(0.25, () -> moveSlides(slidesUpLow, 0.825))
+                .strafeTo(new Vector2d(-31, 43))
                 .addTemporalMarker(() -> arm.setPosition(armsUp))
-                .lineTo(new Vector2d(-32,53.5))
+                .lineTo(new Vector2d(-31,53.5))
                 //deposit
                 .waitSeconds(0.25)
                 .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
@@ -133,6 +134,9 @@ public class blueFrontStage extends LinearOpMode {
                 .build();
 
         TrajectorySequence middle = drive.trajectorySequenceBuilder(startingPosition)
+                .forward(2.75)
+                .addTemporalMarker(() -> intakeControl.setPosition(intakeClosed))
+                .waitSeconds(0.75)
                 .lineTo(new Vector2d(-34,-40.25))
                 .back(4)
                 .turn(Math.toRadians(90))
@@ -141,8 +145,6 @@ public class blueFrontStage extends LinearOpMode {
                 .forward(60)
                 .UNSTABLE_addTemporalMarkerOffset(0.15, () -> moveSlides(slidesUpLow, 0.825))
                 .lineToLinearHeading(new Pose2d(-40, 43, Math.toRadians(90)))
-                .forward(2)
-                .waitSeconds(0.75)
                 .addTemporalMarker(() -> arm.setPosition(armsUp))
                 .lineTo(new Vector2d(-35.5,53.5))
                 //deposit
@@ -162,6 +164,9 @@ public class blueFrontStage extends LinearOpMode {
                 .build();
 
         TrajectorySequence left = drive.trajectorySequenceBuilder(startingPosition)
+                .forward(2.75)
+                .addTemporalMarker(() -> intakeControl.setPosition(intakeClosed))
+                .waitSeconds(0.75)
                 .splineTo(new Vector2d(-41,-32.5), Math.toRadians(60))
                 .back(8)
                 .lineToLinearHeading(new Pose2d(-62, -36, Math.toRadians(90)))
@@ -169,9 +174,8 @@ public class blueFrontStage extends LinearOpMode {
                 .addTemporalMarker(() -> arm.setPosition(armsMoving))
                 .lineTo(new Vector2d(-62, 15))
                 //Deposit step
-                .UNSTABLE_addTemporalMarkerOffset(0.5, () -> moveSlides(slidesUpLow, 0.825))
+                .UNSTABLE_addTemporalMarkerOffset(0.25, () -> moveSlides(slidesUpLow, 0.825))
                 .lineToLinearHeading(new Pose2d(-44, 43, Math.toRadians(91)))
-                .forward(2)
                 .addTemporalMarker(() -> arm.setPosition(armsUp))
                 .lineTo(new Vector2d(-44,53))
                 //deposit

@@ -216,8 +216,8 @@ public class cc_teleop extends OpMode {
         }
 
         if (isNotAngled() && !close/*colorSensor.getDistance(DistanceUnit.CM) <= 1 && !pixelIntaked*/) {
-            gamepad1.rumble(500);
-            gamepad2.rumble(500);
+            gamepad1.rumble(100);
+            //gamepad2.rumble(500);
             close = true;
             //pixelIntaked = true;
         }
@@ -355,7 +355,7 @@ public class cc_teleop extends OpMode {
 //            telemetry.addLine(String.format("RBE %6.1f %6.1f %6.1f  (inch, deg, deg)", detection.ftcPose.range, detection.ftcPose.bearing, detection.ftcPose.elevation));
             total += Math.abs(detection.ftcPose.yaw);
         }   // end for() loop
-        if (total / currentDetections.size() <= 15) return true;
+        if (total / currentDetections.size() <= 5) return true;
         return false;
     }
 }

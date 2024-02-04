@@ -96,23 +96,25 @@ public class blueBackStage extends LinearOpMode {
         magnetLifter = hardwareMap.servo.get("magnetLifter");
 
         //Init Servo Position
-        intakeControl.setPosition(intakeClosed);
+        intakeControl.setPosition(intakeDeposit);
         magnetLifter.setPosition(0);
 
-        Pose2d startingPosition = new Pose2d(-64.5,17, Math.toRadians(0));
+        Pose2d startingPosition = new Pose2d(-61.5,17, Math.toRadians(0));
         drive.setPoseEstimate(startingPosition);
 
         TrajectorySequence right = drive.trajectorySequenceBuilder(startingPosition)
+            .forward(2.75)
+            .addTemporalMarker(() -> intakeControl.setPosition(intakeClosed))
+            .waitSeconds(0.75)
             .splineTo(new Vector2d(-40,10), Math.toRadians(300))
             .back(4)
             //Deposit step
             .addTemporalMarker(() -> arm.setPosition(armsMoving))
             .UNSTABLE_addTemporalMarkerOffset(0.75, () -> moveSlides(slidesUpLow, 0.825))
-            .lineToLinearHeading(new Pose2d(-32, 43, Math.toRadians(90)))
-            .forward(2)
-            .waitSeconds(0.75)
+            .lineToLinearHeading(new Pose2d(-31, 43, Math.toRadians(90)))
+            .waitSeconds(0.5)
             .addTemporalMarker(() -> arm.setPosition(armsUp))
-            .lineTo(new Vector2d(-32,53.5))
+            .lineTo(new Vector2d(-31,53.5))
             //deposit
             .waitSeconds(0.25)
             .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
@@ -130,14 +132,16 @@ public class blueBackStage extends LinearOpMode {
             .build();
 
         TrajectorySequence middle = drive.trajectorySequenceBuilder(startingPosition)
+                .forward(2.75)
+                .addTemporalMarker(() -> intakeControl.setPosition(intakeClosed))
+                .waitSeconds(0.75)
                 .lineTo(new Vector2d(-35,19))
                 .back(4)
                 //Moving to deposit
                 .addTemporalMarker(() -> arm.setPosition(armsMoving))
                 .UNSTABLE_addTemporalMarkerOffset(0.75, () -> moveSlides(slidesUpLow, 0.825))
                 .lineToLinearHeading(new Pose2d(-40, 43, Math.toRadians(90)))
-                .forward(2)
-                .waitSeconds(0.75)
+                .waitSeconds(0.5)
                 .addTemporalMarker(() -> arm.setPosition(armsUp))
                 .lineTo(new Vector2d(-35.5,53.5))
                 //deposit
@@ -157,13 +161,15 @@ public class blueBackStage extends LinearOpMode {
                 .build();
 
         TrajectorySequence left = drive.trajectorySequenceBuilder(startingPosition)
+                .forward(2.75)
+                .addTemporalMarker(() -> intakeControl.setPosition(intakeClosed))
+                .waitSeconds(0.75)
                 .lineTo(new Vector2d(-44,26))
                 .back(7.5)
                 //Deposit step
                 .addTemporalMarker(() -> arm.setPosition(armsMoving))
                 .UNSTABLE_addTemporalMarkerOffset(0.75, () -> moveSlides(slidesUpLow, 0.825))
                 .lineToLinearHeading(new Pose2d(-44, 43, Math.toRadians(91)))
-                .forward(2)
                 .addTemporalMarker(() -> arm.setPosition(armsUp))
                 .lineTo(new Vector2d(-44,53))
                 //deposit

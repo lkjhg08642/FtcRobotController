@@ -58,7 +58,7 @@ public class redFrontStage extends LinearOpMode {
     double armsDown = 0.1;
     double armsMoving = 0;
     double armsUp = 0.35;
-    double slidesUpLow = 1520;
+    double slidesUpLow = 1650;
     double slidesDown = 0;
     double intakeClosed = 0.53;
     double intakeDeposit = 0;
@@ -97,13 +97,16 @@ public class redFrontStage extends LinearOpMode {
         intakeControl = hardwareMap.servo.get("intakeControl");
         magnetLifter = hardwareMap.servo.get("magnetLifter");
 
-        intakeControl.setPosition(intakeClosed);
+        intakeControl.setPosition(intakeDeposit);
         magnetLifter.setPosition(0);
 
-        Pose2d startingPosition = new Pose2d(63.75,-40, Math.toRadians(180));
+        Pose2d startingPosition = new Pose2d(60.75,-40, Math.toRadians(180));
         drive.setPoseEstimate(startingPosition);
 
         TrajectorySequence left = drive.trajectorySequenceBuilder(startingPosition)
+                .forward(2.75)
+                .addTemporalMarker(() -> intakeControl.setPosition(intakeClosed))
+                .waitSeconds(0.75)
                 .lineTo(new Vector2d(43,-48))
                 .back(4)
                 .strafeRight(12)
@@ -137,14 +140,17 @@ public class redFrontStage extends LinearOpMode {
                 .build();
 
         TrajectorySequence middle = drive.trajectorySequenceBuilder(startingPosition)
-                .lineTo(new Vector2d(32,-40.25))
+                .forward(2.75)
+                .addTemporalMarker(() -> intakeControl.setPosition(intakeClosed))
+                .waitSeconds(0.75)
+                .lineTo(new Vector2d(33,-40.25))
                 .back(4)
                 .turn(Math.toRadians(-90))
                 .addTemporalMarker(() -> arm.setPosition(armsMoving))
                 .waitSeconds(8)
                 .forward(60)
                 //Moving to deposit
-                .UNSTABLE_addTemporalMarkerOffset(0.75, () -> moveSlides(slidesUpLow, 0.825))
+                .UNSTABLE_addTemporalMarkerOffset(0.5, () -> moveSlides(slidesUpLow, 0.825))
                 .lineToLinearHeading(new Pose2d(36, 43, Math.toRadians(90)))
                 .forward(2)
                 .waitSeconds(0.75)
@@ -168,6 +174,9 @@ public class redFrontStage extends LinearOpMode {
                 .build();
 
         TrajectorySequence right = drive.trajectorySequenceBuilder(startingPosition)
+                .forward(2.75)
+                .addTemporalMarker(() -> intakeControl.setPosition(intakeClosed))
+                .waitSeconds(0.75)
                 .splineTo(new Vector2d(40,-31), Math.toRadians(140))
                 .back(10)
                 .lineToLinearHeading(new Pose2d(61, -36, Math.toRadians(90)))
@@ -177,16 +186,16 @@ public class redFrontStage extends LinearOpMode {
                 //Deposit step
                 .addTemporalMarker(() -> arm.setPosition(armsMoving))
                 .UNSTABLE_addTemporalMarkerOffset(0.5, () -> moveSlides(slidesUpLow, 0.825))
-                .lineToLinearHeading(new Pose2d(41, 43, Math.toRadians(90)))
+                .lineToLinearHeading(new Pose2d(40.25, 43, Math.toRadians(90)))
                 .forward(2)
                 .waitSeconds(0.75)
                 .addTemporalMarker(() -> arm.setPosition(armsUp))
-                .lineTo(new Vector2d(41,53))
+                .lineTo(new Vector2d(40.25,53))
                 //deposit
                 .waitSeconds(0.25)
                 .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
                 .waitSeconds(0.15)
-                .back(5)
+                .back(10)
                 .addTemporalMarker(() -> intakeControl.setPosition(intakeClosed))
                 .waitSeconds(0.25)
                 //park
