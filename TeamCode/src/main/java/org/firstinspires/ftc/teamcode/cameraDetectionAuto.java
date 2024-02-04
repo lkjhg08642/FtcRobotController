@@ -26,13 +26,11 @@ import org.openftc.easyopencv.OpenCvPipeline;
 import org.openftc.easyopencv.OpenCvWebcam;
 
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 
 @Autonomous (name = "baseAuto")
 public class cameraDetectionAuto extends LinearOpMode {
     private VisionPortal visionPortal;
-
     Center_Stage pipeline;
     OpenCvWebcam camera;
     WebcamName webcam;
@@ -56,14 +54,14 @@ public class cameraDetectionAuto extends LinearOpMode {
 
         if (opModeIsActive()) {
             telemetry.addData("location", pipeline.location);
-            telemetry.addData("average saturation", globalValues.averageSaturation);
+            telemetry.addData("midblueval", pipeline.middleBlue);
             telemetry.update();
             sleep(1000);
-//            initAprilTag();
-//            while (!isCentered(1) && opModeIsActive()) {
-//                telemetryAprilTag();
-//                telemetry.update();
-//            }
+            initAprilTag();
+            while (!isCentered(1) && opModeIsActive()) {
+                telemetryAprilTag();
+                telemetry.update();
+            }
 
         }
     }
@@ -188,15 +186,9 @@ public class cameraDetectionAuto extends LinearOpMode {
         return false;
     }   // end method telemetryAprilTag()
 
-    public static class globalValues {
-        public static double averageSaturation = 0;
-    }
-
     public static class Center_Stage extends OpenCvPipeline {
         Mat mat = new Mat();
         Mat returnMat = new Mat();
-        Mat input = new Mat();
-
         double middleRed;
         double middleBlue;
         double rightRed;
@@ -217,66 +209,59 @@ public class cameraDetectionAuto extends LinearOpMode {
                 new Point(225, 100),
                 new Point(275, 150));
 
-        static final Rect fullSquare = new Rect(
-                new Point(0, 100),
-                new Point(320, 280));
-
         public Location location;
         @Override
         public Mat processFrame(Mat orgInput) {
-
+            Mat input = orgInput;
             //Core.flip(orgInput, input, 0);
 
-            Scalar lowBlue = new Scalar(0, 0, 90);
-            Scalar highBlue = new Scalar(85, 115, 165);
-            Scalar lowRed = new Scalar(90,0,0);
-            Scalar highRed = new Scalar(255,92,98);
+            Scalar lowBlue = new Scalar(0, 0, 95);
+            Scalar highBlue = new Scalar(35, 65, 125);
+            Scalar lowRed = new Scalar(100, 0, 0);
+            Scalar highRed = new Scalar(200, 45, 30);
             Scalar COLOR = new Scalar(100,100,100);
 
-            Imgproc.cvtColor(orgInput, mat, Imgproc.COLOR_RGBA2RGB);
-            Imgproc.cvtColor(mat, input, Imgproc.COLOR_RGB2HSV);
+            Imgproc.cvtColor(input, mat, Imgproc.COLOR_RGBA2RGB);
 
-            globalValues.averageSaturation = (Core.sumElems(input).val[1] / fullSquare.area());
+            Core.inRange(mat, lowRed, highRed, returnMat);
+            Mat subMatMiddleRed = mat.submat(middleROI);
+            middleRed = (Core.sumElems(subMatMiddleRed).val[0] / middleROI.area() / 255) * 100;
 
-//            Core.inRange(mat, lowRed, highRed, returnMat);
-//            Mat subMatMiddleRed = mat.submat(middleROI);
-//            middleRed = (Core.sumElems(subMatMiddleRed).val[0] / middleROI.area() / 255) * 100;
-//
-//            Core.inRange(mat,lowBlue, highBlue, returnMat);
-//            Mat subMatMiddleBlue = mat.submat(middleROI);
-//            middleBlue = (Core.sumElems(subMatMiddleBlue).val[0] / middleROI.area() / 255) * 100;
-//
-//            Core.inRange(input, lowRed, highRed, returnMat);
-//            Mat subMatRightRed = returnMat.submat(rightROI);
-//            rightRed = (Core.sumElems(subMatRightRed).val[0] / rightROI.area() / 255) * 100;
-//
-//            Core.inRange(input, lowBlue, highBlue, returnMat);
-//            Mat subMatRightBlue = returnMat.submat(rightROI);
-//            rightBlue = (Core.sumElems(subMatRightBlue).val[0] / rightROI.area() / 255) * 100;
-//
-//            Object [][] results = {{Location.Middle, middleRed}, {Location.Middle, middleBlue}, {Location.Right, rightRed}, {Location.Right,rightBlue}};
-//            Arrays.sort(results, (b, a) -> (int) (Math.round((Double) a[1]) - Math.round((Double) b[1])));
-//
-//            if ((double)results[0][1] < 2){
-//                location = Location.Left;
-//            }else{
-//                location = (Location) results[0][0];
-//            }
+            Core.inRange(mat,lowBlue, highBlue, returnMat);
+            Mat subMatMiddleBlue = mat.submat(middleROI);
+            middleBlue = (Core.sumElems(subMatMiddleBlue).val[0] / middleROI.area() / 255) * 100;
+
+            Core.inRange(input, lowRed, highRed, returnMat);
+            Mat subMatRightRed = returnMat.submat(rightROI);
+            rightRed = (Core.sumElems(subMatRightRed).val[0] / rightROI.area() / 255) * 100;
+
+            Core.inRange(input, lowBlue, highBlue, returnMat);
+            Mat subMatRightBlue = returnMat.submat(rightROI);
+            rightBlue = (Core.sumElems(subMatRightBlue).val[0] / rightROI.area() / 255) * 100;
+
+            Object [][] results = {{Location.Middle, middleRed}, {Location.Middle, middleBlue}, {Location.Right, rightRed}, {Location.Right,rightBlue}};
+            Arrays.sort(results, (b, a) -> (int) (Math.round((Double) a[1]) - Math.round((Double) b[1])));
+
+            if ((double)results[0][1] < 2){
+                location = Location.Left;
+            }else{
+                location = (Location) results[0][0];
+            }
 
             Imgproc.rectangle(
-                    input, // Buffer to draw on
+                    returnMat, // Buffer to draw on
                     new Point(60, 100),
                     new Point(110, 145),
                     COLOR, // The color the rectangle is drawn in
                     2); // Thickness of the rectangle lines
 
             Imgproc.rectangle(
-                    input, // Buffer to draw on
+                    returnMat, // Buffer to draw on
                     new Point(225, 100),
                     new Point(275, 150),
                     COLOR, // The color the rectangle is drawn in
                     2);
-            return input;
+            return returnMat;
         }
     }
 }
