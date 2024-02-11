@@ -234,8 +234,11 @@ public class teleop3 extends OpMode {
         if (gamepad1.square)
             intakeControl.setPosition(intakeOpen);
 
-        if (gamepad1.left_stick_button)
-            intaker.setPower(1);
+        if (gamepad1.right_bumper)
+            if (gamepad1.left_stick_button)
+                intaker.setPower(1);
+            if (gamepad1.right_stick_button)
+                intaker.setPower(-1);
 
         //Arm
         if (currentGamepad1.triangle && !previousGamepad1.triangle)
@@ -256,7 +259,9 @@ public class teleop3 extends OpMode {
 
         if (lifterUp)
             if (gamepad1.right_stick_button)
-                winch.setPower((1));
+                winch.setPower(1);
+            else if (gamepad2.left_stick_button)
+                winch.setPower(-1);
 
         if(gamepad1.touchpad)
             stopper.setPosition(0.3);
