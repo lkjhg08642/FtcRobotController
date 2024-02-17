@@ -216,8 +216,8 @@ public class cc_teleop extends OpMode {
         }
 
         if (isNotAngled() && !close/*colorSensor.getDistance(DistanceUnit.CM) <= 1 && !pixelIntaked*/) {
-            gamepad1.rumble(500);
-            gamepad2.rumble(500);
+            gamepad1.rumble(100);
+            //gamepad2.rumble(500);
             close = true;
             //pixelIntaked = true;
         }
