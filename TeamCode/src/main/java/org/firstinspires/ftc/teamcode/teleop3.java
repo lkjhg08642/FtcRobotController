@@ -234,11 +234,12 @@ public class teleop3 extends OpMode {
         if (gamepad1.square)
             intakeControl.setPosition(intakeOpen);
 
-        if (gamepad1.right_bumper)
+        if (gamepad1.right_bumper) {
             if (gamepad1.left_stick_button)
                 intaker.setPower(1);
             if (gamepad1.right_stick_button)
                 intaker.setPower(-1);
+        }
 
         //Arm
         if (currentGamepad1.triangle && !previousGamepad1.triangle)
