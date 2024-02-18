@@ -124,7 +124,7 @@ public class teleop3 extends OpMode {
         stopper.setPosition(0.1);
 
         //colorSensor = hardwareMap.get(DistanceSensor.class, "colorSensor");
-        initAprilTag();
+        // initAprilTag();
     }
 
     public void loop() {
@@ -213,14 +213,14 @@ public class teleop3 extends OpMode {
             bottomRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x));
         }
 
-        if (isNotAngled() && !close/*colorSensor.getDistance(DistanceUnit.CM) <= 1 && !pixelIntaked*/) {
-            gamepad1.rumble(100);
-            //gamepad2.rumble(500);
-            close = true;
-            //pixelIntaked = true;
-        }
-        else
-            close = false;
+//        if (isNotAngled() && !close/*colorSensor.getDistance(DistanceUnit.CM) <= 1 && !pixelIntaked*/) {
+//            gamepad1.rumble(100);
+//            //gamepad2.rumble(500);
+//            close = true;
+//            //pixelIntaked = true;
+//        }
+//        else
+//            close = false;
 
         //Intake Outtake
         if (gamepad1.circle) {
@@ -239,6 +239,11 @@ public class teleop3 extends OpMode {
                 intaker.setPower(1);
             if (gamepad1.right_stick_button)
                 intaker.setPower(-1);
+
+            if (upperSlide.getCurrentPosition() >= 0 && upperSlide.getCurrentPosition() <= 1000) {
+                upperSlide.setPower(-gamepad1.left_stick_y * 0.75);
+                lowerSlide.setPower(-gamepad1.left_stick_y * 0.75);
+            }
         }
 
         //Arm
