@@ -251,8 +251,8 @@ public class redBackStage extends LinearOpMode {
 
         // top left and bottom right corners
         static final Rect rightROI = new Rect(
-                new Point(37, 155),
-                new Point(72, 195));
+                new Point(17, 155),
+                new Point(42, 195));
 
         static final Rect middleROI = new Rect(
                 new Point(173, 148),
