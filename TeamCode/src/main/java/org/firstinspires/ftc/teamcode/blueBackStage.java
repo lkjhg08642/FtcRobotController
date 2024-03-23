@@ -13,24 +13,15 @@ import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.teamcode.drive.PigeonConfig;
 import org.firstinspires.ftc.teamcode.drive.TwoWheelTrackingLocalizer;
 import org.firstinspires.ftc.teamcode.trajectorysequence.TrajectorySequence;
-import org.opencv.core.Core;
-import org.opencv.core.Mat;
-import org.opencv.core.Point;
-import org.opencv.core.Rect;
-import org.opencv.core.Scalar;
-import org.opencv.imgproc.Imgproc;
-import org.openftc.easyopencv.OpenCvCamera;
-import org.openftc.easyopencv.OpenCvCameraFactory;
-import org.openftc.easyopencv.OpenCvCameraRotation;
-import org.openftc.easyopencv.OpenCvPipeline;
-import org.openftc.easyopencv.OpenCvWebcam;
+
+import java.util.HashMap;
 
 @Autonomous (name = "blueBackStage")
 public class blueBackStage extends LinearOpMode {
-    Center_Stage pipeline;
-    OpenCvWebcam camera;
-    WebcamName webcam;
-    int cameraMonitorViewId;
+
+    String model = "blue_prop.tflite";
+    HashMap<int[], String> coords;
+    PropDetection detection;
 
     double armsDown = 0.1;
     double armsMoving = 0;
@@ -53,7 +44,14 @@ public class blueBackStage extends LinearOpMode {
 
     @Override
     public void runOpMode() throws InterruptedException {
-        initPipeline();
+
+        coords = new HashMap<>();
+
+        coords.put(new int[]{170, 150}, "middle");
+        coords.put(new int[]{500,130}, "left");
+
+        detection = new PropDetection(model, coords, hardwareMap.get(WebcamName.class, "webcam"));
+
 
         PigeonConfig drive = new PigeonConfig(hardwareMap);
         TwoWheelTrackingLocalizer locator = new TwoWheelTrackingLocalizer(hardwareMap, drive);
@@ -178,15 +176,13 @@ public class blueBackStage extends LinearOpMode {
 
         waitForStart();
         if (opModeIsActive()) {
-            telemetry.addData("right","");
-            telemetry.addData("left", pipeline.leftBlue);
-            telemetry.addData("middle", pipeline.middleBlue);
-            if (pipeline.location == Center_Stage.Location.Left) {
+            String location = detection.locationOfProp();
+            if (location != null && location.equals("left")) {
                 drive.followTrajectorySequence(left);
 //                telemetry.addData("left", pipeline.leftBlue);
 //                telemetry.addData("middle", pipeline.middleBlue);
             }
-            else if (pipeline.location == Center_Stage.Location.Middle) {
+            else if (location != null && location.equals("middle")) {
                 drive.followTrajectorySequence(middle);
 //                telemetry.addData("left", pipeline.leftBlue);
 //                telemetry.addData("middle", pipeline.middleBlue);
@@ -216,100 +212,5 @@ public class blueBackStage extends LinearOpMode {
         lowerSlide.setMode(DcMotor.RunMode.RUN_TO_POSITION);
         upperSlide.setPower(power);
         lowerSlide.setPower(power);
-    }
-
-    private void initPipeline() {
-
-        cameraMonitorViewId = hardwareMap.appContext.getResources().getIdentifier("cameraMonitorViewId", "id", hardwareMap.appContext.getPackageName());
-        webcam = hardwareMap.get(WebcamName.class, "webcam");
-        camera = OpenCvCameraFactory.getInstance().createWebcam(webcam, cameraMonitorViewId);
-        pipeline = new Center_Stage();
-        camera.setPipeline(pipeline);
-
-        camera.setMillisecondsPermissionTimeout(2500); // Timeout for obtaining permission is configurable. Set before opening.
-        camera.openCameraDeviceAsync(new OpenCvCamera.AsyncCameraOpenListener() {
-            @Override
-            public void onOpened() {
-                camera.startStreaming(320, 240, OpenCvCameraRotation.UPRIGHT);
-            }
-
-            @Override
-            public void onError(int errorCode) {
-            }
-        });
-
-    }
-
-    public static class Center_Stage extends OpenCvPipeline {
-        Mat mat = new Mat();
-        Mat returnMat = new Mat();
-        double middleRed;
-        double middleBlue;
-        double rightRed;
-        double leftBlue;
-
-        public enum Location {
-            Left,
-            Middle,
-            Right
-        }
-
-        // top left and bottom right corners
-        static final Rect middleROI = new Rect(
-                new Point(73, 145),
-                new Point(108, 185));
-
-        static final Rect leftROI = new Rect(
-                new Point(245, 150),
-                new Point(280, 190));
-
-        public Location location;
-        @Override
-        public Mat processFrame(Mat orgInput) {
-            Mat input = new Mat();
-            Core.flip(orgInput, input, 0);
-            Scalar lowBlue = new Scalar(0, 0, 80);
-            Scalar highBlue = new Scalar(85, 115, 255);
-            Scalar COLOR = new Scalar(100,100,100);
-
-            Imgproc.cvtColor(input, mat, Imgproc.COLOR_RGBA2RGB);
-
-            Core.inRange(mat, lowBlue, highBlue, returnMat);
-            Mat subMatMiddleBlue = returnMat.submat(middleROI);
-            middleBlue = (Core.sumElems(subMatMiddleBlue).val[0] / middleROI.area() / 255) * 100;
-
-            Core.inRange(mat, lowBlue, highBlue, returnMat);
-            Mat subMatLeftBlue = returnMat.submat(leftROI);
-            leftBlue = (Core.sumElems(subMatLeftBlue).val[0] / leftROI.area() / 255) * 100;
-
-//            Object [][] results = {{Location.Middle, middleBlue}, {Location.Left, leftBlue}};
-//            Arrays.sort(results, (b, a) -> (int) (Math.round((Double) a[1]) - Math.round((Double) b[1])));
-//
-//            if ((double)results[0][1] < 2){
-//                location = Location.Right;
-//            }else{
-//                location = (Location) results[0][0];
-//            }
-
-            if (middleBlue > leftBlue && middleBlue > 25){
-                location = Location.Middle;
-            }else if (leftBlue > middleBlue && leftBlue > 25){
-                location = Location.Left;
-            }else{
-                location = Location.Right;
-            }
-            Imgproc.rectangle(
-                    returnMat, // Buffer to draw on
-                    leftROI,
-                    COLOR, // The color the rectangle is drawn in
-                    2); // Thickness of the rectangle lines
-
-            Imgproc.rectangle(
-                    returnMat, // Buffer to draw on
-                    middleROI,
-                    COLOR, // The color the rectangle is drawn in
-                    2);
-            return returnMat;
-        }
     }
 }
