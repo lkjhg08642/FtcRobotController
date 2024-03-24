@@ -24,12 +24,14 @@ import org.openftc.easyopencv.OpenCvCameraRotation;
 import org.openftc.easyopencv.OpenCvPipeline;
 import org.openftc.easyopencv.OpenCvWebcam;
 
+import java.util.HashMap;
+
 @Autonomous (name = "redBackStage")
 public class redBackStage extends LinearOpMode {
-    Center_Stage pipeline;
-    OpenCvWebcam camera;
-    WebcamName webcam;
-    int cameraMonitorViewId;
+
+    String model = "red_prop.tflite";
+    HashMap<int[], String> coords;
+    PropDetection detection;
 
     DcMotorEx topLeft;
     DcMotorEx bottomLeft;
@@ -53,7 +55,11 @@ public class redBackStage extends LinearOpMode {
 
     @Override
     public void runOpMode() throws InterruptedException {
-        initPipeline();
+
+        coords.put(new int[]{385, 140}, "middle");
+        coords.put(new int[]{50,130}, "right");
+
+        detection = new PropDetection(model, coords, hardwareMap.get(WebcamName.class, "webcam"));
 
         PigeonConfig drive = new PigeonConfig(hardwareMap);
         TwoWheelTrackingLocalizer locator = new TwoWheelTrackingLocalizer(hardwareMap, drive);
@@ -187,22 +193,16 @@ public class redBackStage extends LinearOpMode {
 
         waitForStart();
         if (opModeIsActive()) {
-            telemetry.addData("right", pipeline.rightRed);
-            telemetry.addData("middle", pipeline.middleRed);
-            if (pipeline.location == pipeline.location.Right) {
+            String location = detection.locationOfProp();
+            if (location != null && location.equals("right")) {
                 drive.followTrajectorySequence(right);
-                telemetry.addData("went right", pipeline.rightRed);
             }
-            else if (pipeline.location == pipeline.location.Middle) {
+            else if (location != null && location.equals("middle")) {
                 drive.followTrajectorySequence(middle);
-                telemetry.addData("went middle", pipeline.middleRed);
             }
             else {
                 drive.followTrajectorySequence(left);
-                telemetry.addData("went left", "");
             }
-            telemetry.update();
-            sleep(2000);
         }
     }
 
@@ -213,90 +213,5 @@ public class redBackStage extends LinearOpMode {
         lowerSlide.setMode(DcMotor.RunMode.RUN_TO_POSITION);
         upperSlide.setPower(power);
         lowerSlide.setPower(power);
-    }
-
-    private void initPipeline() {
-
-        cameraMonitorViewId = hardwareMap.appContext.getResources().getIdentifier("cameraMonitorViewId", "id", hardwareMap.appContext.getPackageName());
-        webcam = hardwareMap.get(WebcamName.class, "webcam");
-        camera = OpenCvCameraFactory.getInstance().createWebcam(webcam, cameraMonitorViewId);
-        pipeline = new Center_Stage();
-        camera.setPipeline(pipeline);
-
-        camera.setMillisecondsPermissionTimeout(2500); // Timeout for obtaining permission is configurable. Set before opening.
-        camera.openCameraDeviceAsync(new OpenCvCamera.AsyncCameraOpenListener() {
-            @Override
-            public void onOpened() {
-                camera.startStreaming(320, 240, OpenCvCameraRotation.UPRIGHT);
-            }
-
-            @Override
-            public void onError(int errorCode) {
-            }
-        });
-
-    }
-
-    public static class Center_Stage extends OpenCvPipeline {
-        Mat mat = new Mat();
-        Mat returnMat = new Mat();
-        double middleRed;
-        double rightRed;
-
-        public enum Location {
-            Left,
-            Middle,
-            Right
-        }
-
-        // top left and bottom right corners
-        static final Rect rightROI = new Rect(
-                new Point(37, 155),
-                new Point(72, 195));
-
-        static final Rect middleROI = new Rect(
-                new Point(173, 148),
-                new Point(208, 188));
-
-        public Location location;
-        @Override
-        public Mat processFrame(Mat orgInput) {
-            Mat input = new Mat();
-            Core.flip(orgInput, input, 0);
-            Scalar lowRed = new Scalar(90,0,0);
-            Scalar highRed = new Scalar(255,92,98);
-            Scalar COLOR = new Scalar(100,100,100);
-
-            Imgproc.cvtColor(input, mat, Imgproc.COLOR_RGBA2RGB);
-
-            Core.inRange(mat, lowRed, highRed, returnMat);
-            Mat subMatMiddleRed = returnMat.submat(middleROI);
-            middleRed = (Core.sumElems(subMatMiddleRed).val[0] / middleROI.area() / 255) * 100;
-
-            Core.inRange(mat, lowRed, highRed, returnMat);
-            Mat subMatRightRed = returnMat.submat(rightROI);
-            rightRed = (Core.sumElems(subMatRightRed).val[0] / rightROI.area() / 255) * 100;
-
-            if (middleRed>rightRed && middleRed>25){
-                location = Location.Middle;
-            }else if (middleRed<rightRed && rightRed>25){
-                location = Location.Right;
-            }else{
-                location = Location.Left;
-            }
-
-            Imgproc.rectangle(
-                    returnMat, // Buffer to draw on
-                    rightROI,
-                    COLOR, // The color the rectangle is drawn in
-                    2); // Thickness of the rectangle lines
-
-            Imgproc.rectangle(
-                    returnMat, // Buffer to draw on
-                    middleROI,
-                    COLOR, // The color the rectangle is drawn in
-                    2);
-            return returnMat;
-        }
     }
 }

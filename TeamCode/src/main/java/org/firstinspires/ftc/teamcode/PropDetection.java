@@ -7,9 +7,6 @@ import android.util.Size;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.BuiltinCameraDirection;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
-import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.robotcore.external.tfod.Recognition;
 import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.tfod.TfodProcessor;
@@ -26,6 +23,11 @@ public class PropDetection {
     HashMap<int[], String> positions;
     private TfodProcessor tfod;
     private VisionPortal visionPortal;
+
+    public PropDetection(String modelAsset, WebcamName webcam) {
+        TFOD_MODEL_ASSET = modelAsset;
+        initTfod(webcam);
+    }
 
     public PropDetection(String modelAsset, HashMap<int[], String> locations, WebcamName webcam) {
         TFOD_MODEL_ASSET = modelAsset;
@@ -59,12 +61,7 @@ public class PropDetection {
         tfod.setMinResultConfidence(0.70f);
 
     }   // end method initTfod()
-
-    /**
-     * Add telemetry about TensorFlow Object Detection (TFOD) recognitions.
-     *
-     * @return
-     */
+    
     public String locationOfProp() {
 
         List<Recognition> currentRecognitions = tfod.getRecognitions();
@@ -87,5 +84,17 @@ public class PropDetection {
         }   // end for() loop
 
         return null;
+    }
+
+    public double xLocation() {
+        List<Recognition> currentRecognitions = tfod.getRecognitions();
+        //telemetry.addData("# Objects Detected", currentRecognitions.size());
+
+        // Step through the list of recognitions and display info for each one.
+        for (Recognition recognition : currentRecognitions) {
+            double x = (recognition.getLeft() + recognition.getRight()) / 2;
+            return x;
+        }
+        return -1;
     }
 }

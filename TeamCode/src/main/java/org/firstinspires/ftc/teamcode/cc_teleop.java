@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode;
 
 import android.util.Size;
 
+import com.arcrobotics.ftclib.controller.wpilibcontroller.SimpleMotorFeedforward;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
@@ -33,10 +34,20 @@ public class cc_teleop extends OpMode {
         INTAKE_MOVING,
         MOVE_ARMS_BACK,
         LOWER_SLIDES,
-        INTAKE_DOWN
+        INTAKE_DOWN,
+
+        INTAKING
     }
 
     LiftState liftState = LiftState.LIFT_SLIDES;
+
+    PropDetection detections;
+    String model = "pixel.tflite";
+
+    double kV = 0.0175;
+    double kA = 0.0015;
+    double kS = 0;
+    SimpleMotorFeedforward feedforward = new SimpleMotorFeedforward(kS, kV, kA);
 
     //Declaring Variables
     double armsDown = 0.1;
@@ -85,6 +96,8 @@ public class cc_teleop extends OpMode {
     public void init() {
         slidesTimer.reset();
 
+        detections = new PropDetection(model, hardwareMap.get(WebcamName.class, "webcam"));
+
         //Configuring Motors
         topLeft = hardwareMap.get(DcMotorEx.class, "topLeft");
         bottomLeft = hardwareMap.get(DcMotorEx.class, "bottomLeft");
@@ -95,7 +108,6 @@ public class cc_teleop extends OpMode {
         lowerSlide = hardwareMap.get(DcMotorEx.class, "lowerSlide");
 
         winch = hardwareMap.get(DcMotorEx.class, "winch");
-
 
         topLeft.setDirection(DcMotor.Direction.REVERSE);
         bottomLeft.setDirection(DcMotor.Direction.REVERSE);
@@ -148,6 +160,9 @@ public class cc_teleop extends OpMode {
                     slidesTimer.reset();
                     liftState = LiftState.MOVE_ARMS;
                 }
+                else if (gamepad1.left_bumper) {
+                    liftState = LiftState.INTAKING;
+                }
                 break;
 
             case MOVE_ARMS:
@@ -193,13 +208,29 @@ public class cc_teleop extends OpMode {
 
                 break;
 
+            case INTAKING:
+                if (detections.xLocation() != -1) {
+                    while (detections.xLocation() < 300) {
+                        strafeMotors(5,5);
+                    }
+                    while (detections.xLocation() > 350) {
+                        strafeMotors(-5, 5);
+                    }
+                    liftState = LiftState.LIFT_SLIDES;
+                }
+                else {
+                    liftState = LiftState.LIFT_SLIDES;
+                }
+
+                break;
+
         }
         // small optimization, instead of repeating ourselves in each
         // lift state case besides LIFT_START for the cancel action,
         // it's just handled here
         //Driver Controls
 
-        if (gamepad1.left_bumper) {
+        if (gamepad1.left_trigger >= 0) {
             //Micro Controls
             topRight.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x) * 0.2);
             topLeft.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x) * 0.2);
@@ -281,6 +312,15 @@ public class cc_teleop extends OpMode {
         upperSlide.setPower(power);
         lowerSlide.setPower(power);
     }
+
+    public void strafeMotors(double vel, double accel) {
+        double power = feedforward.calculate(vel, accel);
+        topLeft.setPower(-power);
+        bottomLeft.setPower(power);
+        topRight.setPower(power);
+        bottomRight.setPower(-power);
+    }
+
 
 
     public void resetMotorBehavior() {
