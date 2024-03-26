@@ -96,7 +96,7 @@ public class cc_teleop extends OpMode {
     public void init() {
         slidesTimer.reset();
 
-        detections = new PropDetection(model, hardwareMap.get(WebcamName.class, "webcam"));
+        detections = new PropDetection(model, hardwareMap.get(WebcamName.class, "webcam 2"));
 
         //Configuring Motors
         topLeft = hardwareMap.get(DcMotorEx.class, "topLeft");
@@ -209,7 +209,7 @@ public class cc_teleop extends OpMode {
                 break;
 
             case INTAKING:
-                if (detections.xLocation() != -1) {
+                if (detections.xLocation() != 800) {
                     while (detections.xLocation() < 300) {
                         strafeMotors(5,5);
                     }
