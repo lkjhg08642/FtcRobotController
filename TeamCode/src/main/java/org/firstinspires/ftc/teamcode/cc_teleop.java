@@ -230,7 +230,7 @@ public class cc_teleop extends OpMode {
         // it's just handled here
         //Driver Controls
 
-        if (gamepad1.left_trigger >= 0) {
+        if (gamepad1.left_trigger > 0) {
             //Micro Controls
             topRight.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x) * 0.2);
             topLeft.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x) * 0.2);
