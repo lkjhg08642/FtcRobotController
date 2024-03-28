@@ -42,7 +42,7 @@ public class cc_teleop extends OpMode {
     LiftState liftState = LiftState.LIFT_SLIDES;
 
     PropDetection detections;
-    String model = "pixel.tflite";
+    String model = "ground_pixel.tflite";
 
     double kV = 0.0175;
     double kA = 0.0015;
@@ -54,7 +54,6 @@ public class cc_teleop extends OpMode {
     double armsMoving = 0;
     double armsUp = 0.35;
     double slidesUpLow = 1510;
-    double slidesUpMedium = 670;
     double slidesDown = 2;
     double slideLocation = 0;
     double intakeOpen = 0.2575;
@@ -96,7 +95,8 @@ public class cc_teleop extends OpMode {
     public void init() {
         slidesTimer.reset();
 
-        detections = new PropDetection(model, hardwareMap.get(WebcamName.class, "webcam 2"));
+        initAprilTag();
+        detections = new PropDetection(model, hardwareMap.get(WebcamName.class, "webcam 2"), "pixel");
 
         //Configuring Motors
         topLeft = hardwareMap.get(DcMotorEx.class, "topLeft");
@@ -138,7 +138,6 @@ public class cc_teleop extends OpMode {
         stopper.setPosition(0.1);
 
         //colorSensor = hardwareMap.get(DistanceSensor.class, "colorSensor");
-        //initAprilTag();
     }
 
     public void loop() {
@@ -209,21 +208,17 @@ public class cc_teleop extends OpMode {
                 break;
 
             case INTAKING:
-                if (detections.xLocation() != 800) {
-                    while (detections.xLocation() < 300) {
-                        strafeMotors(5,5);
+                if (detections.xLocation() < 318)
+                    while (detections.xLocation() < 320 && detections.xLocation() != 800) {
+                        strafeMotors(-10,0.5);
                     }
-                    while (detections.xLocation() > 350) {
-                        strafeMotors(-5, 5);
+                else if (detections.xLocation() > 320)
+                    while (detections.xLocation() > 320 && detections.xLocation() != 800) {
+                        strafeMotors(10, 0.5);
                     }
-                    liftState = LiftState.LIFT_SLIDES;
-                }
-                else {
-                    liftState = LiftState.LIFT_SLIDES;
-                }
-
+                strafeMotors(0,0);
+                liftState = LiftState.LIFT_SLIDES;
                 break;
-
         }
         // small optimization, instead of repeating ourselves in each
         // lift state case besides LIFT_START for the cancel action,
@@ -245,15 +240,18 @@ public class cc_teleop extends OpMode {
             bottomLeft.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x - gamepad1.left_stick_x));
             bottomRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x));
         }
-
-        if (isNotAngled() && !close/*colorSensor.getDistance(DistanceUnit.CM) <= 1 && !pixelIntaked*/) {
+    try {
+        if (isNotAngled() && !close) {
             gamepad1.rumble(100);
             //gamepad2.rumble(500);
             close = true;
             //pixelIntaked = true;
-        }
-        else
+        } else
             close = false;
+    }
+    catch (Exception e){
+            telemetry.addLine("April Tags had an accident");
+        }
 
         //Intake Outtake
         if (gamepad2.circle) {
@@ -361,7 +359,7 @@ public class cc_teleop extends OpMode {
         builder.setCameraResolution(new Size(640, 480));
 
         // Enable the RC preview (LiveView).  Set "false" to omit camera monitoring.
-        builder.enableLiveView(true);
+        builder.enableLiveView(false);
 
         // Set the stream format; MJPEG uses less bandwidth than default YUY2.
         //builder.setStreamFormat(VisionPortal.StreamFormat.YUY2);
@@ -383,19 +381,19 @@ public class cc_teleop extends OpMode {
 
     private boolean isNotAngled() {
 
-        //List<AprilTagDetection> currentDetections = aprilTag.getDetections();
-        //telemetry.addData("# AprilTags Detected", currentDetections.size());
-        //double total = 0;
-        // Step through the list of detections and display info for each one.
-        //for (AprilTagDetection detection : currentDetections) {
-//            telemetry.addLine(String.format("\n==== Centered (ID %d)", detection.id));
-//            telemetry.addLine(String.format("\n==== (ID %d) %s", detection.id, detection.metadata.name));
-//            telemetry.addLine(String.format("XYZ %6.1f %6.1f %6.1f  (inch)", detection.ftcPose.x, detection.ftcPose.y, detection.ftcPose.z));
-//            telemetry.addLine(String.format("PRY %6.1f %6.1f %6.1f  (deg)", detection.ftcPose.pitch, detection.ftcPose.roll, detection.ftcPose.yaw));
-//            telemetry.addLine(String.format("RBE %6.1f %6.1f %6.1f  (inch, deg, deg)", detection.ftcPose.range, detection.ftcPose.bearing, detection.ftcPose.elevation));
-        //    total += Math.abs(detection.ftcPose.yaw);
-        //}   // end for() loop
-        //if (total / currentDetections.size() <= 15) return true;
+        List<AprilTagDetection> currentDetections = aprilTag.getDetections();
+        telemetry.addData("# AprilTags Detected", currentDetections.size());
+        double total = 0;
+         //Step through the list of detections and display info for each one.
+        for (AprilTagDetection detection : currentDetections) {
+            telemetry.addLine(String.format("\n==== Centered (ID %d)", detection.id));
+            telemetry.addLine(String.format("\n==== (ID %d) %s", detection.id, detection.metadata.name));
+            telemetry.addLine(String.format("XYZ %6.1f %6.1f %6.1f  (inch)", detection.ftcPose.x, detection.ftcPose.y, detection.ftcPose.z));
+            telemetry.addLine(String.format("PRY %6.1f %6.1f %6.1f  (deg)", detection.ftcPose.pitch, detection.ftcPose.roll, detection.ftcPose.yaw));
+            telemetry.addLine(String.format("RBE %6.1f %6.1f %6.1f  (inch, deg, deg)", detection.ftcPose.range, detection.ftcPose.bearing, detection.ftcPose.elevation));
+            total += Math.abs(detection.ftcPose.yaw);
+        }   // end for() loop
+        if (total / currentDetections.size() <= 15) return true;
         return false;
     }
 }

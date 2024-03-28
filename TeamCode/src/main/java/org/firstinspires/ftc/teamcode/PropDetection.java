@@ -1,8 +1,10 @@
 package org.firstinspires.ftc.teamcode;
 
 
-
 import android.util.Size;
+
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.BuiltinCameraDirection;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
@@ -11,23 +13,21 @@ import org.firstinspires.ftc.robotcore.external.tfod.Recognition;
 import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.tfod.TfodProcessor;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 
-public class PropDetection {
+@Disabled
+public class PropDetection extends LinearOpMode {
     private final boolean USE_WEBCAM = true;  // true for webcam, false for phone camera
     private String TFOD_MODEL_ASSET;
-    private String[] LABELS = {
-            "prop",
-    };
-    HashMap<int[], String> positions;
+    private String[] LABELS = {"prop"};
+    private HashMap<int[], String> positions;
     private TfodProcessor tfod;
     private VisionPortal visionPortal;
 
-    public PropDetection(String modelAsset, WebcamName webcam) {
+    public PropDetection(String modelAsset, WebcamName webcam, String label) {
         TFOD_MODEL_ASSET = modelAsset;
+        LABELS[0] = label;
         initTfod(webcam);
     }
 
@@ -54,7 +54,7 @@ public class PropDetection {
         }
 
         builder.setCameraResolution(new Size(640, 480));
-        builder.enableLiveView(true);
+        builder.enableLiveView(false);
 
         builder.addProcessor(tfod);
 
@@ -96,9 +96,15 @@ public class PropDetection {
         // Step through the list of recognitions and display info for each one.
         for (Recognition recognition : currentRecognitions) {
             double x = (recognition.getLeft() + recognition.getRight()) / 2;
-            if (Math.abs(320 - x) < closest) closest = x;
+            //if (Math.abs(320 - x) < closest) closest = x;
+            closest = x;
         }
 
         return closest;
+    }
+
+    @Override
+    public void runOpMode() throws InterruptedException {
+
     }
 }
