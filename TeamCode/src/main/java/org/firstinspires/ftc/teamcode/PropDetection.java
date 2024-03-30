@@ -96,8 +96,7 @@ public class PropDetection extends LinearOpMode {
         // Step through the list of recognitions and display info for each one.
         for (Recognition recognition : currentRecognitions) {
             double x = (recognition.getLeft() + recognition.getRight()) / 2;
-            //if (Math.abs(320 - x) < closest) closest = x;
-            closest = x;
+            if (Math.abs(320 - x) < closest) closest = x;
         }
 
         return closest;
