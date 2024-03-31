@@ -68,8 +68,8 @@ public class testingCode extends LinearOpMode {
 
 
         // test code
-        testServo1 = hardwareMap.crservo.get("----");
-        testServo2 = hardwareMap.crservo.get("------");
+        testServo1 = hardwareMap.crservo.get("testServo1");
+        testServo2 = hardwareMap.crservo.get("testServo2");
 
 
         waitForStart();
