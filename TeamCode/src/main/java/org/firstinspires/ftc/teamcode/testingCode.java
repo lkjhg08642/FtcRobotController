@@ -10,7 +10,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
 
 @TeleOp (name = "calibration")
-@Disabled
+
 public class testingCode extends LinearOpMode {
     CRServo intaker;
     Servo intakeControl;
