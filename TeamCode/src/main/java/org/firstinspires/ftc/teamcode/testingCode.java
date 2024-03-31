@@ -18,6 +18,9 @@ public class testingCode extends LinearOpMode {
     Servo launcher;
     Servo arm;
 
+    CRServo testServo1;
+    CRServo testServo2;
+
     DcMotorEx topLeft;
     DcMotorEx bottomLeft;
     DcMotorEx topRight;
@@ -33,6 +36,7 @@ public class testingCode extends LinearOpMode {
         winch.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         magnetLifter = hardwareMap.servo.get("magnetLifter");
         arm = hardwareMap.servo.get("arm");
+
         //launcher = hardwareMap.servo.get("launcher");
         //launcher.setDirection(Servo.Direction.REVERSE);
 
@@ -62,6 +66,12 @@ public class testingCode extends LinearOpMode {
 
         winch.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
+
+        // test code
+        testServo1 = hardwareMap.crservo.get("----");
+        testServo2 = hardwareMap.crservo.get("------");
+
+
         waitForStart();
 
         while (opModeIsActive()) {
@@ -78,6 +88,21 @@ public class testingCode extends LinearOpMode {
                 magnetLifter.setPosition(0.17);
             else if (gamepad1.y)
                 magnetLifter.setPosition(0);
+
+            if (gamepad2.x)
+                testServo1.setPower(1);
+            else if (gamepad2.y)
+                testServo1.setPower(-1);
+            else
+                testServo1.setPower(0);
+
+            if (gamepad2.a)
+                testServo2.setPower(1);
+            else if (gamepad2.b)
+                testServo2.setPower(-1);
+            else
+                testServo2.setPower(0);
+
 
             if (gamepad1.a)
                 intakeControl.setPosition(intakeControl.getPosition() - 0.001);
