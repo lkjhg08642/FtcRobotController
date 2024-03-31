@@ -84,7 +84,6 @@ public class cc_teleop extends OpMode {
     Servo arm;
     CRServo intaker;
     Servo intakeControl;
-    Servo magnetLifter;
     Servo stopper;
 
     DcMotorEx topLeft;
@@ -93,7 +92,6 @@ public class cc_teleop extends OpMode {
     DcMotorEx bottomRight;
     DcMotorEx lowerSlide;
     DcMotorEx upperSlide;
-    DcMotorEx winch;
 
     public void init() {
         slidesTimer.reset();
@@ -110,7 +108,6 @@ public class cc_teleop extends OpMode {
         upperSlide = hardwareMap.get(DcMotorEx.class, "upperSlide");
         lowerSlide = hardwareMap.get(DcMotorEx.class, "lowerSlide");
 
-        winch = hardwareMap.get(DcMotorEx.class, "winch");
 
         topLeft.setDirection(DcMotor.Direction.REVERSE);
         bottomLeft.setDirection(DcMotor.Direction.REVERSE);
@@ -122,7 +119,7 @@ public class cc_teleop extends OpMode {
         lowerSlide.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         DcMotor[] allMotors;
-        allMotors = new DcMotor[]{topLeft, topRight, bottomRight, bottomLeft, upperSlide, lowerSlide, winch};
+        allMotors = new DcMotor[]{topLeft, topRight, bottomRight, bottomLeft, upperSlide, lowerSlide};
         for (DcMotor motor : allMotors) {
             motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         }
@@ -131,13 +128,11 @@ public class cc_teleop extends OpMode {
         arm = hardwareMap.servo.get("arm");
         intaker = hardwareMap.crservo.get("intaker");
         intakeControl = hardwareMap.servo.get("intakeControl");
-        magnetLifter = hardwareMap.servo.get("magnetLifter");
         stopper = hardwareMap.servo.get("stopper");
 
         // Init Servo Position
         arm.setPosition(ARMS_UP_POS);
         intakeControl.setPosition(INTAKE_DEPOSIT_POS);
-        magnetLifter.setPosition(0);
         stopper.setPosition(0.1);
     }
 
@@ -268,25 +263,13 @@ public class cc_teleop extends OpMode {
         else if (!depositing)
             arm.setPosition(ARMS_DOWN_POS);
 
-        // Lifter
-        if (gamepad2.share) {
-            magnetLifter.setPosition(0.33);
-            lifterUp = true;
-        } else if (gamepad2.options)
-            magnetLifter.setPosition(0);
-
-        if (lifterUp)
-            winch.setPower((gamepad2.right_stick_y));
 
         if (gamepad1.touchpad)
             stopper.setPosition(0.3);
         else
             stopper.setPosition(0.1);
 
-        if (gamepad1.square) magnetLifter.setPosition(magnetLifter.getPosition() + 0.0025);
-        else if (gamepad1.circle) magnetLifter.setPosition(magnetLifter.getPosition() - 0.0025);
 
-        telemetry.addData("magnet servo pos", magnetLifter.getPosition());
         telemetry.addData("lift state", liftState);
         telemetry.addData("slideEncoder value", lowerSlide.getCurrentPosition());
         telemetry.update();
