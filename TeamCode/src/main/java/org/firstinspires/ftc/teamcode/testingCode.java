@@ -18,8 +18,8 @@ public class testingCode extends LinearOpMode {
     Servo launcher;
     Servo arm;
 
-    CRServo testServo1;
-    CRServo testServo2;
+    Servo testServo1;
+    Servo testServo2;
 
     DcMotorEx topLeft;
     DcMotorEx bottomLeft;
@@ -68,8 +68,8 @@ public class testingCode extends LinearOpMode {
 
 
         // test code
-        testServo1 = hardwareMap.crservo.get("testServo1");
-        testServo2 = hardwareMap.crservo.get("testServo2");
+        testServo1 = hardwareMap.servo.get("testServo1");
+        testServo2 = hardwareMap.servo.get("testServo2");
 
 
         waitForStart();
@@ -90,18 +90,18 @@ public class testingCode extends LinearOpMode {
                 magnetLifter.setPosition(0);
 
             if (gamepad2.x)
-                testServo1.setPower(1);
+                testServo1.setPosition(testServo1.getPosition()+0.1);
             else if (gamepad2.y)
-                testServo1.setPower(-1);
+                testServo1.setPosition(testServo1.getPosition()-0.1);
             else
-                testServo1.setPower(0);
+                testServo1.setPosition(0);
 
             if (gamepad2.a)
-                testServo2.setPower(1);
+                testServo2.setPosition(testServo2.getPosition() + 0.1);
             else if (gamepad2.b)
-                testServo2.setPower(-1);
+                testServo2.setPosition(testServo2.getPosition() - 0.1);
             else
-                testServo2.setPower(0);
+                testServo2.setPosition(0);
 
 
             if (gamepad1.a)
