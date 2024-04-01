@@ -57,9 +57,11 @@ public class testingCode extends LinearOpMode {
         intaker = hardwareMap.crservo.get("intaker");
         intakeControl = hardwareMap.servo.get("intakeControl");
 
-        intakeControl.setPosition(0);
+
 
         magnetLifter.setPosition(0);
+        intakeControl.setDirection(Servo.Direction.REVERSE);
+        intakeControl.setPosition(0);
         //launcher.setPosition(0.05);
         //arm.setDirection(Servo.Direction.REVERSE);
         arm.setPosition(0.1);
@@ -68,17 +70,15 @@ public class testingCode extends LinearOpMode {
 
 
         // test code
-        testServo1 = hardwareMap.servo.get("testServo1");
-        testServo2 = hardwareMap.servo.get("testServo2");
 
 
         waitForStart();
 
         while (opModeIsActive()) {
-            telemetry.addData("magnetPos", magnetLifter.getPosition());
-            telemetry.addData("armPos", arm.getPosition());
+            //telemetry.addData("magnetPos", magnetLifter.getPosition());
+            //telemetry.addData("armPos", arm.getPosition());
             telemetry.addData("intakeControlPos", intakeControl.getPosition());
-            telemetry.addData("upperSlide", upperSlide.getCurrentPosition());
+            //telemetry.addData("upperSlide", upperSlide.getCurrentPosition());
             if (gamepad1.dpad_down)
                 magnetLifter.setPosition(magnetLifter.getPosition() - 0.001);
             else if (gamepad1.dpad_up)
@@ -89,19 +89,19 @@ public class testingCode extends LinearOpMode {
             else if (gamepad1.y)
                 magnetLifter.setPosition(0);
 
-            if (gamepad2.x)
-                testServo1.setPosition(testServo1.getPosition()+0.1);
-            else if (gamepad2.y)
-                testServo1.setPosition(testServo1.getPosition()-0.1);
-            else
-                testServo1.setPosition(0);
+//            if (gamepad2.x)
+//                testServo1.setPosition(testServo1.getPosition()+0.1);
+//            else if (gamepad2.y)
+//                testServo1.setPosition(testServo1.getPosition()-0.1);
+//            else
+//                testServo1.setPosition(0);
 
-            if (gamepad2.a)
-                testServo2.setPosition(testServo2.getPosition() + 0.1);
-            else if (gamepad2.b)
-                testServo2.setPosition(testServo2.getPosition() - 0.1);
-            else
-                testServo2.setPosition(0);
+//            if (gamepad2.a)
+//                intakeControl.setPosition(testServo2.getPosition() + 0.1);
+//            else if (gamepad2.b)
+//                intakeControl.setPosition(testServo2.getPosition() - 0.1);
+//            else
+//                testServo2.setPosition(0);
 
 
             if (gamepad1.a)
