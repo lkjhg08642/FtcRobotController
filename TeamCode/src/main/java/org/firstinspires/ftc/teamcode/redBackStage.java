@@ -56,6 +56,8 @@ public class redBackStage extends LinearOpMode {
     @Override
     public void runOpMode() throws InterruptedException {
 
+        coords = new HashMap<>();
+
         coords.put(new int[]{385, 140}, "middle");
         coords.put(new int[]{50,130}, "right");
 

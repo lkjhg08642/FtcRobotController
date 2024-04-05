@@ -45,6 +45,8 @@ public class blueFrontStage extends LinearOpMode {
     @Override
     public void runOpMode() throws InterruptedException {
 
+        coords = new HashMap<>();
+
         coords.put(new int[]{385, 155}, "middle");
         coords.put(new int[]{80,135}, "right");
 
