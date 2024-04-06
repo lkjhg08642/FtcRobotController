@@ -48,7 +48,7 @@ public class blueFrontStage extends LinearOpMode {
         coords = new HashMap<>();
 
         coords.put(new int[]{385, 155}, "middle");
-        coords.put(new int[]{80,135}, "right");
+        coords.put(new int[]{80, 135}, "right");
 
         detection = new PropDetection(model, coords, hardwareMap.get(WebcamName.class, "webcam"));
 

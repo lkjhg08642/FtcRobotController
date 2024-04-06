@@ -63,8 +63,8 @@ public class testingCode extends LinearOpMode {
         intakeControl.setDirection(Servo.Direction.REVERSE);
         intakeControl.setPosition(0);
         //launcher.setPosition(0.05);
-        //arm.setDirection(Servo.Direction.REVERSE);
-        arm.setPosition(0.1);
+        arm.setDirection(Servo.Direction.REVERSE);
+        arm.setPosition(0);
 
         winch.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 

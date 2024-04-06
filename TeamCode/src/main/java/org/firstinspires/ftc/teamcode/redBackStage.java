@@ -59,7 +59,7 @@ public class redBackStage extends LinearOpMode {
         coords = new HashMap<>();
 
         coords.put(new int[]{385, 140}, "middle");
-        coords.put(new int[]{50,130}, "right");
+        coords.put(new int[]{50, 130}, "right");
 
         detection = new PropDetection(model, coords, hardwareMap.get(WebcamName.class, "webcam"));
 
