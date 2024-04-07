@@ -49,7 +49,7 @@ public class redFrontStage extends LinearOpMode {
 
     double armsDown = 0.1;
     double armsMoving = 0;
-    double armsUp = 0.35;
+    double armsUp = 1.0;
     double slidesUpLow = 1650;
     double slidesDown = 0;
     double intakeClosed = 0.53;
