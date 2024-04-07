@@ -29,28 +29,26 @@ public class testingCode extends LinearOpMode {
 
     @Override
     public void runOpMode() throws InterruptedException {
-
         arm = hardwareMap.servo.get("arm");
         leftBelt = hardwareMap.crservo.get("leftBelt");
         rightBelt = hardwareMap.crservo.get("rightBelt");
 
-
         //launcher = hardwareMap.servo.get("launcher");
         //launcher.setDirection(Servo.Direction.REVERSE);
 
-//        lowerSlide = hardwareMap.get(DcMotorEx.class, "lowerSlide");
-//        upperSlide = hardwareMap.get(DcMotorEx.class, "upperSlide");
-//
-//        lowerSlide.setDirection(DcMotor.Direction.REVERSE);
-//
-//        lowerSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-//        upperSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-//
-//        lowerSlide.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-//        upperSlide.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-//
-//        lowerSlide.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-//        upperSlide.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        lowerSlide = hardwareMap.get(DcMotorEx.class, "lowerSlide");
+        upperSlide = hardwareMap.get(DcMotorEx.class, "upperSlide");
+
+        lowerSlide.setDirection(DcMotor.Direction.REVERSE);
+
+        lowerSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        upperSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+
+        lowerSlide.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        upperSlide.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+
+        lowerSlide.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        upperSlide.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         intakeControl = hardwareMap.servo.get("intakeControl");
 
@@ -71,7 +69,7 @@ public class testingCode extends LinearOpMode {
             //telemetry.addData("magnetPos", magnetLifter.getPosition());
             telemetry.addData("armPos", arm.getPosition());
             telemetry.addData("intakeControlPos", intakeControl.getPosition());
-            //telemetry.addData("upperSlide", upperSlide.getCurrentPosition());
+            telemetry.addData("upperSlide", upperSlide.getCurrentPosition());
 
 //            if (gamepad2.x)
 //                testServo1.setPosition(testServo1.getPosition()+0.1);
@@ -107,10 +105,14 @@ public class testingCode extends LinearOpMode {
 //            }
 //            winch.setPower(-gamepad1.left_stick_y);
 
-//            if (upperSlide.getCurrentPosition() >= 0 && upperSlide.getCurrentPosition() <= 1000) {
-//                upperSlide.setPower(-gamepad1.left_stick_y * 0.75);
-//                lowerSlide.setPower(-gamepad1.left_stick_y * 0.75);
-//            }
+            if (upperSlide.getCurrentPosition() >= 0 && upperSlide.getCurrentPosition() <= 3000) {
+                upperSlide.setPower(-gamepad1.left_stick_y * 0.75);
+                lowerSlide.setPower(-gamepad1.left_stick_y * 0.75);
+            }
+            else {
+                upperSlide.setPower(0);
+                lowerSlide.setPower(0);
+            }
 
             telemetry.update();
         }
