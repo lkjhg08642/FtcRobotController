@@ -25,17 +25,16 @@ public class blueBackStage extends LinearOpMode {
 
     double armsDown = 0.1;
     double armsMoving = 0;
-    double armsUp = 1.0;
-    double slidesUpLow = 1520;
-    double slidesDown = 0;
-    double intakeClosed = 0.53;
+    double armsUp = 0.535;
+    double slidesUpLow = 510;
+    double slidesHighEnough = 1200;
+    double slidesDown = 2;
+    double intakeClosed = 0.22;
     double intakeDeposit = 0;
 
     //Declaring Servos and Motors
     Servo arm;
-    CRServo intaker;
     Servo intakeControl;
-    Servo magnetLifter;
 
     DcMotorEx lowerSlide;
     DcMotorEx upperSlide;
@@ -75,13 +74,10 @@ public class blueBackStage extends LinearOpMode {
 
         //Configuring Servos
         arm = hardwareMap.servo.get("arm");
-        intaker = hardwareMap.crservo.get("intaker");
         intakeControl = hardwareMap.servo.get("intakeControl");
-        magnetLifter = hardwareMap.servo.get("magnetLifter");
 
         //Init Servo Position
         intakeControl.setPosition(intakeDeposit);
-        magnetLifter.setPosition(0);
 
         Pose2d startingPosition = new Pose2d(-61.5,17, Math.toRadians(0));
         drive.setPoseEstimate(startingPosition);

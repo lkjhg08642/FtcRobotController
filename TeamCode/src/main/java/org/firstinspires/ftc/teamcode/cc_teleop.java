@@ -51,8 +51,8 @@ public class cc_teleop extends OpMode {
     SimpleMotorFeedforward feedforward = new SimpleMotorFeedforward(kS, kV, kA);
 
     // Declaring Constants
-    final double ARMS_DOWN_POS = 0;
-    //final double ARMS_MOVING_POS = 0;
+    final double ARMS_DOWN_POS = 0.1;
+    final double ARMS_MOVING_POS = 0;
     final double ARMS_UP_POS = 0.535;
     final double SLIDE_HIGH_ENOUGH = 1200;
     final double SLIDES_UP_LOW_POS = 510;
@@ -301,6 +301,11 @@ public class cc_teleop extends OpMode {
             stopper.setPosition(0.3);
         else
             stopper.setPosition(0.1);
+
+        if (gamepad1.dpad_left && !depositing)
+            arm.setPosition(ARMS_MOVING_POS);
+        else if (gamepad1.dpad_left && !depositing)
+            arm.setPosition(ARMS_DOWN_POS);
 
 
         telemetry.addData("lift state", liftState);
