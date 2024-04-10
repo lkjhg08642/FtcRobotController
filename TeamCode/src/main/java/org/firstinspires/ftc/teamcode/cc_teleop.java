@@ -67,10 +67,8 @@ public class cc_teleop extends OpMode {
     final double ANGLE_THRESHOLD = 15;
 
     // Declaring Variables
-    double slideLocation = 0;
     boolean close = false;
-    boolean lifterUp = false;
-    boolean armUp = true;
+    boolean armUp = false;
     boolean depositing = false;
 
     ElapsedTime slidesTimer = new ElapsedTime();
@@ -167,7 +165,8 @@ public class cc_teleop extends OpMode {
                 break;
 
             case MOVE_ARMS:
-                if (slidesTimer.seconds() >= 2) {
+                //if (slidesTimer.seconds() >= 2) {
+                if (upperSlide.getCurrentPosition()>= SLIDE_HIGH_ENOUGH){
                     arm.setPosition(ARMS_UP_POS);
                     armsTimer.reset();
                     liftState = LiftState.SET_SLIDES_TO_POSITION;
@@ -192,22 +191,21 @@ public class cc_teleop extends OpMode {
 
                 if (gamepad2.dpad_down) {
                     intakeControl.setPosition(INTAKE_CLOSED_POS);
-                    liftState = LiftState.MOVE_ARMS_BACK;
+                    liftState = LiftState.SlIDES_HIGH;
                 }
                 break;
 
             case SlIDES_HIGH:
                 if (lowerSlide.getCurrentPosition() < SLIDE_HIGH_ENOUGH) {
-                    moveSlides(SLIDE_HIGH_ENOUGH, 0.8);
+                    moveSlides(SLIDE_HIGH_ENOUGH, 1);
                     slidesTimer.reset();
+                    liftState = LiftState.MOVE_ARMS_BACK;
                 }
-
-                liftState = LiftState.MOVE_ARMS_BACK;
                 break;
 
             case MOVE_ARMS_BACK:
                 if (slidesTimer.seconds() >= MOVE_ARMS_BACK_TIME) {
-                    //arm.setPosition(ARMS_MOVING_POS);
+                    arm.setPosition(ARMS_DOWN_POS);
                     armsTimer.reset();
                     liftState = LiftState.LOWER_SLIDES;
                 }
@@ -281,17 +279,22 @@ public class cc_teleop extends OpMode {
             intakeControl.setPosition(INTAKE_OPEN_POS);
         }
 
-        leftBelt.setPower(-gamepad2.left_stick_y);
-        rightBelt.setPower(gamepad2.left_stick_y);
+        leftBelt.setPower(-gamepad2.right_stick_y);
+        rightBelt.setPower(gamepad2.right_stick_y);
 
         // Arm
-        if (currentGamepad1.right_bumper && !previousGamepad1.right_bumper)
+        if (currentGamepad1.right_bumper && !previousGamepad1.right_bumper) {
             armUp = !armUp;
+            depositing = false;
+        }
+        else {
+            depositing = true;
+        }
 
         if (armUp && !depositing)
-            arm.setPosition(ARMS_DOWN_POS);
+            moveSlides(1300, 0.8);
         else if (!depositing)
-            arm.setPosition(ARMS_DOWN_POS);
+            moveSlides(330, 0.7);
 
 
         if (gamepad1.touchpad)
