@@ -367,7 +367,6 @@ public class teleop3 extends OpMode {
 //            telemetry.addLine(String.format("RBE %6.1f %6.1f %6.1f  (inch, deg, deg)", detection.ftcPose.range, detection.ftcPose.bearing, detection.ftcPose.elevation));
             total += Math.abs(detection.ftcPose.yaw);
         }   // end for() loop
-        if (total / currentDetections.size() <= 5) return true;
-        return false;
+        return total / currentDetections.size() <= 5;
     }
 }
