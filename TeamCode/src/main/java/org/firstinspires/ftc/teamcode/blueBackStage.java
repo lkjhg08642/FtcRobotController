@@ -23,7 +23,7 @@ public class blueBackStage extends LinearOpMode {
     HashMap<int[], String> coords;
     PropDetection detection;
 
-    double armsDown = 0.1;
+    double armsDown = 0.05;
     double armsMoving = 0;
     double armsUp = 0.535;
     double slidesUpLow = 510;
@@ -100,7 +100,6 @@ public class blueBackStage extends LinearOpMode {
             .addTemporalMarker(() -> arm.setPosition(armsUp))
             .lineTo(new Vector2d(-31,55))
             //deposit
-            .waitSeconds(0.25)
             .addTemporalMarker(() -> moveSlides(slidesUpLow, 0.825))
             .waitSeconds(0.25)
             .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
@@ -132,9 +131,8 @@ public class blueBackStage extends LinearOpMode {
             .lineToLinearHeading(new Pose2d(-40, 43, Math.toRadians(90)))
             .waitSeconds(0.25)
             .addTemporalMarker(() -> arm.setPosition(armsUp))
-            .lineTo(new Vector2d(-35.5,53.5))
+            .lineTo(new Vector2d(-35.5,55))
             //deposit
-            .waitSeconds(0.25)
             .addTemporalMarker(() -> moveSlides(slidesUpLow, 0.825))
             .waitSeconds(0.25)
             .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
@@ -166,9 +164,8 @@ public class blueBackStage extends LinearOpMode {
                 .lineToLinearHeading(new Pose2d(-44, 43, Math.toRadians(90)))
                 .waitSeconds(0.25)
                 .addTemporalMarker(() -> arm.setPosition(armsUp))
-                .lineTo(new Vector2d(-44,53))
+                .lineTo(new Vector2d(-44,55))
                 //deposit
-                .waitSeconds(0.25)
                 .addTemporalMarker(() -> moveSlides(slidesUpLow, 0.825))
                 .waitSeconds(0.25)
                 .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))

@@ -44,7 +44,7 @@ public class redBackStage extends LinearOpMode {
     Servo arm;
     Servo intakeControl;
 
-    double armsDown = 0.1;
+    double armsDown = 0.05;
     double armsMoving = 0;
     double armsUp = 0.535;
     double slidesUpLow = 510;
@@ -97,7 +97,7 @@ public class redBackStage extends LinearOpMode {
         intakeControl.setPosition(intakeDeposit);
 
         //Init Servo Position
-        Pose2d startingPosition = new Pose2d(61.5,17, Math.toRadians(180));
+        Pose2d startingPosition = new Pose2d(63.2,17, Math.toRadians(180));
         drive.setPoseEstimate(startingPosition);
 
         TrajectorySequence left = drive.trajectorySequenceBuilder(startingPosition)
@@ -117,7 +117,6 @@ public class redBackStage extends LinearOpMode {
             .addTemporalMarker(() -> arm.setPosition(armsUp))
             .lineTo(new Vector2d(31,54.5)) // 30, 53
             //deposit
-            .waitSeconds(0.25)
             .addTemporalMarker(() -> moveSlides(slidesUpLow, 0.825))
             .waitSeconds(0.25)
             .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
@@ -137,11 +136,11 @@ public class redBackStage extends LinearOpMode {
             .build();
 
         TrajectorySequence middle = drive.trajectorySequenceBuilder(startingPosition)
-                .forward(2.75) // 2.75
-                .addTemporalMarker(() -> intakeControl.setPosition(intakeClosed))
-                .waitSeconds(0.35)
-                .addTemporalMarker(() -> arm.setPosition(armsMoving))
-                .waitSeconds(0.35)
+            .forward(2.75) // 2.75
+            .addTemporalMarker(() -> intakeControl.setPosition(intakeClosed))
+            .waitSeconds(0.35)
+            .addTemporalMarker(() -> arm.setPosition(armsMoving))
+            .waitSeconds(0.35)
             .lineTo(new Vector2d(33,18))
             .back(4)
             //Moving to deposit
@@ -153,7 +152,6 @@ public class redBackStage extends LinearOpMode {
             .addTemporalMarker(() -> arm.setPosition(armsUp))
             .lineTo(new Vector2d(35,54.5))
             //deposit
-            .waitSeconds(0.25)
             .addTemporalMarker(() -> moveSlides(slidesUpLow, 0.825))
             .waitSeconds(0.5)
             .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
@@ -187,9 +185,8 @@ public class redBackStage extends LinearOpMode {
             .forward(2)
             .waitSeconds(0.25)
             .addTemporalMarker(() -> arm.setPosition(armsUp))
-            .lineTo(new Vector2d(42.42,53))
+            .lineTo(new Vector2d(42.42,55))
             //deposit
-            .waitSeconds(0.25)
             .addTemporalMarker(() -> moveSlides(slidesUpLow, 0.825))
             .waitSeconds(0.5)
             .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))

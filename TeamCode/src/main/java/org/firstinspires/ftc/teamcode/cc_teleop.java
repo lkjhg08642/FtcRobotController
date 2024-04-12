@@ -51,10 +51,10 @@ public class cc_teleop extends OpMode {
     SimpleMotorFeedforward feedforward = new SimpleMotorFeedforward(kS, kV, kA);
 
     // Declaring Constants
-    final double ARMS_DOWN_POS = 0.1;
+    final double ARMS_DOWN_POS = 0.05;
     final double ARMS_MOVING_POS = 0;
     final double ARMS_UP_POS = 0.535;
-    final double SLIDE_HIGH_ENOUGH = 1200;
+    final double SLIDE_HIGH_ENOUGH = 1100;
     final double SLIDES_UP_LOW_POS = 510;
     final double SLIDES_UP_MEDIUM_POS = 1170;
     final double SLIDES_UP_HIGH_POS = 1690;
@@ -62,7 +62,7 @@ public class cc_teleop extends OpMode {
     final double INTAKE_OPEN_POS = 0;
     final double INTAKE_CLOSED_POS = 0.22;
     final double SLIDES_MOVE_OFFSET = 500;
-    final double MOVE_ARMS_BACK_TIME = 2;
+    final double MOVE_ARMS_BACK_TIME = 1.25;
     final double LOWER_SLIDES_TIME = 2;
     final double ANGLE_THRESHOLD = 15;
 
@@ -138,7 +138,7 @@ public class cc_teleop extends OpMode {
         intakeControl.setDirection(Servo.Direction.REVERSE);
 
         // Init Servo Position
-        arm.setPosition(ARMS_DOWN_POS);
+        arm.setPosition(ARMS_MOVING_POS);
         intakeControl.setPosition(INTAKE_OPEN_POS);
         stopper.setPosition(0.1);
     }
@@ -205,7 +205,7 @@ public class cc_teleop extends OpMode {
 
             case MOVE_ARMS_BACK:
                 if (slidesTimer.seconds() >= MOVE_ARMS_BACK_TIME) {
-                    arm.setPosition(ARMS_DOWN_POS);
+                    arm.setPosition(ARMS_MOVING_POS);
                     armsTimer.reset();
                     liftState = LiftState.LOWER_SLIDES;
                 }
@@ -302,9 +302,9 @@ public class cc_teleop extends OpMode {
         else
             stopper.setPosition(0.1);
 
-        if (gamepad1.dpad_left && !depositing)
+        if (gamepad1.dpad_left)
             arm.setPosition(ARMS_MOVING_POS);
-        else if (gamepad1.dpad_left && !depositing)
+        else if (gamepad1.dpad_right)
             arm.setPosition(ARMS_DOWN_POS);
 
 
