@@ -51,9 +51,9 @@ public class cc_teleop extends OpMode {
     SimpleMotorFeedforward feedforward = new SimpleMotorFeedforward(kS, kV, kA);
 
     // Declaring Constants
-    final double ARMS_DOWN_POS = 0.05;
-    final double ARMS_MOVING_POS = 0;
-    final double ARMS_UP_POS = 0.535;
+    final double ARMS_DOWN_POS = 0.037;
+    final double ARMS_MOVING_POS = 0.02;
+    final double ARMS_UP_POS = 0.55;
     final double SLIDE_HIGH_ENOUGH = 1200;
     final double SLIDES_UP_LOW_POS = 800;
     final double SLIDES_UP_MEDIUM_POS = 1170;
@@ -273,24 +273,23 @@ public class cc_teleop extends OpMode {
         }
 
         // Intake Outtake
-        if (gamepad2.circle) {
+        if (gamepad2.circle)
             intakeControl.setPosition(INTAKE_CLOSED_POS);
-        }
-        if (gamepad2.cross) {
+        if (gamepad2.cross)
             intakeControl.setPosition(INTAKE_OPEN_POS);
-        }
+
 
         leftBelt.setPower(-gamepad2.right_stick_y);
         rightBelt.setPower(gamepad2.right_stick_y);
 
         // Arm
-        if (currentGamepad1.right_bumper && !previousGamepad1.right_bumper) {
+        if (currentGamepad1.dpad_up && !previousGamepad1.dpad_up) {
             armUp = !armUp;
             depositing = false;
         }
-        else {
+        else
             depositing = true;
-        }
+
 
         if (armUp && !depositing)
             moveSlides(1300, 0.8);
@@ -303,7 +302,7 @@ public class cc_teleop extends OpMode {
         else
             stopper.setPosition(0.1);
 
-        if (gamepad1.dpad_left)
+        if (gamepad1.right_bumper)
             arm.setPosition(ARMS_DOWN_POS);
         else if (!slidesUp)
             arm.setPosition(ARMS_MOVING_POS);

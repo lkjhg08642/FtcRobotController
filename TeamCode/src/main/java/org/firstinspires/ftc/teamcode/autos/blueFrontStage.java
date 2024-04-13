@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.autos;
 
 import com.acmerobotics.roadrunner.geometry.Pose2d;
 import com.acmerobotics.roadrunner.geometry.Vector2d;
@@ -11,6 +11,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
+import org.firstinspires.ftc.teamcode.PropDetection;
 import org.firstinspires.ftc.teamcode.drive.PigeonConfig;
 import org.firstinspires.ftc.teamcode.drive.TwoWheelTrackingLocalizer;
 import org.firstinspires.ftc.teamcode.trajectorysequence.TrajectorySequence;
@@ -23,9 +24,9 @@ public class blueFrontStage extends LinearOpMode {
     HashMap<int[], String> coords;
     PropDetection detection;
 
-    double armsDown = 0.05;
+    double armsDown = 0.037;
     double armsMoving = 0;
-    double armsUp = 0.535;
+    double armsUp = 0.55;
     double slidesUpLow = 510;
 
     double slidesUpMiddle = 700;
