@@ -136,7 +136,7 @@ public class PropDetection extends LinearOpMode {
         return closest;
     }
 
-    private boolean canSeeAprilTag(int id) {
+    public boolean canSeeAprilTag(int id) {
 
         List<AprilTagDetection> currentDetections = aprilTag.getDetections();
         telemetry.addData("# AprilTags Detected", currentDetections.size());
