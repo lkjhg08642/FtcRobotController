@@ -54,22 +54,23 @@ public class cc_teleop extends OpMode {
     final double ARMS_DOWN_POS = 0.05;
     final double ARMS_MOVING_POS = 0;
     final double ARMS_UP_POS = 0.535;
-    final double SLIDE_HIGH_ENOUGH = 1100;
-    final double SLIDES_UP_LOW_POS = 510;
+    final double SLIDE_HIGH_ENOUGH = 1200;
+    final double SLIDES_UP_LOW_POS = 800;
     final double SLIDES_UP_MEDIUM_POS = 1170;
     final double SLIDES_UP_HIGH_POS = 1690;
     final double SLIDES_DOWN_POS = 2;
     final double INTAKE_OPEN_POS = 0;
     final double INTAKE_CLOSED_POS = 0.22;
     final double SLIDES_MOVE_OFFSET = 500;
-    final double MOVE_ARMS_BACK_TIME = 1.25;
-    final double LOWER_SLIDES_TIME = 2;
+    final double MOVE_ARMS_BACK_TIME = 0.5;
+    final double LOWER_SLIDES_TIME = 0.25;
     final double ANGLE_THRESHOLD = 15;
 
     // Declaring Variables
     boolean close = false;
     boolean armUp = false;
     boolean depositing = false;
+    boolean slidesUp = false;
 
     ElapsedTime slidesTimer = new ElapsedTime();
     ElapsedTime armsTimer = new ElapsedTime();
@@ -153,7 +154,7 @@ public class cc_teleop extends OpMode {
         switch (liftState) {
             case LIFT_SLIDES:
                 if (gamepad2.dpad_up) {
-                    depositing = true;
+                    slidesUp = true;
                     //arm.setPosition(ARMS_MOVING_POS);
                     intakeControl.setPosition(INTAKE_CLOSED_POS);
                     moveSlides(SLIDE_HIGH_ENOUGH, 1);
@@ -174,7 +175,7 @@ public class cc_teleop extends OpMode {
                 break;
 
             case SET_SLIDES_TO_POSITION:
-                if (armsTimer.seconds() >= 2) {
+                if (armsTimer.seconds() >= 1) {
                     moveSlides(SLIDES_UP_LOW_POS, 0.8);
                     liftState = LiftState.INTAKE_MOVING;
                 }
@@ -222,7 +223,7 @@ public class cc_teleop extends OpMode {
             case INTAKE_DOWN:
                 if (slidesTimer.seconds() >= 1) {
                     intakeControl.setPosition(INTAKE_OPEN_POS);
-                    depositing = false;
+                    slidesUp = false;
                     liftState = LiftState.LIFT_SLIDES;
                 }
                 break;
@@ -304,7 +305,7 @@ public class cc_teleop extends OpMode {
 
         if (gamepad1.dpad_left)
             arm.setPosition(ARMS_DOWN_POS);
-        else
+        else if (!slidesUp)
             arm.setPosition(ARMS_MOVING_POS);
 
 
