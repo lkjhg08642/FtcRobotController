@@ -182,11 +182,11 @@ public class cc_teleop extends OpMode {
 
             case INTAKE_MOVING:
                 if (gamepad2.left_bumper)
-                    moveSlides(SLIDES_UP_MEDIUM_POS + gamepad2.left_stick_y * SLIDES_MOVE_OFFSET, 0.6);
+                    moveSlides(SLIDES_UP_MEDIUM_POS + (-gamepad2.left_stick_y) * SLIDES_MOVE_OFFSET, 0.6);
                 else if (gamepad2.right_bumper)
                     moveSlides(SLIDES_UP_HIGH_POS, 0.6);
                 else
-                    moveSlides(SLIDES_UP_LOW_POS + gamepad2.left_stick_y * SLIDES_MOVE_OFFSET, 0.6);
+                    moveSlides(SLIDES_UP_LOW_POS + (-gamepad2.left_stick_y) * SLIDES_MOVE_OFFSET, 0.6);
                 //moveSlides(SLIDES_UP_LOW_POS + gamepad2.left_trigger * SLIDES_MOVE_OFFSET + gamepad2.right_trigger * SLIDES_MOVE_OFFSET, 0.6);
 
                 if (gamepad2.dpad_down) {
@@ -303,9 +303,10 @@ public class cc_teleop extends OpMode {
             stopper.setPosition(0.1);
 
         if (gamepad1.dpad_left)
-            arm.setPosition(ARMS_MOVING_POS);
-        else if (gamepad1.dpad_right)
             arm.setPosition(ARMS_DOWN_POS);
+        else
+            arm.setPosition(ARMS_MOVING_POS);
+
 
 
         telemetry.addData("lift state", liftState);
