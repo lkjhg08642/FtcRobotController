@@ -107,9 +107,8 @@ public class PropDetection extends LinearOpMode {
         for (Recognition recognition : currentRecognitions) {
             double x = (recognition.getLeft() + recognition.getRight()) / 2 ;
             double y = (recognition.getTop()  + recognition.getBottom()) / 2 ;
-
             for (int[] coordinate : positions.keySet()) {
-                if ((coordinate[0] - 30 <= x && x <= coordinate[0] + 30) && (coordinate[1] - 30 <= y && y <= coordinate[1] + 30)) {
+                if ((coordinate[0] - 30 <= x && x <= coordinate[0] + 30) || (coordinate[1] - 30 <= y && y <= coordinate[1] + 30)) {
                     return positions.get(coordinate);
                 }
             }
@@ -145,8 +144,18 @@ public class PropDetection extends LinearOpMode {
         for (AprilTagDetection detection : currentDetections)
             if (detection.id == id)
                 return true;
-
         return false;
+    }
+
+    public double ftcPoseX (int id) {
+        List<AprilTagDetection> currentDetections = aprilTag.getDetections();
+        telemetry.addData("# AprilTags Detected", currentDetections.size());
+
+        // Step through the list of detections and display info for each one.
+        for (AprilTagDetection detection : currentDetections)
+            if (detection.id == id)
+                return detection.ftcPose.x;
+        return 0.0;
     }
 
     @Override

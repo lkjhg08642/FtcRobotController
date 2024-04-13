@@ -27,10 +27,19 @@ public class blueFrontStage extends LinearOpMode {
     double armsMoving = 0;
     double armsUp = 0.535;
     double slidesUpLow = 510;
+
+    double slidesUpMiddle = 700;
     double slidesHighEnough = 1200;
     double slidesDown = 2;
     double intakeClosed = 0.22;
     double intakeDeposit = 0;
+
+    // road runner/april tag variables
+    double posBoardLeft = 45.5;
+    double posBoardMid = 38.8;
+    double posBoardRight = 31.5;
+    double posBoardY = 55;
+
     boolean pixelDeposited = false;
     int id = 0;
     ElapsedTime timer = new ElapsedTime();
@@ -51,8 +60,8 @@ public class blueFrontStage extends LinearOpMode {
 
         coords = new HashMap<>();
 
-        coords.put(new int[]{385, 155}, "middle");
-        coords.put(new int[]{80, 135}, "right");
+        coords.put(new int[]{385, 140}, "right"); // 385, 155
+        coords.put(new int[]{50, 130}, "middle"); // 80, 135
 
         detection = new PropDetection(model, coords, hardwareMap.get(WebcamName.class, "webcam"), true);
 
@@ -92,15 +101,16 @@ public class blueFrontStage extends LinearOpMode {
         TrajectorySequence rightFirst = drive.trajectorySequenceBuilder(startingPosition)
                 .forward(2.75) // 2.75
                 .addTemporalMarker(() -> intakeControl.setPosition(intakeClosed))
-                .waitSeconds(0.25)
+                .waitSeconds(0.15)
                 .addTemporalMarker(() -> arm.setPosition(armsMoving))
                 .lineTo(new Vector2d(-44,-47.5))
                 .back(4)
                 .strafeLeft(12)
                 .forward(34.5)
-                .turn(Math.toRadians(90))
-                .forward(50)
-                .strafeLeft(10)
+                .splineTo(new Vector2d(-23.5, 14.5) , Math.toRadians(90)) // start: -13.5, -35.5 (NEW SPLINe!!!!)
+//                .turn(Math.toRadians(90))
+//                .forward(50)
+//                .strafeLeft(10)
                 .build();
         //move
 
@@ -108,16 +118,16 @@ public class blueFrontStage extends LinearOpMode {
                 .UNSTABLE_addTemporalMarkerOffset(0.25, () -> moveSlides(slidesHighEnough, 0.825))
                 .strafeTo(new Vector2d(-31, 43))
                 .addTemporalMarker(() -> arm.setPosition(armsUp))
-                .lineTo(new Vector2d(-34,55)) // -31, 53.5
+                .lineTo(new Vector2d(-posBoardRight,posBoardY)) // -34, 55
                 //deposit
-                .addTemporalMarker(() -> moveSlides(slidesUpLow, 0.825))
-                .waitSeconds(0.05)
+                .addTemporalMarker(() -> moveSlides(slidesUpMiddle, 0.825))
+                .waitSeconds(0.15)
                 .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
-                .waitSeconds(0.25)
+                .waitSeconds(0.15)
                 .back(2.5)
                 .addTemporalMarker(() -> intakeControl.setPosition(intakeClosed))
                 .addTemporalMarker(() -> moveSlides(slidesHighEnough, 0.825))
-                .waitSeconds(0.35)
+                .waitSeconds(0.15)
                 //park
                 .UNSTABLE_addDisplacementMarkerOffset(0.5, () -> arm.setPosition(armsMoving))
                 .back(4)
@@ -133,16 +143,16 @@ public class blueFrontStage extends LinearOpMode {
                 .lineTo(new Vector2d(-34,-40.25))
                 .back(4)
                 .turn(Math.toRadians(90))
-                .forward(40)
+                .forward(45) // 40
                 .build();
 
         TrajectorySequence middleSecond = drive.trajectorySequenceBuilder(middleFirst.end())
                 .UNSTABLE_addTemporalMarkerOffset(0.15, () -> moveSlides(slidesHighEnough, 0.825))
                 .lineToLinearHeading(new Pose2d(-40, 43, Math.toRadians(90)))
                 .addTemporalMarker(() -> arm.setPosition(armsUp))
-                .lineTo(new Vector2d(-37,55))
+                .lineTo(new Vector2d(-posBoardMid,posBoardY))
                 //deposit
-                .addTemporalMarker(() -> moveSlides(slidesUpLow, 0.825))
+                .addTemporalMarker(() -> moveSlides(slidesUpMiddle, 0.825))
                 .waitSeconds(0.25)
                 .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
                 .waitSeconds(0.15)
@@ -175,8 +185,8 @@ public class blueFrontStage extends LinearOpMode {
                 .UNSTABLE_addTemporalMarkerOffset(0.25, () -> moveSlides(slidesHighEnough, 0.825))
                 .lineToLinearHeading(new Pose2d(-42.5, 43, Math.toRadians(90)))
                 .addTemporalMarker(() -> arm.setPosition(armsUp))
-                .lineTo(new Vector2d(-44,55))
-                .addTemporalMarker(() -> moveSlides(slidesUpLow, 0.825))
+                .lineTo(new Vector2d(-posBoardLeft,posBoardY))
+                .addTemporalMarker(() -> moveSlides(slidesUpMiddle, 0.825))
                 //Deposit
                 .waitSeconds(0.15)
                 .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
@@ -199,37 +209,80 @@ public class blueFrontStage extends LinearOpMode {
         waitForStart();
         if (opModeIsActive()) {
             String location = detection.locationOfProp();
+            telemetry.addLine(String.format("detected: %s", location));
+            telemetry.update();
+            // from right to left
+            int[] aprilTagIDs = {3, 2, 1};
+            TrajectorySequence[] firstSeq = {rightFirst, middleFirst, leftFirst};
+            TrajectorySequence[] secondSeq = {rightSecond, middleSecond, leftSecond};
+
+            int index = 2; // default left
             if (location != null && location.equals("right")) {
-                id = 1;
-                //camera.stopRecordingPipeline();
-                drive.followTrajectorySequence(rightFirst);
-                timer.reset();
-                while (!detection.canSeeAprilTag(id) && timer.seconds() <= 6) {
-
-                }
-                drive.followTrajectorySequence(rightSecond);
+                index = 0;
+            } else if (location != null && location.equals("middle")) {
+                index = 1;
             }
-            else if (location != null && location.equals("middle")) {
-                id = 2;
-                //camera.stopRecordingPipeline();
-                drive.followTrajectorySequence(middleFirst);
-                timer.reset();
-                while (!detection.canSeeAprilTag(id) && timer.seconds() <= 6) {
-
+            /*
+                right: {
+                    april tag id: 1,
+                    first seq
+                    can see tag?
+                    2nd seq
                 }
-                drive.followTrajectorySequence(middleSecond);
+             */
+
+            id = aprilTagIDs[index]; // april tag id
+            drive.followTrajectorySequence(firstSeq[index]); // follow first sequence
+            timer.reset();
+            while(!detection.canSeeAprilTag(id) && timer.seconds() <= 3) {
+                telemetry.addLine("waiting");
+                telemetry.addData("can see april tag?", detection.canSeeAprilTag(id));
+                telemetry.update();
             }
-            else {
-                //camera.stopRecordingPipeline();
-                id = 3;
-                drive.followTrajectorySequence(leftFirst);
-                timer.reset();
-                while (!detection.canSeeAprilTag(id) && timer.seconds() <= 6) {
+            if (detection.canSeeAprilTag(id)) {
+                telemetry.addLine("can see april tag");
+                telemetry.update();
+            }
+            drive.followTrajectorySequence(secondSeq[index]);
 
-                }
-                drive.followTrajectorySequence(leftSecond);
+//
+//            if (location != null && location.equals("right")) {
 //                id = 3;
-            }
+//                //camera.stopRecordingPipeline();
+//                drive.followTrajectorySequence(rightFirst);
+//                timer.reset();
+//                while (!detection.canSeeAprilTag(id) && timer.seconds() <= 6) {
+//                    telemetry.addLine("waiting");
+//                    telemetry.addData("can see april tag?", detection.canSeeAprilTag(id));
+//                    telemetry.update();
+//                }
+//                if (detection.canSeeAprilTag(id)) {
+//                    telemetry.addLine("can see april tag");
+//                    telemetry.update();
+//                }
+//                drive.followTrajectorySequence(rightSecond);
+//            }
+//            else if (location != null && location.equals("middle")) {
+//                id = 2;
+//                //camera.stopRecordingPipeline();
+//                drive.followTrajectorySequence(middleFirst);
+//                timer.reset();
+//                while (!detection.canSeeAprilTag(id) && timer.seconds() <= 6) {
+//
+//                }
+//                drive.followTrajectorySequence(middleSecond);
+//            }
+//            else {
+//                //camera.stopRecordingPipeline();
+//                id = 1;
+//                drive.followTrajectorySequence(leftFirst);
+//                timer.reset();
+//                while (!detection.canSeeAprilTag(id) && timer.seconds() <= 6) {
+//
+//                }
+//                drive.followTrajectorySequence(leftSecond);
+////                id = 3;
+//            }
 
         }
     }

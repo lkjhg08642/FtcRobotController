@@ -48,10 +48,17 @@ public class redBackStage extends LinearOpMode {
     double armsMoving = 0;
     double armsUp = 0.535;
     double slidesUpLow = 510;
+    double slidesUpMiddle = 750;
     double slidesHighEnough = 1200;
     double slidesDown = 2;
     double intakeClosed = 0.22;
     double intakeDeposit = 0;
+
+    // road runner/april tag variables
+    double posBoardLeft = 31.5;
+    double posBoardMid = 38.8;
+    double posBoardRight = 45;
+    double posBoardY = 55;
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -114,9 +121,9 @@ public class redBackStage extends LinearOpMode {
             .forward(2)
             .waitSeconds(0.25)
             .addTemporalMarker(() -> arm.setPosition(armsUp))
-            .lineTo(new Vector2d(31,55.5)) // 30, 53
+            .lineTo(new Vector2d(posBoardLeft,posBoardY)) // 30, 53
             //deposit
-            .addTemporalMarker(() -> moveSlides(slidesUpLow, 0.825))
+            .addTemporalMarker(() -> moveSlides(slidesUpMiddle, 0.825))
             .waitSeconds(0.25)
             .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
             .waitSeconds(0.25)
@@ -146,9 +153,9 @@ public class redBackStage extends LinearOpMode {
             .forward(2)
             .waitSeconds(0.25)
             .addTemporalMarker(() -> arm.setPosition(armsUp))
-            .lineTo(new Vector2d(35,55.5))
+            .lineTo(new Vector2d(posBoardMid,posBoardY))
             //deposit
-            .addTemporalMarker(() -> moveSlides(slidesUpLow, 0.825))
+            .addTemporalMarker(() -> moveSlides(slidesUpMiddle, 0.825))
             .waitSeconds(0.25)
             .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
             .waitSeconds(0.15)
@@ -178,9 +185,9 @@ public class redBackStage extends LinearOpMode {
             .forward(2)
             .waitSeconds(0.25)
             .addTemporalMarker(() -> arm.setPosition(armsUp))
-            .lineTo(new Vector2d(42.42,55.5))
+            .lineTo(new Vector2d(posBoardRight,posBoardY))
             //deposit
-            .addTemporalMarker(() -> moveSlides(slidesUpLow, 0.825))
+            .addTemporalMarker(() -> moveSlides(slidesUpMiddle, 0.825))
             .waitSeconds(0.25)
             .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
             .waitSeconds(0.25)
@@ -199,6 +206,8 @@ public class redBackStage extends LinearOpMode {
         waitForStart();
         if (opModeIsActive()) {
             String location = detection.locationOfProp();
+            telemetry.addLine(String.format("detected: %s", location));
+            telemetry.update();
             if (location != null && location.equals("right")) {
                 drive.followTrajectorySequence(right);
             }
