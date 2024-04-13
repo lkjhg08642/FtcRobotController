@@ -129,12 +129,10 @@ public class redFrontStage extends LinearOpMode {
                 .waitSeconds(0.25)
                 .back(3)
                 .addTemporalMarker(() -> intakeControl.setPosition(intakeClosed))
-                .waitSeconds(0.25)
                 .addTemporalMarker(() -> moveSlides(slidesHighEnough, 0.825))
-                .waitSeconds(0.5)
+                .waitSeconds(0.35)
                 //park
                 .addTemporalMarker(() -> arm.setPosition(armsMoving))
-                .waitSeconds(0.25)
                 .back(4)
                 .UNSTABLE_addTemporalMarkerOffset(0.5, () -> moveSlides(slidesDown, 1))
                 .strafeTo(new Vector2d(13.5,49.25))
@@ -168,9 +166,9 @@ public class redFrontStage extends LinearOpMode {
                 .back(2.5)
                 .addTemporalMarker(() -> intakeControl.setPosition(intakeClosed))
                 .addTemporalMarker(() -> moveSlides(slidesHighEnough, 0.825))
-                .waitSeconds(0.5)
+                .waitSeconds(0.25)
                 //park
-                .addTemporalMarker(() -> arm.setPosition(armsMoving))
+                .UNSTABLE_addDisplacementMarkerOffset(0.5, () -> arm.setPosition(armsMoving))
                 .waitSeconds(0.25)
                 .back(4)
                 .UNSTABLE_addTemporalMarkerOffset(0.5, () -> moveSlides(slidesDown, 1))
@@ -194,7 +192,6 @@ public class redFrontStage extends LinearOpMode {
                 .UNSTABLE_addTemporalMarkerOffset(0.5, () -> moveSlides(slidesHighEnough, 0.825))
                 .lineToLinearHeading(new Pose2d(40.25, 43, Math.toRadians(90)))
                 .forward(2)
-                .waitSeconds(0.75)
                 .addTemporalMarker(() -> arm.setPosition(armsUp))
                 .lineTo(new Vector2d(43.5,55))
                 //deposit
@@ -207,8 +204,7 @@ public class redFrontStage extends LinearOpMode {
                 .addTemporalMarker(() -> moveSlides(slidesHighEnough, 0.825))
                 .waitSeconds(0.35)
                 //park
-                .addTemporalMarker(() -> arm.setPosition(armsMoving))
-                .waitSeconds(0.25)
+                .UNSTABLE_addDisplacementMarkerOffset(0.5, () -> arm.setPosition(armsMoving))
                 .back(4)
                 .UNSTABLE_addTemporalMarkerOffset(0.5, () -> moveSlides(slidesDown, 1))
                 .strafeTo(new Vector2d(13.5,49.25))

@@ -93,7 +93,7 @@ public class PropDetection extends LinearOpMode {
         }
 
         visionPortal = builder.build();
-        tfod.setMinResultConfidence(0.70f);
+        tfod.setMinResultConfidence(0.65f);
 
     }
 
