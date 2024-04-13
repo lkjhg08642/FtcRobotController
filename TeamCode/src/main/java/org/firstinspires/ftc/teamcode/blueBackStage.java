@@ -27,10 +27,17 @@ public class blueBackStage extends LinearOpMode {
     double armsMoving = 0;
     double armsUp = 0.535;
     double slidesUpLow = 510;
+    double slidesUpMiddle = 700; // 750
     double slidesHighEnough = 1200;
     double slidesDown = 2;
     double intakeClosed = 0.22;
     double intakeDeposit = 0;
+
+    // road runner/april tag variables
+    double posBoardLeft = 44;
+    double posBoardMid = 38.8;
+    double posBoardRight = 31.5;
+    double posBoardY = 55;
 
     //Declaring Servos and Motors
     Servo arm;
@@ -97,9 +104,9 @@ public class blueBackStage extends LinearOpMode {
             .lineToLinearHeading(new Pose2d(-31, 43, Math.toRadians(90)))
             .waitSeconds(0.25)
             .addTemporalMarker(() -> arm.setPosition(armsUp))
-            .lineTo(new Vector2d(-31.5,55.5))
+            .lineTo(new Vector2d(-posBoardRight,posBoardY))
             //deposit
-            .addTemporalMarker(() -> moveSlides(slidesUpLow, 0.825))
+            .addTemporalMarker(() -> moveSlides(slidesUpMiddle, 0.825))
             .waitSeconds(0.25)
             .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
             .waitSeconds(0.15)
@@ -128,9 +135,9 @@ public class blueBackStage extends LinearOpMode {
             .lineToLinearHeading(new Pose2d(-40, 43, Math.toRadians(90)))
             .waitSeconds(0.25)
             .addTemporalMarker(() -> arm.setPosition(armsUp))
-            .lineTo(new Vector2d(-35.5,55))
+            .lineTo(new Vector2d(-posBoardMid,posBoardY))
             //deposit
-            .addTemporalMarker(() -> moveSlides(slidesUpLow, 0.825))
+            .addTemporalMarker(() -> moveSlides(slidesUpMiddle, 0.825))
             .waitSeconds(0.15)
             .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
             .waitSeconds(0.15)
@@ -159,9 +166,9 @@ public class blueBackStage extends LinearOpMode {
                 .lineToLinearHeading(new Pose2d(-44, 43, Math.toRadians(90)))
                 .waitSeconds(0.25)
                 .addTemporalMarker(() -> arm.setPosition(armsUp))
-                .lineTo(new Vector2d(-44,55))
+                .lineTo(new Vector2d(-posBoardLeft,posBoardY))
                 //deposit
-                .addTemporalMarker(() -> moveSlides(slidesUpLow, 0.825))
+                .addTemporalMarker(() -> moveSlides(slidesUpMiddle, 0.825))
                 .waitSeconds(0.25)
                 .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
                 .waitSeconds(0.25)
