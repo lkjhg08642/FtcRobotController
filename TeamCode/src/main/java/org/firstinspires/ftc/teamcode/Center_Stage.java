@@ -9,16 +9,14 @@ import org.opencv.imgproc.Imgproc;
 import org.openftc.easyopencv.OpenCvPipeline;
 
 public class Center_Stage extends OpenCvPipeline {
-    Mat mat = new Mat();
-    Mat returnMat = new Mat();
-    double middleRed;
-    double middleBlue;
-    double rightRed;
-    double leftBlue;
-    Scalar lowBlue;
-    Scalar highBlue;
-    static Rect middleROI;
-    static Rect leftROI;
+    private Mat mat = new Mat();
+    private Mat returnMat = new Mat();
+    private double middleBlue;
+    private double leftBlue;
+    private Scalar lowBlue;
+    private Scalar highBlue;
+    private Rect middleROI;
+    private Rect leftROI;
 
     public Center_Stage(Rect m, Rect l, Scalar lowblue, Scalar highblue) {
         middleROI = m;
