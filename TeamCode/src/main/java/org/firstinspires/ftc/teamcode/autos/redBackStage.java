@@ -89,6 +89,7 @@ public class redBackStage extends LinearOpMode {
         intakeControl.setDirection(Servo.Direction.REVERSE);
 
         //Init Servo Position
+        intakeControl.setPosition(intakeClosed);
         intakeControl.setPosition(intakeDeposit);
 
         //Init Servo Position
