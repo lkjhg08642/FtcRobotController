@@ -279,8 +279,8 @@ public class cc_teleop extends OpMode {
             intakeControl.setPosition(INTAKE_OPEN_POS);
 
 
-        leftBelt.setPower(-gamepad2.right_stick_y);
-        rightBelt.setPower(gamepad2.right_stick_y);
+        leftBelt.setPower(gamepad2.right_stick_y);
+        rightBelt.setPower(-gamepad2.right_stick_y);
 
         // Arm
         if (currentGamepad1.dpad_up && !previousGamepad1.dpad_up) {
@@ -302,7 +302,7 @@ public class cc_teleop extends OpMode {
         else
             stopper.setPosition(0.1);
 
-        if (gamepad1.right_bumper)
+        if (gamepad1.right_bumper && !slidesUp)
             arm.setPosition(ARMS_DOWN_POS);
         else if (!slidesUp)
             arm.setPosition(ARMS_MOVING_POS);
