@@ -54,10 +54,10 @@ public class cc_teleop extends OpMode {
     final double ARMS_DOWN_POS = 0.037;
     final double ARMS_MOVING_POS = 0.02;
     final double ARMS_UP_POS = 0.55;
-    final double SLIDE_HIGH_ENOUGH = 1200;
-    final double SLIDES_UP_LOW_POS = 800;
-    final double SLIDES_UP_MEDIUM_POS = 1170;
-    final double SLIDES_UP_HIGH_POS = 1690;
+    final double SLIDE_HIGH_ENOUGH = 1050; // (same as low), 1200 (old)
+    final double SLIDES_UP_LOW_POS = 1050;
+    final double SLIDES_UP_MEDIUM_POS = 1600; // 1170 (old)
+    final double SLIDES_UP_HIGH_POS = 2100; // 1690 (old), 2125 (highest)
     final double SLIDES_DOWN_POS = 2;
     final double INTAKE_OPEN_POS = 0;
     final double INTAKE_CLOSED_POS = 0.22;
@@ -157,7 +157,7 @@ public class cc_teleop extends OpMode {
                     slidesUp = true;
                     //arm.setPosition(ARMS_MOVING_POS);
                     intakeControl.setPosition(INTAKE_CLOSED_POS);
-                    moveSlides(SLIDE_HIGH_ENOUGH, 1);
+                    moveSlides(SLIDES_UP_LOW_POS, 1);
                     slidesTimer.reset();
                     liftState = LiftState.MOVE_ARMS;
                 } else if (gamepad1.left_bumper) {
@@ -170,13 +170,6 @@ public class cc_teleop extends OpMode {
                 if (upperSlide.getCurrentPosition()>= SLIDE_HIGH_ENOUGH){
                     arm.setPosition(ARMS_UP_POS);
                     armsTimer.reset();
-                    liftState = LiftState.SET_SLIDES_TO_POSITION;
-                }
-                break;
-
-            case SET_SLIDES_TO_POSITION:
-                if (armsTimer.seconds() >= 1) {
-                    moveSlides(SLIDES_UP_LOW_POS, 0.8);
                     liftState = LiftState.INTAKE_MOVING;
                 }
                 break;
@@ -192,14 +185,6 @@ public class cc_teleop extends OpMode {
 
                 if (gamepad2.dpad_down) {
                     intakeControl.setPosition(INTAKE_CLOSED_POS);
-                    liftState = LiftState.SlIDES_HIGH;
-                }
-                break;
-
-            case SlIDES_HIGH:
-                if (lowerSlide.getCurrentPosition() < SLIDE_HIGH_ENOUGH) {
-                    moveSlides(SLIDE_HIGH_ENOUGH, 1);
-                    slidesTimer.reset();
                     liftState = LiftState.MOVE_ARMS_BACK;
                 }
                 break;

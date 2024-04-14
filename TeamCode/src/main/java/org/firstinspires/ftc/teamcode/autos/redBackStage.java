@@ -13,17 +13,6 @@ import org.firstinspires.ftc.teamcode.PropDetection;
 import org.firstinspires.ftc.teamcode.drive.PigeonConfig;
 import org.firstinspires.ftc.teamcode.drive.TwoWheelTrackingLocalizer;
 import org.firstinspires.ftc.teamcode.trajectorysequence.TrajectorySequence;
-import org.opencv.core.Core;
-import org.opencv.core.Mat;
-import org.opencv.core.Point;
-import org.opencv.core.Rect;
-import org.opencv.core.Scalar;
-import org.opencv.imgproc.Imgproc;
-import org.openftc.easyopencv.OpenCvCamera;
-import org.openftc.easyopencv.OpenCvCameraFactory;
-import org.openftc.easyopencv.OpenCvCameraRotation;
-import org.openftc.easyopencv.OpenCvPipeline;
-import org.openftc.easyopencv.OpenCvWebcam;
 
 import java.util.HashMap;
 
@@ -48,9 +37,7 @@ public class redBackStage extends LinearOpMode {
     double armsDown = 0.037;
     double armsMoving = 0;
     double armsUp = 0.55;
-    double slidesUpLow = 510;
-    double slidesUpMiddle = 750;
-    double slidesHighEnough = 1200;
+    double slidesUpLow = 1050;
     double slidesDown = 2;
     double intakeClosed = 0.22;
     double intakeDeposit = 0;
@@ -117,21 +104,18 @@ public class redBackStage extends LinearOpMode {
             .back(3) // 3
             //Deposit step
             .addTemporalMarker(() -> arm.setPosition(armsMoving))
-            .UNSTABLE_addTemporalMarkerOffset(0.75, () -> moveSlides(slidesHighEnough, 0.825))
+            .UNSTABLE_addTemporalMarkerOffset(0.75, () -> moveSlides(slidesUpLow, 0.825))
             .lineToLinearHeading(new Pose2d(31, 43, Math.toRadians(90))) // 30, 43
             .forward(2)
             .waitSeconds(0.25)
             .addTemporalMarker(() -> arm.setPosition(armsUp))
             .lineTo(new Vector2d(posBoardLeft,posBoardY)) // 30, 53
             //deposit
-            .addTemporalMarker(() -> moveSlides(slidesUpMiddle, 0.825))
             .waitSeconds(0.25)
             .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
             .waitSeconds(0.25)
             .back(3)
             .addTemporalMarker(() -> intakeControl.setPosition(intakeClosed))
-            .addTemporalMarker(() -> moveSlides(slidesHighEnough, 0.825))
-            .waitSeconds(0.25)
             //park
             .UNSTABLE_addDisplacementMarkerOffset(0.5, () -> arm.setPosition(armsMoving))
             .back(4)
@@ -149,21 +133,18 @@ public class redBackStage extends LinearOpMode {
             .back(4)
             //Moving to deposit
             .addTemporalMarker(() -> arm.setPosition(armsMoving))
-            .UNSTABLE_addTemporalMarkerOffset(0.65, () -> moveSlides(slidesHighEnough, 0.825))
+            .UNSTABLE_addTemporalMarkerOffset(0.65, () -> moveSlides(slidesUpLow, 0.825))
             .lineToLinearHeading(new Pose2d(36, 43, Math.toRadians(90)))
             .forward(2)
             .waitSeconds(0.25)
             .addTemporalMarker(() -> arm.setPosition(armsUp))
             .lineTo(new Vector2d(posBoardMid,posBoardY))
             //deposit
-            .addTemporalMarker(() -> moveSlides(slidesUpMiddle, 0.825))
             .waitSeconds(0.25)
             .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
             .waitSeconds(0.15)
             .back(2.5)
             .addTemporalMarker(() -> intakeControl.setPosition(intakeClosed))
-            .addTemporalMarker(() -> moveSlides(slidesHighEnough, 0.825))
-            .waitSeconds(0.25)
             //park
             .UNSTABLE_addDisplacementMarkerOffset(0.5, () -> arm.setPosition(armsMoving))
             .back(4)
@@ -181,21 +162,18 @@ public class redBackStage extends LinearOpMode {
             .back(7.5)
             //Deposit step
             .addTemporalMarker(() -> arm.setPosition(armsMoving))
-            .UNSTABLE_addTemporalMarkerOffset(0.5, () -> moveSlides(slidesHighEnough, 0.825))
+            .UNSTABLE_addTemporalMarkerOffset(0.5, () -> moveSlides(slidesUpLow, 0.825))
             .lineToLinearHeading(new Pose2d(40.25, 43, Math.toRadians(90)))
             .forward(2)
             .waitSeconds(0.25)
             .addTemporalMarker(() -> arm.setPosition(armsUp))
             .lineTo(new Vector2d(posBoardRight,posBoardY))
             //deposit
-            .addTemporalMarker(() -> moveSlides(slidesUpMiddle, 0.825))
             .waitSeconds(0.25)
             .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
             .waitSeconds(0.25)
             .back(2.5)
             .addTemporalMarker(() -> intakeControl.setPosition(intakeClosed))
-            .addTemporalMarker(() -> moveSlides(slidesHighEnough, 0.825))
-            .waitSeconds(0.25)
             //park
             .UNSTABLE_addDisplacementMarkerOffset(0.5, () -> arm.setPosition(armsMoving))
             .back(4)
