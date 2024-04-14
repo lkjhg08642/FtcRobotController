@@ -28,15 +28,15 @@ public class blueBackStage extends LinearOpMode {
 
     double armsDown = 0.037;
     double armsMoving = 0;
-    double armsUp = 0.55;
-    double slidesUpLow = 1050; // 750
+    double armsUp = 0.43;
+    double slidesUpLow = 1100; // 750
     double slidesDown = 2;
     double intakeClosed = 0.22;
     double intakeDeposit = 0;
 
     // road runner/april tag variables
     double posBoardLeft = 44;
-    double posBoardMid = 38.8;
+    double posBoardMid = 37;
     double posBoardRight = 31.5;
     double posBoardY = 55;
 
@@ -86,6 +86,7 @@ public class blueBackStage extends LinearOpMode {
         intakeControl.setDirection(Servo.Direction.REVERSE);
 
         //Init Servo Position
+        intakeControl.setPosition(intakeClosed);
         intakeControl.setPosition(intakeDeposit);
 
 
@@ -102,11 +103,11 @@ public class blueBackStage extends LinearOpMode {
             //Deposit step
             .UNSTABLE_addTemporalMarkerOffset(0.75, () -> moveSlides(slidesUpLow, 0.825))
             .lineToLinearHeading(new Pose2d(-31, 43, Math.toRadians(90)))
-            .waitSeconds(0.25)
+            .waitSeconds(0.15)
             .addTemporalMarker(() -> arm.setPosition(armsUp))
             .lineTo(new Vector2d(-posBoardRight,posBoardY))
             //deposit
-            .waitSeconds(0.25)
+            .waitSeconds(0.15)
             .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
             .waitSeconds(0.15)
             .back(2.5)
@@ -130,7 +131,7 @@ public class blueBackStage extends LinearOpMode {
             .addTemporalMarker(() -> arm.setPosition(armsMoving))
             .UNSTABLE_addTemporalMarkerOffset(0.75, () -> moveSlides(slidesUpLow, 0.825))
             .lineToLinearHeading(new Pose2d(-40, 43, Math.toRadians(90)))
-            .waitSeconds(0.25)
+            .waitSeconds(0.15)
             .addTemporalMarker(() -> arm.setPosition(armsUp))
             .lineTo(new Vector2d(-posBoardMid,posBoardY))
             //deposit
@@ -158,13 +159,13 @@ public class blueBackStage extends LinearOpMode {
                 .addTemporalMarker(() -> arm.setPosition(armsMoving))
                 .UNSTABLE_addTemporalMarkerOffset(0.75, () -> moveSlides(slidesUpLow, 0.825))
                 .lineToLinearHeading(new Pose2d(-44, 43, Math.toRadians(90)))
-                .waitSeconds(0.25)
+                .waitSeconds(0.15)
                 .addTemporalMarker(() -> arm.setPosition(armsUp))
                 .lineTo(new Vector2d(-posBoardLeft,posBoardY))
                 //deposit
-                .waitSeconds(0.25)
+                .waitSeconds(0.15)
                 .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
-                .waitSeconds(0.25)
+                .waitSeconds(0.15)
                 .back(2.5)
                 .addTemporalMarker(() -> intakeControl.setPosition(intakeClosed))
                 //park
