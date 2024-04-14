@@ -23,6 +23,9 @@ public class blueBackStage extends LinearOpMode {
     HashMap<int[], String> coords;
     PropDetection detection;
 
+    String outerLocation = "Left";
+
+
     double armsDown = 0.037;
     double armsMoving = 0;
     double armsUp = 0.55;
