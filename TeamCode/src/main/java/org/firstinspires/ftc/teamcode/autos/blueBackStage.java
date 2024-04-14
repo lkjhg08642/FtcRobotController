@@ -25,8 +25,8 @@ public class blueBackStage extends LinearOpMode {
 
     double armsDown = 0.037;
     double armsMoving = 0;
-    double armsUp = 0.55;
-    double slidesUpLow = 1050; // 750
+    double armsUp = 0.43;
+    double slidesUpLow = 1100; // 750
     double slidesDown = 2;
     double intakeClosed = 0.22;
     double intakeDeposit = 0;
