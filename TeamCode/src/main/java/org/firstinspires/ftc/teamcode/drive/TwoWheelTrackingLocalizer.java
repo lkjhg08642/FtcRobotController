@@ -47,9 +47,10 @@ public class TwoWheelTrackingLocalizer extends TwoTrackingWheelLocalizer {
     // Parallel/Perpendicular to the forward axis
     // Parallel wheel is parallel to the forward axis
     // Perpendicular is perpendicular to the forward axis
-    private Encoder parallelEncoder, perpendicularEncoder;
+    private final Encoder parallelEncoder;
+    private final Encoder perpendicularEncoder;
 
-    private PigeonConfig drive;
+    private final PigeonConfig drive;
 
     public static double X_MULTIPLIER = 60 / 59.856284727632; // Multiplier in the X direction
     public static double Y_MULTIPLIER = 60 / 60.03307199921476;

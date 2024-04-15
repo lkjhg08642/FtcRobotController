@@ -1,8 +1,9 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.testingPrograms;
 
 import android.util.Size;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.BuiltinCameraDirection;
@@ -29,6 +30,7 @@ import java.util.Arrays;
 import java.util.List;
 
 @Autonomous (name = "baseAuto")
+@Disabled
 public class cameraDetectionAuto extends LinearOpMode {
     private VisionPortal visionPortal;
     Center_Stage pipeline;

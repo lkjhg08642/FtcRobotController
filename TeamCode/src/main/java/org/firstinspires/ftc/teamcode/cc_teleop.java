@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode;
 
 import android.util.Size;
 
+import com.arcrobotics.ftclib.controller.wpilibcontroller.SimpleMotorFeedforward;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
@@ -26,33 +27,49 @@ import java.util.List;
 
 @TeleOp(name = "wow teleop")
 public class cc_teleop extends OpMode {
-    //Setting Lift States
+    // Setting Lift States
     public enum LiftState {
         LIFT_SLIDES,
         MOVE_ARMS,
+        SET_SLIDES_TO_POSITION,
         INTAKE_MOVING,
         MOVE_ARMS_BACK,
+        SlIDES_HIGH,
         LOWER_SLIDES,
-        INTAKE_DOWN
+        INTAKE_DOWN,
+        INTAKING
     }
 
     LiftState liftState = LiftState.LIFT_SLIDES;
 
-    //Declaring Variables
-    double armsDown = 0.1;
-    double armsMoving = 0;
-    double armsUp = 0.35;
-    double slidesUpLow = 1510;
-    double slidesUpMedium = 670;
-    double slidesDown = 2;
-    double slideLocation = 0;
-    double intakeOpen = 0.2575;
-    double intakeClosed = 0.53;
-    double intakeDeposit = 0;
+    PropDetection detections;
+    String model = "ground_pixel_v2.tflite";
+
+    double kV = 0.0175;
+    double kA = 0.0015;
+    double kS = 0;
+    SimpleMotorFeedforward feedforward = new SimpleMotorFeedforward(kS, kV, kA);
+
+    // Declaring Constants
+    final double ARMS_DOWN_POS = 0.037;
+    final double ARMS_MOVING_POS = 0.02;
+    final double ARMS_UP_POS = 0.43;
+    final double SLIDES_UP_LOW_POS = 1100;
+    final double SLIDES_UP_MEDIUM_POS = 1600; // 1170 (old)
+    final double SLIDES_UP_HIGH_POS = 2100; // 1690 (old), 2125 (highest)
+    final double SLIDES_DOWN_POS = 2;
+    final double INTAKE_OPEN_POS = 0;
+    final double INTAKE_CLOSED_POS = 0.22;
+    final double SLIDES_MOVE_OFFSET = 500;
+    final double MOVE_ARMS_BACK_TIME = 0.5;
+    final double LOWER_SLIDES_TIME = 0.25;
+    final double ANGLE_THRESHOLD = 15;
+
+    // Declaring Variables
     boolean close = false;
-    boolean lifterUp = false;
-    boolean armUp = true;
+    boolean armUp = false;
     boolean depositing = false;
+    boolean slidesUp = false;
 
     ElapsedTime slidesTimer = new ElapsedTime();
     ElapsedTime armsTimer = new ElapsedTime();
@@ -60,16 +77,16 @@ public class cc_teleop extends OpMode {
     Gamepad currentGamepad1 = new Gamepad();
     Gamepad previousGamepad1 = new Gamepad();
 
-    //April Tag Stuff
+    // April Tag Stuff
     private VisionPortal visionPortal;
-    private static final boolean USE_WEBCAM = true;  // true for webcam, false for phone camera
+    private static final boolean USE_WEBCAM = true; // true for webcam, false for phone camera
     private AprilTagProcessor aprilTag;
 
-    //Declaring Servos and Motors
+    // Declaring Servos and Motors
     Servo arm;
-    CRServo intaker;
+    CRServo leftBelt;
+    CRServo rightBelt;
     Servo intakeControl;
-    Servo magnetLifter;
     Servo stopper;
 
     DcMotorEx topLeft;
@@ -78,14 +95,14 @@ public class cc_teleop extends OpMode {
     DcMotorEx bottomRight;
     DcMotorEx lowerSlide;
     DcMotorEx upperSlide;
-    DcMotorEx winch;
-
-    //DistanceSensor colorSensor;
 
     public void init() {
         slidesTimer.reset();
 
-        //Configuring Motors
+        initAprilTag();
+        detections = new PropDetection(model, hardwareMap.get(WebcamName.class, "webcam 2"), "pixel");
+
+        // Configuring Motors
         topLeft = hardwareMap.get(DcMotorEx.class, "topLeft");
         bottomLeft = hardwareMap.get(DcMotorEx.class, "bottomLeft");
         topRight = hardwareMap.get(DcMotorEx.class, "topRight");
@@ -93,8 +110,6 @@ public class cc_teleop extends OpMode {
 
         upperSlide = hardwareMap.get(DcMotorEx.class, "upperSlide");
         lowerSlide = hardwareMap.get(DcMotorEx.class, "lowerSlide");
-
-        winch = hardwareMap.get(DcMotorEx.class, "winch");
 
 
         topLeft.setDirection(DcMotor.Direction.REVERSE);
@@ -107,77 +122,83 @@ public class cc_teleop extends OpMode {
         lowerSlide.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         DcMotor[] allMotors;
-        allMotors = new DcMotor[]{topLeft, topRight, bottomRight, bottomLeft, upperSlide, lowerSlide, winch};
+        allMotors = new DcMotor[]{topLeft, topRight, bottomRight, bottomLeft, upperSlide, lowerSlide};
         for (DcMotor motor : allMotors) {
             motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         }
 
-        //Configuring Servos
+        // Configuring Servos
         arm = hardwareMap.servo.get("arm");
-        intaker = hardwareMap.crservo.get("intaker");
+        leftBelt = hardwareMap.crservo.get("leftBelt");
+        rightBelt = hardwareMap.crservo.get("rightBelt");
+
         intakeControl = hardwareMap.servo.get("intakeControl");
-        magnetLifter = hardwareMap.servo.get("magnetLifter");
-        stopper = hardwareMap.servo.get("stopper");
+        stopper = hardwareMap.servo.get("launcher");
 
-        //Init Servo Position
-        arm.setPosition(armsUp);
-        intakeControl.setPosition(intakeDeposit);
-        magnetLifter.setPosition(0);
+        intakeControl.setDirection(Servo.Direction.REVERSE);
+
+        // Init Servo Position
+        arm.setPosition(ARMS_MOVING_POS);
+        intakeControl.setPosition(INTAKE_OPEN_POS);
         stopper.setPosition(0.1);
-
-        //colorSensor = hardwareMap.get(DistanceSensor.class, "colorSensor");
-        //initAprilTag();
     }
 
     public void loop() {
 
-        //Copying previous gamepad inputs
+        // Copying previous gamepad inputs
         previousGamepad1.copy(currentGamepad1);
         currentGamepad1.copy(gamepad1);
 
-        //Automated Outtaking
+        // Automated Outtaking
         switch (liftState) {
             case LIFT_SLIDES:
-//                if (gamepad2.square) slideLocation = slidesUpLow;
-//                else if (gamepad2.triangle) slideLocation = slidesUpMedium;
                 if (gamepad2.dpad_up) {
-                    depositing = true;
-                    arm.setPosition(armsMoving);
-                    intakeControl.setPosition(intakeClosed);
-                    moveSlides(slidesUpLow, 1);
+                    slidesUp = true;
+                    //arm.setPosition(ARMS_MOVING_POS);
+                    intakeControl.setPosition(INTAKE_CLOSED_POS);
+                    moveSlides(SLIDES_UP_LOW_POS, 1);
                     slidesTimer.reset();
                     liftState = LiftState.MOVE_ARMS;
+                } else if (gamepad1.left_bumper) {
+                    liftState = LiftState.INTAKING;
                 }
                 break;
 
             case MOVE_ARMS:
-                if (slidesTimer.seconds() >= 1) {
-                    arm.setPosition(armsUp);
+                //if (slidesTimer.seconds() >= 2) {
+                if (upperSlide.getCurrentPosition()>= SLIDES_UP_LOW_POS){
+                    arm.setPosition(ARMS_UP_POS);
+                    armsTimer.reset();
                     liftState = LiftState.INTAKE_MOVING;
                 }
                 break;
 
             case INTAKE_MOVING:
-                moveSlides(slidesUpLow + gamepad2.left_trigger * 210 + gamepad2.right_trigger * 210, 0.6);
+                if (gamepad2.left_bumper)
+                    moveSlides(SLIDES_UP_MEDIUM_POS + (-gamepad2.left_stick_y) * SLIDES_MOVE_OFFSET, 0.6);
+                else if (gamepad2.right_bumper)
+                    moveSlides(SLIDES_UP_HIGH_POS, 0.6);
+                else
+                    moveSlides(SLIDES_UP_LOW_POS + (-gamepad2.left_stick_y) * SLIDES_MOVE_OFFSET, 0.6);
+                //moveSlides(SLIDES_UP_LOW_POS + gamepad2.left_trigger * SLIDES_MOVE_OFFSET + gamepad2.right_trigger * SLIDES_MOVE_OFFSET, 0.6);
 
                 if (gamepad2.dpad_down) {
-                    intakeControl.setPosition(intakeClosed);
-                    slidesTimer.reset();
+                    intakeControl.setPosition(INTAKE_CLOSED_POS);
                     liftState = LiftState.MOVE_ARMS_BACK;
                 }
                 break;
 
             case MOVE_ARMS_BACK:
-                if (slidesTimer.seconds() >= 0.35) {
-                    arm.setPosition(armsMoving);
+                if (slidesTimer.seconds() >= MOVE_ARMS_BACK_TIME) {
+                    arm.setPosition(ARMS_MOVING_POS);
                     armsTimer.reset();
                     liftState = LiftState.LOWER_SLIDES;
                 }
                 break;
 
             case LOWER_SLIDES:
-                if (armsTimer.seconds() >= 0.5) {
-                    moveSlides(slidesDown, 1);
+                if (armsTimer.seconds() >= LOWER_SLIDES_TIME) {
+                    moveSlides(SLIDES_DOWN_POS, 1);
                     slidesTimer.reset();
                     liftState = LiftState.INTAKE_DOWN;
                 }
@@ -185,89 +206,93 @@ public class cc_teleop extends OpMode {
 
             case INTAKE_DOWN:
                 if (slidesTimer.seconds() >= 1) {
-                    //arm.setPosition(armsDown);
-                    intakeControl.setPosition(intakeOpen);
-                    depositing = false;
+                    intakeControl.setPosition(INTAKE_OPEN_POS);
+                    slidesUp = false;
                     liftState = LiftState.LIFT_SLIDES;
                 }
-
                 break;
 
+            case INTAKING:
+                if (detections.xLocation() < 320) {
+                    while (detections.xLocation() < 310 && detections.xLocation() != 800) {
+                        strafeMotors(-12, 0.125);
+                    }
+                    gamepad1.rumble(50);
+                    gamepad2.rumble(50);
+                } else if (detections.xLocation() > 320) {
+                    while (detections.xLocation() > 340 && detections.xLocation() != 800) {
+                        strafeMotors(12, 0.125);
+                    }
+                    gamepad1.rumble(50);
+                    gamepad2.rumble(50);
+                }
+                strafeMotors(0, 0);
+                liftState = LiftState.LIFT_SLIDES;
+                break;
         }
-        // small optimization, instead of repeating ourselves in each
-        // lift state case besides LIFT_START for the cancel action,
-        // it's just handled here
-        //Driver Controls
 
-        if (gamepad1.left_bumper) {
-            //Micro Controls
+        // Driver Controls
+        if (gamepad1.left_trigger > 0) {
+            // Micro Controls
             topRight.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x) * 0.2);
             topLeft.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x) * 0.2);
             bottomLeft.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x - gamepad1.left_stick_x) * 0.2);
             bottomRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x) * 0.2);
-        }
-
-        else {
-            //Regular Speed
+        } else {
+            // Regular Speed
             topRight.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x));
             topLeft.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x));
             bottomLeft.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x - gamepad1.left_stick_x));
             bottomRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x));
         }
 
-        if (isNotAngled() && !close/*colorSensor.getDistance(DistanceUnit.CM) <= 1 && !pixelIntaked*/) {
-            gamepad1.rumble(100);
-            //gamepad2.rumble(500);
-            close = true;
-            //pixelIntaked = true;
+        try {
+            if (isNotAngled() && !close) {
+                gamepad1.rumble(50);
+                close = true;
+            } else
+                close = false;
+        } catch (Exception e) {
+            telemetry.addLine("April Tags had an accident");
+        }
+
+        // Intake Outtake
+        if (gamepad2.circle)
+            intakeControl.setPosition(INTAKE_CLOSED_POS);
+        if (gamepad2.cross)
+            intakeControl.setPosition(INTAKE_OPEN_POS);
+
+
+        leftBelt.setPower(gamepad2.right_stick_y);
+        rightBelt.setPower(-gamepad2.right_stick_y);
+
+        // Arm
+        if (currentGamepad1.dpad_up && !previousGamepad1.dpad_up) {
+            armUp = !armUp;
+            depositing = false;
         }
         else
-            close = false;
+            depositing = true;
 
-        //Intake Outtake
-        if (gamepad2.circle) {
-            intakeControl.setPosition(intakeClosed);
-        }
-        //only run when depositing
-        if (gamepad2.cross) {
-            intakeControl.setPosition(intakeDeposit);
-        }
-        //Only for driver related errors
-        if (gamepad2.square)
-            intakeControl.setPosition(intakeOpen);
-
-        intaker.setPower(-gamepad2.left_stick_y);
-
-        //Arm
-        if (currentGamepad1.right_bumper && !previousGamepad1.right_bumper)
-            armUp = !armUp;
 
         if (armUp && !depositing)
-            arm.setPosition(armsMoving);
+            moveSlides(1300, 0.8);
         else if (!depositing)
-            arm.setPosition(armsDown);
+            moveSlides(100, 0.8); // 330 0.7
 
-        //Lifter
-        if (gamepad2.share) {
-            magnetLifter.setPosition(0.33);
-            lifterUp = true;
-        }
 
-        else if (gamepad2.options)
-            magnetLifter.setPosition(0);
-
-        if (lifterUp)
-            winch.setPower((gamepad2.right_stick_y));
-
-        if(gamepad1.touchpad)
+        if (gamepad1.touchpad)
             stopper.setPosition(0.3);
         else
             stopper.setPosition(0.1);
 
-        if (gamepad1.square) magnetLifter.setPosition(magnetLifter.getPosition() + 0.0025);
-        else if (gamepad1.circle) magnetLifter.setPosition(magnetLifter.getPosition() - 0.0025);
+        if (gamepad1.right_bumper && !slidesUp)
+            arm.setPosition(ARMS_DOWN_POS);
+        else if (!slidesUp)
+            arm.setPosition(ARMS_MOVING_POS);
 
-        telemetry.addData("magnet servo pos", magnetLifter.getPosition());
+
+
         telemetry.addData("lift state", liftState);
         telemetry.addData("slideEncoder value", lowerSlide.getCurrentPosition());
         telemetry.update();
@@ -282,6 +307,13 @@ public class cc_teleop extends OpMode {
         lowerSlide.setPower(power);
     }
 
+    public void strafeMotors(double vel, double accel) {
+        double power = feedforward.calculate(vel, accel);
+        topLeft.setPower(-power);
+        bottomLeft.setPower(power);
+        topRight.setPower(power);
+        bottomRight.setPower(-power);
+    }
 
     public void resetMotorBehavior() {
         upperSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
@@ -289,7 +321,7 @@ public class cc_teleop extends OpMode {
     }
 
     private void initAprilTag() {
-        //Create the AprilTag processor.
+        // Create the AprilTag processor.
         aprilTag = new AprilTagProcessor.Builder()
                 .setDrawAxes(true)
                 .setDrawCubeProjection(true)
@@ -297,14 +329,7 @@ public class cc_teleop extends OpMode {
                 .setTagFamily(AprilTagProcessor.TagFamily.TAG_36h11)
                 .setTagLibrary(AprilTagGameDatabase.getCenterStageTagLibrary())
                 .setOutputUnits(DistanceUnit.INCH, AngleUnit.DEGREES)
-
-                // == CAMERA CALIBRATION ==
-                // If you do not manually specify calibration parameters, the SDK will attempt
-                // to load a predefined calibration for your camera.
                 .setLensIntrinsics(814.854, 814.854, 330.682, 231.162)
-
-                // ... these parameters are fx, fy, cx, cy.
-
                 .build();
 
         // Create the vision portal by using a builder.
@@ -321,10 +346,10 @@ public class cc_teleop extends OpMode {
         builder.setCameraResolution(new Size(640, 480));
 
         // Enable the RC preview (LiveView).  Set "false" to omit camera monitoring.
-        builder.enableLiveView(true);
+        builder.enableLiveView(false);
 
         // Set the stream format; MJPEG uses less bandwidth than default YUY2.
-        //builder.setStreamFormat(VisionPortal.StreamFormat.YUY2);
+        // builder.setStreamFormat(VisionPortal.StreamFormat.YUY2);
 
         // Choose whether or not LiveView stops if no processors are enabled.
         // If set "true", monitor shows solid orange screen if no processors enabled.
@@ -343,19 +368,18 @@ public class cc_teleop extends OpMode {
 
     private boolean isNotAngled() {
 
-        //List<AprilTagDetection> currentDetections = aprilTag.getDetections();
-        //telemetry.addData("# AprilTags Detected", currentDetections.size());
-        //double total = 0;
+        List<AprilTagDetection> currentDetections = aprilTag.getDetections();
+        telemetry.addData("# AprilTags Detected", currentDetections.size());
+        double total = 0;
         // Step through the list of detections and display info for each one.
-        //for (AprilTagDetection detection : currentDetections) {
-//            telemetry.addLine(String.format("\n==== Centered (ID %d)", detection.id));
-//            telemetry.addLine(String.format("\n==== (ID %d) %s", detection.id, detection.metadata.name));
-//            telemetry.addLine(String.format("XYZ %6.1f %6.1f %6.1f  (inch)", detection.ftcPose.x, detection.ftcPose.y, detection.ftcPose.z));
-//            telemetry.addLine(String.format("PRY %6.1f %6.1f %6.1f  (deg)", detection.ftcPose.pitch, detection.ftcPose.roll, detection.ftcPose.yaw));
-//            telemetry.addLine(String.format("RBE %6.1f %6.1f %6.1f  (inch, deg, deg)", detection.ftcPose.range, detection.ftcPose.bearing, detection.ftcPose.elevation));
-        //    total += Math.abs(detection.ftcPose.yaw);
-        //}   // end for() loop
-        //if (total / currentDetections.size() <= 15) return true;
-        return false;
+        for (AprilTagDetection detection : currentDetections) {
+            telemetry.addLine(String.format("\n==== Centered (ID %d)", detection.id));
+            telemetry.addLine(String.format("\n==== (ID %d) %s", detection.id, detection.metadata.name));
+            telemetry.addLine(String.format("XYZ %6.1f %6.1f %6.1f  (inch)", detection.ftcPose.x, detection.ftcPose.y, detection.ftcPose.z));
+            telemetry.addLine(String.format("PRY %6.1f %6.1f %6.1f  (deg)", detection.ftcPose.pitch, detection.ftcPose.roll, detection.ftcPose.yaw));
+            telemetry.addLine(String.format("RBE %6.1f %6.1f %6.1f  (inch, deg, deg)", detection.ftcPose.range, detection.ftcPose.bearing, detection.ftcPose.elevation));
+            total += Math.abs(detection.ftcPose.yaw);
+        } // end for() loop
+        return total / currentDetections.size() <= ANGLE_THRESHOLD;
     }
 }

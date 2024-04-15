@@ -1,7 +1,8 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.testingPrograms;
 
 import android.util.Size;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
@@ -23,6 +24,7 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 import java.util.List;
 
 @TeleOp(name = "fun")
+@Disabled
 public class teleop3 extends OpMode {
     //Setting Lift States
     public enum LiftState {
@@ -124,7 +126,7 @@ public class teleop3 extends OpMode {
         stopper.setPosition(0.1);
 
         //colorSensor = hardwareMap.get(DistanceSensor.class, "colorSensor");
-        initAprilTag();
+        // initAprilTag();
     }
 
     public void loop() {
@@ -213,14 +215,14 @@ public class teleop3 extends OpMode {
             bottomRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x));
         }
 
-        if (isNotAngled() && !close/*colorSensor.getDistance(DistanceUnit.CM) <= 1 && !pixelIntaked*/) {
-            gamepad1.rumble(100);
-            //gamepad2.rumble(500);
-            close = true;
-            //pixelIntaked = true;
-        }
-        else
-            close = false;
+//        if (isNotAngled() && !close/*colorSensor.getDistance(DistanceUnit.CM) <= 1 && !pixelIntaked*/) {
+//            gamepad1.rumble(100);
+//            //gamepad2.rumble(500);
+//            close = true;
+//            //pixelIntaked = true;
+//        }
+//        else
+//            close = false;
 
         //Intake Outtake
         if (gamepad1.circle) {
@@ -239,6 +241,11 @@ public class teleop3 extends OpMode {
                 intaker.setPower(1);
             if (gamepad1.right_stick_button)
                 intaker.setPower(-1);
+
+            if (upperSlide.getCurrentPosition() >= 0 && upperSlide.getCurrentPosition() <= 1000) {
+                upperSlide.setPower(-gamepad1.left_stick_y * 0.75);
+                lowerSlide.setPower(-gamepad1.left_stick_y * 0.75);
+            }
         }
 
         //Arm
@@ -360,7 +367,6 @@ public class teleop3 extends OpMode {
 //            telemetry.addLine(String.format("RBE %6.1f %6.1f %6.1f  (inch, deg, deg)", detection.ftcPose.range, detection.ftcPose.bearing, detection.ftcPose.elevation));
             total += Math.abs(detection.ftcPose.yaw);
         }   // end for() loop
-        if (total / currentDetections.size() <= 5) return true;
-        return false;
+        return total / currentDetections.size() <= 5;
     }
 }
