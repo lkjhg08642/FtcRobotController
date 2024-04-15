@@ -15,6 +15,8 @@ public class CC_Pipeline extends OpenCvPipeline {
     String outerLocation;
     final Rect middleROI;
     final Rect outerROI;
+    final Scalar lowColor;
+    final Scalar highColor;
 
     public enum Location {
         Left,
@@ -22,10 +24,13 @@ public class CC_Pipeline extends OpenCvPipeline {
         Right
     }
 
-    public CC_Pipeline(String l, Rect middle, Rect outer) {
+    public CC_Pipeline(String l, Rect middle, Rect outer, Scalar lColor, Scalar hColor) {
         outerLocation = l;
         middleROI = middle;
         outerROI = outer;
+        lowColor = lColor;
+        highColor = hColor;
+
     }
 
     public Location location;
@@ -33,17 +38,15 @@ public class CC_Pipeline extends OpenCvPipeline {
     public Mat processFrame(Mat orgInput) {
         Mat input = new Mat();
         Core.flip(orgInput, input, 0);
-        Scalar lowBlue = new Scalar(0, 0, 80);
-        Scalar highBlue = new Scalar(85, 115, 255);
         Scalar COLOR = new Scalar(100,100,100);
 
         Imgproc.cvtColor(input, mat, Imgproc.COLOR_RGBA2RGB);
 
-        Core.inRange(mat, lowBlue, highBlue, returnMat);
+        Core.inRange(mat, lowColor, highColor, returnMat);
         Mat subMatMiddleBlue = returnMat.submat(middleROI);
         middleValue = (Core.sumElems(subMatMiddleBlue).val[0] / middleROI.area() / 255) * 100;
 
-        Core.inRange(mat, lowBlue, highBlue, returnMat);
+        Core.inRange(mat, lowColor, highColor, returnMat);
         Mat subMatLeftBlue = returnMat.submat(outerROI);
         outerValue = (Core.sumElems(subMatLeftBlue).val[0] / outerROI.area() / 255) * 100;
 

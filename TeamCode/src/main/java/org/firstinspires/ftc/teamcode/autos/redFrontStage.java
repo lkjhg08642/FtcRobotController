@@ -41,7 +41,7 @@ public class redFrontStage extends LinearOpMode {
     double armsUp = 0.43;
     double slidesUpLow = 1100;
     double slidesDown = 2;
-    double intakeClosed = 0.22;
+    double intakeClosed = 0.44;
     double intakeDeposit = 0;
 
     int id = 0;
@@ -92,10 +92,7 @@ public class redFrontStage extends LinearOpMode {
         arm = hardwareMap.servo.get("arm");
         intakeControl = hardwareMap.servo.get("intakeControl");
 
-        intakeControl.setDirection(Servo.Direction.REVERSE);
-
         //Init Servo Position
-        intakeControl.setPosition(intakeClosed);
         intakeControl.setPosition(intakeDeposit);
 
         Pose2d startingPosition = new Pose2d(63.2,-40, Math.toRadians(180));
@@ -207,8 +204,6 @@ public class redFrontStage extends LinearOpMode {
                 .strafeTo(new Vector2d(13.5,49.25))
                 .forward(4)
                 .build();
-
-
 
 
         waitForStart();

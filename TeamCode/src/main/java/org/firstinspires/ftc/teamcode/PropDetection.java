@@ -108,7 +108,7 @@ public class PropDetection extends LinearOpMode {
             double x = (recognition.getLeft() + recognition.getRight()) / 2 ;
             double y = (recognition.getTop()  + recognition.getBottom()) / 2 ;
             for (int[] coordinate : positions.keySet()) {
-                if ((coordinate[0] - 30 <= x && x <= coordinate[0] + 30) || (coordinate[1] - 30 <= y && y <= coordinate[1] + 30)) {
+                if ((coordinate[0] - 50 <= x && x <= coordinate[0] + 50) && (coordinate[1] - 50 <= y && y <= coordinate[1] + 50)) {
                     return positions.get(coordinate);
                 }
             }

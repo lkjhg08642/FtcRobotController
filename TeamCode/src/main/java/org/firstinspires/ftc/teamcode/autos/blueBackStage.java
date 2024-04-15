@@ -9,10 +9,15 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
+import org.opencv.core.Scalar;
+import org.firstinspires.ftc.teamcode.CC_Pipeline;
+import org.firstinspires.ftc.teamcode.OpenCVInit;
 import org.firstinspires.ftc.teamcode.PropDetection;
 import org.firstinspires.ftc.teamcode.drive.PigeonConfig;
 import org.firstinspires.ftc.teamcode.drive.TwoWheelTrackingLocalizer;
 import org.firstinspires.ftc.teamcode.trajectorysequence.TrajectorySequence;
+import org.opencv.core.Point;
+import org.opencv.core.Rect;
 
 import java.util.HashMap;
 
@@ -25,13 +30,16 @@ public class blueBackStage extends LinearOpMode {
 
     String outerLocation = "Left";
 
+    CC_Pipeline stuff;
+    OpenCVInit newCamera;
+
 
     double armsDown = 0.037;
     double armsMoving = 0;
     double armsUp = 0.43;
     double slidesUpLow = 1100; // 750
     double slidesDown = 2;
-    double intakeClosed = 0.22;
+    double intakeClosed = 0.44;
     double intakeDeposit = 0;
 
     // road runner/april tag variables
@@ -54,10 +62,17 @@ public class blueBackStage extends LinearOpMode {
 
         coords = new HashMap<>();
 
-        coords.put(new int[]{200, 150}, "middle");
+        coords.put(new int[]{150, 150}, "middle");
         coords.put(new int[]{500, 130}, "left");
 
         detection = new PropDetection(model, coords, hardwareMap.get(WebcamName.class, "webcam"));
+        //stuff = new CC_Pipeline("left",
+//                                new Rect(new Point(73, 145), new Point(108, 185)),
+//                                new Rect(new Point(245, 150), new Point(280, 190)),
+//                                new Scalar(0, 0, 80),
+//                                new Scalar(85, 115, 255));
+        //newCamera = new OpenCVInit(stuff);
+        //CC_Pipeline.Location location = stuff.location;
 
 
         PigeonConfig drive = new PigeonConfig(hardwareMap);
@@ -83,10 +98,8 @@ public class blueBackStage extends LinearOpMode {
         //Configuring Servos
         arm = hardwareMap.servo.get("arm");
         intakeControl = hardwareMap.servo.get("intakeControl");
-        intakeControl.setDirection(Servo.Direction.REVERSE);
 
         //Init Servo Position
-        intakeControl.setPosition(intakeClosed);
         intakeControl.setPosition(intakeDeposit);
 
 
@@ -176,12 +189,10 @@ public class blueBackStage extends LinearOpMode {
                 .forward(10)
                 .build();
 
-
-
         waitForStart();
         if (opModeIsActive()) {
             String location = detection.locationOfProp();
-            telemetry.addLine(String.format("detected: %s", location));
+            telemetry.addData("location", location);
             telemetry.update();
             if (location != null && location.equals("left")) {
                 drive.followTrajectorySequence(left);

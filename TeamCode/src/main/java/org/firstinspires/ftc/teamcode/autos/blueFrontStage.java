@@ -29,7 +29,7 @@ public class blueFrontStage extends LinearOpMode {
     double armsUp = 0.43;
     double slidesUpLow = 1100;
     double slidesDown = 2;
-    double intakeClosed = 0.22;
+    double intakeClosed = 0.44;
     double intakeDeposit = 0;
 
     // road runner/april tag variables
@@ -58,8 +58,8 @@ public class blueFrontStage extends LinearOpMode {
 
         coords = new HashMap<>();
 
-        coords.put(new int[]{385, 140}, "right"); // 385, 155
-        coords.put(new int[]{50, 130}, "middle"); // 80, 135
+        coords.put(new int[]{385, 140}, "middle"); // 385, 155
+        coords.put(new int[]{50, 130}, "right"); // 80, 135
 
         detection = new PropDetection(model, coords, hardwareMap.get(WebcamName.class, "webcam"), true);
 
@@ -86,10 +86,8 @@ public class blueFrontStage extends LinearOpMode {
         //Configuring Servos
         arm = hardwareMap.servo.get("arm");
         intakeControl = hardwareMap.servo.get("intakeControl");
-        intakeControl.setDirection(Servo.Direction.REVERSE);
 
         //Init Servo Position
-        intakeControl.setPosition(intakeClosed);
         intakeControl.setPosition(intakeDeposit);
 
         //Init Servo Position
@@ -192,8 +190,6 @@ public class blueFrontStage extends LinearOpMode {
                 .strafeTo(new Vector2d(-13.5,49.25))
                 .forward(4)
                 .build();
-
-
 
 
         waitForStart();

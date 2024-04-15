@@ -59,7 +59,7 @@ public class cc_teleop extends OpMode {
     final double SLIDES_UP_HIGH_POS = 2100; // 1690 (old), 2125 (highest)
     final double SLIDES_DOWN_POS = 2;
     final double INTAKE_OPEN_POS = 0;
-    final double INTAKE_CLOSED_POS = 0.22;
+    final double INTAKE_CLOSED_POS = 0.44;
     final double SLIDES_MOVE_OFFSET = 500;
     final double MOVE_ARMS_BACK_TIME = 0.5;
     final double LOWER_SLIDES_TIME = 0.25;
@@ -134,8 +134,6 @@ public class cc_teleop extends OpMode {
 
         intakeControl = hardwareMap.servo.get("intakeControl");
         stopper = hardwareMap.servo.get("launcher");
-
-        intakeControl.setDirection(Servo.Direction.REVERSE);
 
         // Init Servo Position
         arm.setPosition(ARMS_MOVING_POS);

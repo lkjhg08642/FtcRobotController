@@ -39,7 +39,7 @@ public class redBackStage extends LinearOpMode {
     double armsUp = 0.43;
     double slidesUpLow = 1100;
     double slidesDown = 2;
-    double intakeClosed = 0.22;
+    double intakeClosed = 0.44;
     double intakeDeposit = 0;
 
     // road runner/april tag variables
@@ -86,10 +86,8 @@ public class redBackStage extends LinearOpMode {
 
         arm = hardwareMap.servo.get("arm");
         intakeControl = hardwareMap.servo.get("intakeControl");
-        intakeControl.setDirection(Servo.Direction.REVERSE);
 
         //Init Servo Position
-        intakeControl.setPosition(intakeClosed);
         intakeControl.setPosition(intakeDeposit);
 
         //Init Servo Position
