@@ -27,7 +27,7 @@ public class blueFrontStage extends LinearOpMode {
     double armsDown = 0.037;
     double armsMoving = 0;
     double armsUp = 0.43;
-    double slidesUpLow = 1100;
+    double slidesUpLow = 1175;
     double slidesDown = 2;
     double intakeClosed = 0.44;
     double intakeDeposit = 0;
@@ -36,7 +36,7 @@ public class blueFrontStage extends LinearOpMode {
     double posBoardLeft = 45.5;
     double posBoardMid = 38.8;
     double posBoardRight = 31.5;
-    double posBoardY = 55;
+    double posBoardY = 52.5;
 
     boolean pixelDeposited = false;
     int id = 0;

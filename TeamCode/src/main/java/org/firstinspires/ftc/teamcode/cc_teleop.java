@@ -52,17 +52,17 @@ public class cc_teleop extends OpMode {
 
     // Declaring Constants
     final double ARMS_DOWN_POS = 0.037;
-    final double ARMS_MOVING_POS = 0.02;
+    final double ARMS_MOVING_POS = 0.01;
     final double ARMS_UP_POS = 0.43;
-    final double SLIDES_UP_LOW_POS = 1100;
+    final double SLIDES_UP_LOW_POS = 1175;
     final double SLIDES_UP_MEDIUM_POS = 1600; // 1170 (old)
     final double SLIDES_UP_HIGH_POS = 2100; // 1690 (old), 2125 (highest)
     final double SLIDES_DOWN_POS = 2;
     final double INTAKE_OPEN_POS = 0;
-    final double INTAKE_CLOSED_POS = 0.44;
+    final double INTAKE_CLOSED_POS = 0.41;
     final double SLIDES_MOVE_OFFSET = 500;
     final double MOVE_ARMS_BACK_TIME = 0.5;
-    final double LOWER_SLIDES_TIME = 0.25;
+    final double LOWER_SLIDES_TIME = 0.75;
     final double ANGLE_THRESHOLD = 15;
 
     // Declaring Variables
@@ -276,7 +276,7 @@ public class cc_teleop extends OpMode {
         if (armUp && !depositing)
             moveSlides(1300, 0.8);
         else if (!depositing)
-            moveSlides(100, 0.8); // 330 0.7
+            moveSlides(50, 0.8); // 330 0.7
 
 
         if (gamepad1.touchpad)

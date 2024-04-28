@@ -34,12 +34,11 @@ public class redFrontStage extends LinearOpMode {
     DcMotor[] allMotors;
     Servo arm;
     Servo intakeControl;
-    Servo magnetLifter;
 
     double armsDown = 0.037;
     double armsMoving = 0;
     double armsUp = 0.43;
-    double slidesUpLow = 1100;
+    double slidesUpLow = 1175;
     double slidesDown = 2;
     double intakeClosed = 0.44;
     double intakeDeposit = 0;
@@ -48,10 +47,10 @@ public class redFrontStage extends LinearOpMode {
     ElapsedTime timer = new ElapsedTime();
 
     // road runner/april tag variables
-    double posBoardLeft = 31.5; // 34
-    double posBoardMid = 38.8;
-    double posBoardRight = 45.5;
-    double posBoardY = 55;
+    double posBoardLeft = 29.5; // 34
+    double posBoardMid = 36; // 38.8
+    double posBoardRight = 45;
+    double posBoardY = 52.5;
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -108,6 +107,7 @@ public class redFrontStage extends LinearOpMode {
                 .back(4)
                 .strafeRight(12)
                 .forward(32)
+                //.splineTo(new Vector2d(23.5, 14.5) , Math.toRadians(90)) // start: -13.5, -35.5 (NEW SPLINe!!!!)
                 .turn(Math.toRadians(-90))
                 .forward(50)
                 .strafeRight(10)
@@ -121,18 +121,18 @@ public class redFrontStage extends LinearOpMode {
                 .addTemporalMarker(() -> arm.setPosition(armsUp))
                 .lineTo(new Vector2d(posBoardLeft,posBoardY))
                 //deposit
-                .waitSeconds(0.25)
+                .waitSeconds(0.15)
                 .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
-                .waitSeconds(0.25)
-                .back(3)
-                .addTemporalMarker(() -> intakeControl.setPosition(intakeClosed))
+                .waitSeconds(0.15)
                 //park
-                .addTemporalMarker(() -> arm.setPosition(armsMoving))
-                .back(4)
-                .UNSTABLE_addTemporalMarkerOffset(0.5, () -> moveSlides(slidesDown, 1))
+                .UNSTABLE_addDisplacementMarkerOffset(3, () -> intakeControl.setPosition(intakeClosed))
+                .back(5)
+                .UNSTABLE_addDisplacementMarkerOffset(0, () -> arm.setPosition(armsMoving))
+                .UNSTABLE_addDisplacementMarkerOffset(10, () -> moveSlides(slidesDown, 1))
                 .strafeTo(new Vector2d(13.5,49.25))
-                .forward(4)
+                .forward(10)
                 .build();
+        //13.5,49.25
 
         TrajectorySequence middleFirst = drive.trajectorySequenceBuilder(startingPosition)
                 .forward(2.75)
@@ -140,7 +140,7 @@ public class redFrontStage extends LinearOpMode {
                 .waitSeconds(0.25)
                 .addTemporalMarker(() -> arm.setPosition(armsMoving))
                 .waitSeconds(0.25)
-                .lineTo(new Vector2d(34,-40.25))
+                .lineTo(new Vector2d(35,-40.25))
                 .back(3)
                 .turn(Math.toRadians(-90))
                 .addTemporalMarker(() -> arm.setPosition(armsMoving))
@@ -156,18 +156,16 @@ public class redFrontStage extends LinearOpMode {
                 .waitSeconds(0.25)
                 .lineTo(new Vector2d(posBoardMid,posBoardY))
                 //deposit
-                .waitSeconds(0.25)
+                .waitSeconds(0.15)
                 .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
-                .waitSeconds(0.25)
-                .back(2.5)
-                .addTemporalMarker(() -> intakeControl.setPosition(intakeClosed))
+                .waitSeconds(0.15)
                 //park
-                .UNSTABLE_addDisplacementMarkerOffset(0.5, () -> arm.setPosition(armsMoving))
-                .waitSeconds(0.25)
-                .back(4)
-                .UNSTABLE_addTemporalMarkerOffset(0.5, () -> moveSlides(slidesDown, 1))
+                .UNSTABLE_addDisplacementMarkerOffset(3, () -> intakeControl.setPosition(intakeClosed))
+                .back(5)
+                .UNSTABLE_addDisplacementMarkerOffset(0, () -> arm.setPosition(armsMoving))
+                .UNSTABLE_addDisplacementMarkerOffset(10, () -> moveSlides(slidesDown, 1))
                 .strafeTo(new Vector2d(13.5,49.25))
-                .forward(4)
+                .forward(10)
                 .build();
 
         TrajectorySequence rightFirst = drive.trajectorySequenceBuilder(startingPosition)
@@ -192,17 +190,16 @@ public class redFrontStage extends LinearOpMode {
                 .addTemporalMarker(() -> arm.setPosition(armsUp))
                 .lineTo(new Vector2d(posBoardRight,posBoardY))
                 //deposit
-                .waitSeconds(0.25)
+                .waitSeconds(0.15)
                 .addTemporalMarker(() -> intakeControl.setPosition(intakeDeposit))
-                .waitSeconds(0.25)
-                .back(2.5)
-                .addTemporalMarker(() -> intakeControl.setPosition(intakeClosed))
+                .waitSeconds(0.15)
                 //park
-                .UNSTABLE_addDisplacementMarkerOffset(0.5, () -> arm.setPosition(armsMoving))
-                .back(4)
-                .UNSTABLE_addTemporalMarkerOffset(0.5, () -> moveSlides(slidesDown, 1))
+                .UNSTABLE_addDisplacementMarkerOffset(3, () -> intakeControl.setPosition(intakeClosed))
+                .back(5)
+                .UNSTABLE_addDisplacementMarkerOffset(0, () -> arm.setPosition(armsMoving))
+                .UNSTABLE_addDisplacementMarkerOffset(10, () -> moveSlides(slidesDown, 1))
                 .strafeTo(new Vector2d(13.5,49.25))
-                .forward(4)
+                .forward(10)
                 .build();
 
 
@@ -226,7 +223,8 @@ public class redFrontStage extends LinearOpMode {
             id = aprilTagIDs[index]; // april tag id
             drive.followTrajectorySequence(firstSeq[index]); // follow first sequence
             timer.reset();
-            while(!detection.canSeeAprilTag(id) && timer.seconds() <= 6) {
+
+            while(!detection.canSeeAprilTag(id) && timer.seconds() <= 5) {
                 telemetry.addLine("waiting");
                 telemetry.addData("can see april tag?", detection.canSeeAprilTag(id));
                 telemetry.update();
@@ -234,6 +232,10 @@ public class redFrontStage extends LinearOpMode {
             if (detection.canSeeAprilTag(id)) {
                 telemetry.addLine("can see april tag");
                 telemetry.update();
+            }
+            timer.reset();
+            while (timer.seconds() < 1) {
+                // oops
             }
             drive.followTrajectorySequence(secondSeq[index]);
 
