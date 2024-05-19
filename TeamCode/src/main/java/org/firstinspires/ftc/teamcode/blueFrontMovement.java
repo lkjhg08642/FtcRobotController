@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode;
 
+import androidx.annotation.NonNull;
+
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.Pose2d;
@@ -11,6 +13,8 @@ import com.acmerobotics.roadrunner.ftc.Actions;
 import com.fasterxml.jackson.databind.annotation.JsonAppend;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 
@@ -23,6 +27,27 @@ public class blueFrontMovement extends LinearOpMode {
     String model = "blue_prop";
     @Override
     public void runOpMode() throws InterruptedException {
+
+//        class liftSlides implements Action {
+//            private boolean initalized = false;
+//            private DcMotorEx leftSlide;
+//            private DcMotorEx rightSlide;
+//
+//            public liftSlides (HardwareMap hardwareMap) {
+//                leftSlide = hardwareMap.get(DcMotorEx.class, "leftSlide");
+//                rightSlide = hardwareMap.get(DcMotorEx.class, "rightSLide");
+//            }
+//
+//            @Override
+//            public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+//                if (!initalized) {
+//                    initalized = true;
+//                }
+//                return false;
+//            }
+//
+//        }
+
         MecanumDrive pigeonBot = new MecanumDrive(hardwareMap, new Pose2d(-63.2, -40, Math.toRadians(0)));
         coords = new HashMap<>();
 
@@ -34,6 +59,11 @@ public class blueFrontMovement extends LinearOpMode {
             .lineToX(-36)
             .lineToX(-40)
             .turn(Math.toRadians(90))
+            .lineToY(20)
+            .strafeTo(new Vector2d(-40,43))
+            .strafeTo(new Vector2d(-38.8, 52.5))
+            .lineToY(46)
+            .strafeTo(new Vector2d(-13.5, 49.25))
             .build();
 
         while (!isStopRequested() && !opModeIsActive()) {
@@ -45,14 +75,10 @@ public class blueFrontMovement extends LinearOpMode {
         String startPosition = detection.locationOfProp();
         telemetry.addData("Starting Position", startPosition);
         telemetry.update();
+
         waitForStart();
-
-        if (isStopRequested()) return;
-        
-        Actions.runBlocking(new SequentialAction(
-                middle
-        ));
-
-
+        if (opModeIsActive()) {
+            Actions.runBlocking(middle);
+        }
     }
 }
