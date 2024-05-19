@@ -26,7 +26,12 @@ public class blueFrontMovement extends LinearOpMode {
     PropDetection detection;
     String model = "blue_prop";
     @Override
-    public void runOpMode() throws InterruptedException {
+    public void runOpMode() {
+
+        coords = new HashMap<>();
+        coords.put(new int[]{385, 140}, "middle"); // 385, 155
+        coords.put(new int[]{50, 130}, "right"); // 80, 135
+        //detection = new PropDetection(model, coords, hardwareMap.get(WebcamName.class, "webcam"), true);
 
 //        class liftSlides implements Action {
 //            private boolean initalized = false;
@@ -49,36 +54,33 @@ public class blueFrontMovement extends LinearOpMode {
 //        }
 
         MecanumDrive pigeonBot = new MecanumDrive(hardwareMap, new Pose2d(-63.2, -40, Math.toRadians(0)));
-        coords = new HashMap<>();
-
-        coords.put(new int[]{385, 140}, "middle"); // 385, 155
-        coords.put(new int[]{50, 130}, "right"); // 80, 135
-        detection = new PropDetection(model, coords, hardwareMap.get(WebcamName.class, "webcam"), true);
 
         Action middle = pigeonBot.actionBuilder(pigeonBot.pose)
             .lineToX(-36)
             .lineToX(-40)
             .turn(Math.toRadians(90))
             .lineToY(20)
-            .strafeTo(new Vector2d(-40,43))
-            .strafeTo(new Vector2d(-38.8, 52.5))
+            .splineToConstantHeading(new Vector2d(-40,43), Math.toRadians(90))
+            .splineToConstantHeading(new Vector2d(-38.8, 52.5), Math.toRadians(90))
             .lineToY(46)
             .strafeTo(new Vector2d(-13.5, 49.25))
             .build();
 
-        while (!isStopRequested() && !opModeIsActive()) {
-            String position = detection.locationOfProp();
-            telemetry.addData("Position during Init", position);
-            telemetry.update();
-        }
+//        while (!isStopRequested() && !opModeIsActive()) {
+//            String position = detection.locationOfProp();
+//            telemetry.addData("Position during Init", position);
+//            telemetry.update();
+//        }
 
-        String startPosition = detection.locationOfProp();
-        telemetry.addData("Starting Position", startPosition);
-        telemetry.update();
+//        String startPosition = detection.locationOfProp();
+//        telemetry.addData("Starting Position", startPosition);
+//        telemetry.update();
 
         waitForStart();
-        if (opModeIsActive()) {
-            Actions.runBlocking(middle);
-        }
+//        if (opModeIsActive()) {
+            Actions.runBlocking(new SequentialAction(
+                middle
+            ));
+//        }
     }
 }
