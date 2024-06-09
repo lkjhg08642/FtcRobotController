@@ -24,14 +24,14 @@ import java.util.HashMap;
 public class blueFrontMovement extends LinearOpMode {
     HashMap<int[], String> coords;
     PropDetection detection;
-    String model = "blue_prop";
+    String model = "blue_prop.tflite";
     @Override
     public void runOpMode() {
 
         coords = new HashMap<>();
         coords.put(new int[]{385, 140}, "middle"); // 385, 155
         coords.put(new int[]{50, 130}, "right"); // 80, 135
-        //detection = new PropDetection(model, coords, hardwareMap.get(WebcamName.class, "webcam"), true);
+        detection = new PropDetection(model, coords, hardwareMap.get(WebcamName.class, "webcam"), true);
 
 //        class liftSlides implements Action {
 //            private boolean initalized = false;
@@ -66,6 +66,10 @@ public class blueFrontMovement extends LinearOpMode {
             .strafeTo(new Vector2d(-13.5, 49.25))
             .build();
 
+
+        Action test = pigeonBot.actionBuilder(new Pose2d(0, 0, Math.toRadians(90)))
+                .lineToY(5)
+                .build();
 //        while (!isStopRequested() && !opModeIsActive()) {
 //            String position = detection.locationOfProp();
 //            telemetry.addData("Position during Init", position);
@@ -79,7 +83,7 @@ public class blueFrontMovement extends LinearOpMode {
         waitForStart();
 //        if (opModeIsActive()) {
             Actions.runBlocking(new SequentialAction(
-                middle
+                test
             ));
 //        }
     }
