@@ -13,8 +13,11 @@ import com.acmerobotics.roadrunner.ftc.Actions;
 import com.fasterxml.jackson.databind.annotation.JsonAppend;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 
@@ -22,36 +25,130 @@ import java.util.HashMap;
 
 @Autonomous(name = "Blue Front Movement")
 public class blueFrontMovement extends LinearOpMode {
+
+    public class slides {
+        private boolean initalized = false;
+        private DcMotorEx leftSlide;
+        private DcMotorEx rightSlide;
+        private int downPos;
+        private int upPos;
+
+        public slides(HardwareMap hardwareMap, int dP, int uP) {
+            downPos = dP;
+            upPos = uP;
+
+            leftSlide = hardwareMap.get(DcMotorEx.class, "leftSlide");
+            rightSlide = hardwareMap.get(DcMotorEx.class, "rightSLide");
+
+            leftSlide.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+            rightSlide.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+
+            leftSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+            rightSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+
+            leftSlide.setDirection(DcMotor.Direction.REVERSE);
+        }
+
+        public class LiftUp implements Action {
+
+            @Override
+            public boolean run(@NonNull TelemetryPacket packet) {
+                leftSlide.setTargetPosition(1600);
+                rightSlide.setTargetPosition(1600);
+                leftSlide.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+                leftSlide.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+                leftSlide.setVelocity(700);
+                leftSlide.setVelocity(700);
+
+                packet.put("slidePos", leftSlide.getCurrentPosition());
+                return true;
+            }
+        }
+
+        public Action liftUp() {
+            return new LiftUp();
+        }
+
+        public class LiftDown implements Action {
+            // private boolean initialized = false;
+
+            @Override
+            public boolean run(@NonNull TelemetryPacket packet) {
+                leftSlide.setTargetPosition(downPos);
+                rightSlide.setTargetPosition(downPos);
+                leftSlide.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+                leftSlide.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+                leftSlide.setVelocity(300);
+                leftSlide.setVelocity(300);
+                initalized = true;
+
+                packet.put("slidePos", leftSlide.getCurrentPosition());
+                return true;
+            }
+        }
+
+        public Action liftDown() {
+            return new LiftDown();
+        }
+    }
+
+    public class arm {
+        private boolean initalized = false;
+        private Servo arm;
+        private Servo claw;
+        private int armUpPos;
+        private int armDownPos;
+        private int armMovingPos;
+        private int clawOpen;
+        private int clawClosed;
+
+        public arm(HardwareMap hardwareMap, int aUP, int aDP, int aMP, int cO, int cC) {
+            armUpPos = aUP;
+            armDownPos = aDP;
+            clawOpen = cO;
+            clawClosed = cC;
+            armMovingPos = aMP;
+
+            arm = hardwareMap.servo.get("arm");
+            claw = hardwareMap.servo.get("claw");
+
+        }
+
+        public class liftUpArm implements Action {
+            @Override
+            public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+                arm.setPosition(armUpPos);
+                return true;
+            }
+
+            public Action liftUpArm() {
+                return new liftUpArm();
+            }
+        }
+
+        public class liftDownArm implements Action {
+            @Override
+            public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+                arm.setPosition(armDownPos);
+                return true;
+            }
+
+            public Action liftDownArm() {
+                return new liftDownArm();
+            }
+        }
+    }
+
     HashMap<int[], String> coords;
     PropDetection detection;
     String model = "blue_prop.tflite";
-    @Override
+
     public void runOpMode() {
 
         coords = new HashMap<>();
         coords.put(new int[]{385, 140}, "middle"); // 385, 155
         coords.put(new int[]{50, 130}, "right"); // 80, 135
         detection = new PropDetection(model, coords, hardwareMap.get(WebcamName.class, "webcam"), true);
-
-//        class liftSlides implements Action {
-//            private boolean initalized = false;
-//            private DcMotorEx leftSlide;
-//            private DcMotorEx rightSlide;
-//
-//            public liftSlides (HardwareMap hardwareMap) {
-//                leftSlide = hardwareMap.get(DcMotorEx.class, "leftSlide");
-//                rightSlide = hardwareMap.get(DcMotorEx.class, "rightSLide");
-//            }
-//
-//            @Override
-//            public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-//                if (!initalized) {
-//                    initalized = true;
-//                }
-//                return false;
-//            }
-//
-//        }
 
         MecanumDrive pigeonBot = new MecanumDrive(hardwareMap, new Pose2d(-63.2, -40, Math.toRadians(0)));
 
