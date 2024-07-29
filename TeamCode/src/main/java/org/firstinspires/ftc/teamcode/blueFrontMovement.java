@@ -18,6 +18,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.sun.source.doctree.StartElementTree;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 
@@ -91,18 +92,17 @@ public class blueFrontMovement extends LinearOpMode {
             return new LiftDown();
         }
     }
-
-    public class arm {
+    class Arm {
         private boolean initalized = false;
         private Servo arm;
         private Servo claw;
-        private int armUpPos;
-        private int armDownPos;
-        private int armMovingPos;
-        private int clawOpen;
-        private int clawClosed;
+        private double armUpPos;
+        private double armDownPos;
+        private double armMovingPos;
+        private double clawOpen;
+        private double clawClosed;
 
-        public arm(HardwareMap hardwareMap, int aUP, int aDP, int aMP, int cO, int cC) {
+        public Arm(HardwareMap hardwareMap, double aUP, double aDP, double aMP, double cO, double cC) {
             armUpPos = aUP;
             armDownPos = aDP;
             clawOpen = cO;
@@ -110,19 +110,28 @@ public class blueFrontMovement extends LinearOpMode {
             armMovingPos = aMP;
 
             arm = hardwareMap.servo.get("arm");
-            claw = hardwareMap.servo.get("claw");
+            claw = hardwareMap.servo.get("intakeControl");
 
         }
-
+        public class deposit implements Action {
+            @Override
+            public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+                claw.setPosition(clawOpen);
+                return false;
+            }
+        }
+        public class close implements Action {
+            @Override
+            public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+                claw.setPosition(clawClosed);
+                return false;
+            }
+        }
         public class liftUpArm implements Action {
             @Override
             public boolean run(@NonNull TelemetryPacket telemetryPacket) {
                 arm.setPosition(armUpPos);
-                return true;
-            }
-
-            public Action liftUpArm() {
-                return new liftUpArm();
+                return false;
             }
         }
 
@@ -130,14 +139,29 @@ public class blueFrontMovement extends LinearOpMode {
             @Override
             public boolean run(@NonNull TelemetryPacket telemetryPacket) {
                 arm.setPosition(armDownPos);
-                return true;
+                return false;
             }
 
-            public Action liftDownArm() {
-                return new liftDownArm();
-            }
+        }
+
+        public Action liftDownArm() {
+            return new liftDownArm();
+        }
+
+        public Action liftUpArm() {
+            return new liftUpArm();
+        }
+
+        public Action deposit() {
+
+            return new deposit();
+        }
+
+        public Action close() {
+            return new close();
         }
     }
+
 
     HashMap<int[], String> coords;
     PropDetection detection;
@@ -152,15 +176,21 @@ public class blueFrontMovement extends LinearOpMode {
 
         MecanumDrive pigeonBot = new MecanumDrive(hardwareMap, new Pose2d(-63.2, -40, Math.toRadians(0)));
 
+        Arm arm = new Arm(hardwareMap, 0.43, 0.037, 0, 0, 0.44);
+
+
+
         Action middle = pigeonBot.actionBuilder(pigeonBot.pose)
-            .lineToX(-36)
+                .afterDisp(5, arm.close())
             .lineToX(-40)
-            .turn(Math.toRadians(90))
-            .lineToY(20)
-            .splineToConstantHeading(new Vector2d(-40,43), Math.toRadians(90))
-            .splineToConstantHeading(new Vector2d(-38.8, 52.5), Math.toRadians(90))
-            .lineToY(46)
-            .strafeTo(new Vector2d(-13.5, 49.25))
+//            .turn(Math.toRadians(90))
+//            .lineToY(20)
+            .afterDisp(5, arm.deposit())
+            .lineToX(-40)
+//            .splineToConstantHeading(new Vector2d(-40,43), Math.toRadians(90))
+//            .splineToConstantHeading(new Vector2d(-38.8, 52.5), Math.toRadians(90))
+//            .lineToY(46)
+//            .strafeTo(new Vector2d(-13.5, 49.25))
             .build();
 
 
@@ -180,8 +210,9 @@ public class blueFrontMovement extends LinearOpMode {
         waitForStart();
 //        if (opModeIsActive()) {
             Actions.runBlocking(new SequentialAction(
-                test
+                middle
             ));
 //        }
     }
 }
+
