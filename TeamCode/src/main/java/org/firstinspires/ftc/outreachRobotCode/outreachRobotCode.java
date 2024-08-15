@@ -11,9 +11,10 @@ public class outreachRobotCode extends LinearOpMode {
     DcMotor bottomLeftMotor;
     DcMotor topRightMotor;
     DcMotor bottomRightMotor;
+    DcMotor extender;
     Servo arm;
-    double hap = 0.6;
-    double lap = 1;
+    double hap = 0.97;
+    double lap = 0.9;
     public void runOpMode() {
 
         topLeftMotor = hardwareMap.dcMotor.get("topLeft");
@@ -24,9 +25,11 @@ public class outreachRobotCode extends LinearOpMode {
         topLeftMotor.setDirection(DcMotorSimple.Direction.REVERSE);
         bottomLeftMotor.setDirection(DcMotorSimple.Direction.REVERSE);
 
+        extender = hardwareMap.dcMotor.get("slide");
+
         arm = hardwareMap.servo.get("arm");
         arm.setDirection(Servo.Direction.REVERSE);
-        arm.setPosition(lap);
+        arm.setPosition(0.965);
 
         waitForStart();
         while (opModeIsActive()) {
@@ -36,12 +39,17 @@ public class outreachRobotCode extends LinearOpMode {
             topRightMotor.setPower(-gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x);
             bottomRightMotor.setPower(-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x);
 
-            if (gamepad2.dpad_down /*&& arm.getPosition() > lap*/) {
-                arm.setPosition(arm.getPosition() - 0.001);
+            if (gamepad2.dpad_up) {
+                if (arm.getPosition() > lap) arm.setPosition(arm.getPosition() - 0.001);
+                else arm.setPosition(lap + 0.001);
             }
-            if (gamepad2.dpad_up /*&& arm.getPosition() <= hap*/) {
-                arm.setPosition(arm.getPosition() + 0.001);
+
+            if (gamepad2.dpad_down) {
+                if (arm.getPosition() > hap) arm.setPosition(arm.getPosition() + 0.001);
+                else arm.setPosition(hap - 0.001);
             }
+
+
 
             telemetry.addLine(String.format("Position, %f", arm.getPosition()));
             telemetry.update();
