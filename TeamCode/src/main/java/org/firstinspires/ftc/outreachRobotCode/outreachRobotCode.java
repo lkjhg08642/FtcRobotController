@@ -12,7 +12,9 @@ public class outreachRobotCode extends LinearOpMode {
     DcMotor topRightMotor;
     DcMotor bottomRightMotor;
     DcMotor extender;
-    Servo arm;
+    DcMotor angleControl;
+    DcMotor turret;
+    DcMotor intake;
     double hap = 0.97;
     double lap = 0.9;
     public void runOpMode() {
@@ -26,10 +28,26 @@ public class outreachRobotCode extends LinearOpMode {
         bottomLeftMotor.setDirection(DcMotorSimple.Direction.REVERSE);
 
         extender = hardwareMap.dcMotor.get("slide");
+        angleControl = hardwareMap.dcMotor.get("tilt");
+        turret = hardwareMap.dcMotor.get("turret");
+        intake = hardwareMap.dcMotor.get("intake");
 
-        arm = hardwareMap.servo.get("arm");
-        arm.setDirection(Servo.Direction.REVERSE);
-        arm.setPosition(0.965);
+        angleControl.setDirection(DcMotorSimple.Direction.REVERSE);
+
+        DcMotor[] motors = {topLeftMotor, bottomLeftMotor, topRightMotor, bottomRightMotor, extender, angleControl};
+        for (DcMotor motor : motors)
+            motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+
+//        extender.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        angleControl.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+
+        extender.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        turret.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        angleControl.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+
+        extender.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        turret.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+
 
         waitForStart();
         while (opModeIsActive()) {
@@ -39,20 +57,17 @@ public class outreachRobotCode extends LinearOpMode {
             topRightMotor.setPower(-gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x);
             bottomRightMotor.setPower(-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x);
 
-            if (gamepad2.dpad_up) {
-                if (arm.getPosition() > lap) arm.setPosition(arm.getPosition() - 0.001);
-                else arm.setPosition(lap + 0.001);
-            }
+            intake.setPower(-gamepad2.left_stick_y/2);
+            moveSlide(angleControl, Math.abs(gamepad2.right_stick_y) * 500, 0.5);
+            moveSlide(turret, gamepad2.right_stick_x * 280, 0.5);
 
-            if (gamepad2.dpad_down) {
-                if (arm.getPosition() > hap) arm.setPosition(arm.getPosition() + 0.001);
-                else arm.setPosition(hap - 0.001);
-            }
-
-
-
-            telemetry.addLine(String.format("Position, %f", arm.getPosition()));
+            telemetry.addData("Position: ", turret.getCurrentPosition());
             telemetry.update();
         }
+    }
+    public void moveSlide(DcMotor motor, double moveVal, double power) {
+        motor.setTargetPosition((int) moveVal);
+        motor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        motor.setPower(power);
     }
 }
