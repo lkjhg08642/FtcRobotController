@@ -8,6 +8,7 @@ import org.openftc.easyopencv.OpenCvCamera;
 import org.openftc.easyopencv.OpenCvCameraFactory;
 import org.openftc.easyopencv.OpenCvCameraRotation;
 import org.openftc.easyopencv.OpenCvWebcam;
+import com.qualcomm.robotcore.hardware.HardwareMap;
 
 @Disabled
 public class OpenCVInit extends LinearOpMode {
@@ -15,10 +16,10 @@ public class OpenCVInit extends LinearOpMode {
     WebcamName webcam;
     int cameraMonitorViewId;
 
-    public OpenCVInit(CC_Pipeline pipeline) {
+    public OpenCVInit(SampleDetectionPipeline pipeline, HardwareMap hardwareMap, String cameraName) {
 
         cameraMonitorViewId = hardwareMap.appContext.getResources().getIdentifier("cameraMonitorViewId", "id", hardwareMap.appContext.getPackageName());
-        webcam = hardwareMap.get(WebcamName.class, "webcam");
+        webcam = hardwareMap.get(WebcamName.class, cameraName);
         camera = OpenCvCameraFactory.getInstance().createWebcam(webcam, cameraMonitorViewId);
         camera.setPipeline(pipeline);
 

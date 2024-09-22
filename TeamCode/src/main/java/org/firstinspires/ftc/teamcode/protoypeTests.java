@@ -14,11 +14,18 @@ public class protoypeTests extends OpMode {
     final double clawOpen = 0;
     final double clawClosed = 0.17;
 
+    SampleDetectionPipeline stuff;
+    OpenCVInit pipeline;
+
     @Override
     public void init() {
+        stuff = new SampleDetectionPipeline();
+
+        pipeline = new OpenCVInit(stuff, hardwareMap, "Webcam 1");
+
         outtakeClaw = hardwareMap.servo.get("outtakeClaw");
         outtakeClaw.setDirection(Servo.Direction.REVERSE);
-        outtakeClaw.setPosition(clawOpen);
+//        // outtakeClaw.setPosition(clawOpen);
     }
 
     @Override
@@ -26,6 +33,11 @@ public class protoypeTests extends OpMode {
 
         if (gamepad1.dpad_up) outtakeClaw.setPosition(clawOpen/*outtakeClaw.getPosition() + 0.001*/);
         if (gamepad1.dpad_down) outtakeClaw.setPosition(clawClosed/*outtakeClaw.getPosition() - 0.001*/);
+        for (SampleDetectionPipeline.AnalyzedStone stone : stuff.getDetectedStones()) {
+            telemetry.addLine(stone.x + " "+stone.y + " " + stone.color + " "+ stone.angle);
+        }
+
         telemetry.addData("Claw Pos:", outtakeClaw.getPosition());
+        telemetry.update();
     }
 }
