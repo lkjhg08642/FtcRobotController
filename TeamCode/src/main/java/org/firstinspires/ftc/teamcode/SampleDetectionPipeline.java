@@ -225,6 +225,8 @@ public class SampleDetectionPipeline extends OpenCvPipeline
 
         // Fit a rotated rectangle to the contour and draw it
         RotatedRect rotatedRectFitToContour = Imgproc.minAreaRect(contour2f);
+        double contourX = rotatedRectFitToContour.center.x;
+        double contourY = rotatedRectFitToContour.center.y;
         drawRotatedRect(rotatedRectFitToContour, input, color);
         drawRotatedRect(rotatedRectFitToContour, contoursOnPlainImageMat, color);
 
@@ -243,8 +245,8 @@ public class SampleDetectionPipeline extends OpenCvPipeline
         AnalyzedStone analyzedStone = new AnalyzedStone();
         analyzedStone.angle = rotRectAngle;
         analyzedStone.color = color;
-        analyzedStone.x = (int) rotatedRectFitToContour.center.x;
-        analyzedStone.y = (int) rotatedRectFitToContour.center.y;
+        analyzedStone.x = (int) contourX;
+        analyzedStone.y = (int) contourY;
         internalStoneList.add(analyzedStone);
     }
 
