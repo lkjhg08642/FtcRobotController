@@ -34,7 +34,7 @@ public class protoypeTests extends OpMode {
         if (gamepad1.dpad_up) outtakeClaw.setPosition(clawOpen/*outtakeClaw.getPosition() + 0.001*/);
         if (gamepad1.dpad_down) outtakeClaw.setPosition(clawClosed/*outtakeClaw.getPosition() - 0.001*/);
         for (SampleDetectionPipeline.AnalyzedStone stone : stuff.getDetectedStones()) {
-            telemetry.addLine(stone.x + " "+stone.y + " " + stone.color + " "+ stone.angle);
+            telemetry.addLine(stone.toString());
         }
 
         telemetry.addData("Claw Pos:", outtakeClaw.getPosition());
