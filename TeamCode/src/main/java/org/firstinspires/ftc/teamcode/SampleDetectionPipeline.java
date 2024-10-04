@@ -1,5 +1,9 @@
 package org.firstinspires.ftc.teamcode;
 
+import androidx.annotation.NonNull;
+
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+
 import org.openftc.easyopencv.OpenCvPipeline;
 
 import org.opencv.core.Core;
@@ -14,6 +18,7 @@ import org.opencv.imgproc.Imgproc;
 
 import java.util.ArrayList;
 
+//@TeleOp(name="Pipeline stuff DO NOT RUN")
 public class SampleDetectionPipeline extends OpenCvPipeline
 {
     /*
@@ -58,10 +63,19 @@ public class SampleDetectionPipeline extends OpenCvPipeline
 
     static class AnalyzedStone
     {
+        double width;
+
+        double height;
         double angle;
         String color;
         int x;
         int y;
+
+        @NonNull
+        @Override
+        public String toString() {
+            return "(x,y): (" + x + ", "+y +"); (w, h): (" + width + ", " + height +"); color: " + color;
+        }
     }
 
     ArrayList<AnalyzedStone> internalStoneList = new ArrayList<>();
@@ -241,8 +255,13 @@ public class SampleDetectionPipeline extends OpenCvPipeline
         double angle = -(rotRectAngle - 180);
         drawTagText(rotatedRectFitToContour, Integer.toString((int) Math.round(angle)) + " deg", input, color);
 
+        if (rotatedRectFitToContour.size.width + rotatedRectFitToContour.size.height < 30 ) {
+            return;
+        }
         // Store the detected stone information
         AnalyzedStone analyzedStone = new AnalyzedStone();
+        analyzedStone.width = rotatedRectFitToContour.size.width;
+        analyzedStone.height = rotatedRectFitToContour.size.height;
         analyzedStone.angle = rotRectAngle;
         analyzedStone.color = color;
         analyzedStone.x = (int) contourX;
