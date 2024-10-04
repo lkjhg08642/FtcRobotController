@@ -16,7 +16,7 @@ public class OpenCVInit extends LinearOpMode {
     WebcamName webcam;
     int cameraMonitorViewId;
 
-    public OpenCVInit(SampleDetectionPipeline pipeline, HardwareMap hardwareMap, String cameraName) {
+    public OpenCVInit(YcRcBrTestPipeline pipeline, HardwareMap hardwareMap, String cameraName) {
 
         cameraMonitorViewId = hardwareMap.appContext.getResources().getIdentifier("cameraMonitorViewId", "id", hardwareMap.appContext.getPackageName());
         webcam = hardwareMap.get(WebcamName.class, cameraName);
