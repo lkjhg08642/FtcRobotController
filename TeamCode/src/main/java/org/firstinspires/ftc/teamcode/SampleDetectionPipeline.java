@@ -25,12 +25,9 @@ public class SampleDetectionPipeline extends OpenCvPipeline
      * Working image buffers
      */
     Mat ycrcbMat = new Mat();
-    Mat crMat = new Mat();
-    Mat cbMat = new Mat();
-
+    Mat yellowThresholdMat = new Mat();
     Mat blueThresholdMat = new Mat();
     Mat redThresholdMat = new Mat();
-    Mat yellowThresholdMat = new Mat();
 
     Mat morphedBlueThreshold = new Mat();
     Mat morphedRedThreshold = new Mat();
@@ -41,10 +38,8 @@ public class SampleDetectionPipeline extends OpenCvPipeline
     /*
      * Threshold values
      */
-    static final int YELLOW_MASK_THRESHOLD = 57; // 57
-    static final int BLUE_MASK_THRESHOLD = 128; //150
-    static final int RED_MASK_THRESHOLD = 150; // 198
-
+    static final int BLUE_MASK_THRESHOLD = 150; //150
+    static final int RED_MASK_THRESHOLD = 170; // 198
 
     /*
      * Elements for noise reduction
@@ -175,14 +170,21 @@ public class SampleDetectionPipeline extends OpenCvPipeline
         // Convert the input image to YCrCb color space
         Imgproc.cvtColor(input, ycrcbMat, Imgproc.COLOR_RGB2YCrCb);
 
-        // Extract the Cb and Cr channels
+        // Define the lower and upper bounds for yellow in YCrCb color space
+        Scalar lowerYellow = new Scalar(0, 153, 21); // Lower bound for Y, Cr, Cb
+        Scalar upperYellow = new Scalar(255, 192, 65); // Upper bound for Y, Cr, Cb
+
+        // Apply the range for yellow detection
+        Core.inRange(ycrcbMat, lowerYellow, upperYellow, yellowThresholdMat);
+
+        // Threshold the blue and red channels
+        Mat cbMat = new Mat();
+        Mat crMat = new Mat();
         Core.extractChannel(ycrcbMat, cbMat, 2); // Cb channel index is 2
         Core.extractChannel(ycrcbMat, crMat, 1); // Cr channel index is 1
 
-        // Threshold the channels to form masks
         Imgproc.threshold(cbMat, blueThresholdMat, BLUE_MASK_THRESHOLD, 255, Imgproc.THRESH_BINARY);
         Imgproc.threshold(crMat, redThresholdMat, RED_MASK_THRESHOLD, 255, Imgproc.THRESH_BINARY);
-        Imgproc.threshold(cbMat, yellowThresholdMat, YELLOW_MASK_THRESHOLD, 255, Imgproc.THRESH_BINARY_INV);
 
         // Apply morphology to the masks
         morphMask(blueThresholdMat, morphedBlueThreshold);
