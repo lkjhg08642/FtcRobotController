@@ -39,8 +39,16 @@ public class SampleDetectionPipeline extends OpenCvPipeline
      * Threshold values
      */
     static final int BLUE_MASK_THRESHOLD = 150; //150
-    static final int RED_MASK_THRESHOLD = 170; // 198
 
+    static final Scalar LOWERBLUE = new Scalar(0, 105, 147); // Lower bound for Y, Cr, Cb
+    static final Scalar UPPERBLUE = new Scalar(255, 121, 179); // Upper bound for Y, Cr, Cb
+    static final int RED_MASK_THRESHOLD = 170; // 198
+    static final Scalar LOWERRED = new Scalar(0, 171, 97); // Lower bound for Y, Cr, Cb
+    static final Scalar UPPERRED = new Scalar(255, 200, 111); // Upper bound for Y, Cr, Cb
+
+    // Define the lower and upper bounds for yellow in YCrCb color space
+    static final Scalar LOWERYELLOW = new Scalar(0, 153, 21); // Lower bound for Y, Cr, Cb
+    static final Scalar UPPERYELLOW = new Scalar(255, 192, 65); // Upper bound for Y, Cr, Cb
     /*
      * Elements for noise reduction
      */
@@ -170,21 +178,20 @@ public class SampleDetectionPipeline extends OpenCvPipeline
         // Convert the input image to YCrCb color space
         Imgproc.cvtColor(input, ycrcbMat, Imgproc.COLOR_RGB2YCrCb);
 
-        // Define the lower and upper bounds for yellow in YCrCb color space
-        Scalar lowerYellow = new Scalar(0, 153, 21); // Lower bound for Y, Cr, Cb
-        Scalar upperYellow = new Scalar(255, 192, 65); // Upper bound for Y, Cr, Cb
-
         // Apply the range for yellow detection
-        Core.inRange(ycrcbMat, lowerYellow, upperYellow, yellowThresholdMat);
-
+        Core.inRange(ycrcbMat, LOWERYELLOW, UPPERYELLOW, yellowThresholdMat);
+        // Apply the range for red detection
+        Core.inRange(ycrcbMat, LOWERRED, UPPERRED, redThresholdMat);
+        // Apply the range for blue detection
+        Core.inRange(ycrcbMat, LOWERBLUE, UPPERBLUE, blueThresholdMat);
         // Threshold the blue and red channels
-        Mat cbMat = new Mat();
-        Mat crMat = new Mat();
-        Core.extractChannel(ycrcbMat, cbMat, 2); // Cb channel index is 2
-        Core.extractChannel(ycrcbMat, crMat, 1); // Cr channel index is 1
+//        Mat cbMat = new Mat();
+//        Mat crMat = new Mat();
+//        Core.extractChannel(ycrcbMat, cbMat, 2); // Cb channel index is 2
+//        Core.extractChannel(ycrcbMat, crMat, 1); // Cr channel index is 1
 
-        Imgproc.threshold(cbMat, blueThresholdMat, BLUE_MASK_THRESHOLD, 255, Imgproc.THRESH_BINARY);
-        Imgproc.threshold(crMat, redThresholdMat, RED_MASK_THRESHOLD, 255, Imgproc.THRESH_BINARY);
+//        Imgproc.threshold(cbMat, blueThresholdMat, BLUE_MASK_THRESHOLD, 255, Imgproc.THRESH_BINARY);
+//        Imgproc.threshold(crMat, redThresholdMat, RED_MASK_THRESHOLD, 255, Imgproc.THRESH_BINARY);
 
         // Apply morphology to the masks
         morphMask(blueThresholdMat, morphedBlueThreshold);
