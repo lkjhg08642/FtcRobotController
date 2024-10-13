@@ -6,6 +6,8 @@ import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 
+import java.util.List;
+
 
 @TeleOp(name = "Prototype")
 public class protoypeTests extends OpMode {
@@ -15,7 +17,6 @@ public class protoypeTests extends OpMode {
     final double clawOpen = 0;
     final double clawClosed = 0.17;
 
-    SampleDetectionPipeline stuff;
     SampleDetectionPipeline newStuff;
     OpenCVInit pipeline;
 
@@ -48,7 +49,12 @@ public class protoypeTests extends OpMode {
 //            telemetry.addLine(stone.toString());
 //        }
 
-        camera.getDetectedSamples();
+        List<SampleDetector.AnalyzedStone> detectedSamples = camera.getDetectedSamples();
+        telemetry.addLine("Loop start");
+        for (SampleDetector.AnalyzedStone sample : detectedSamples)
+            telemetry.addLine(sample.toString());
+        telemetry.addLine("Loop finish");
+
 
         telemetry.addData("Claw Pos:", outtakeClaw.getPosition());
         telemetry.update();
