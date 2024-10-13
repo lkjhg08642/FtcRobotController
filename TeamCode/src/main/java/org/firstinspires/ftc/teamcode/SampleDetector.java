@@ -1,6 +1,8 @@
 package org.firstinspires.ftc.teamcode;
 
 import android.graphics.Canvas;
+
+import org.opencv.core.Point;
 import org.opencv.core.Scalar;
 import org.firstinspires.ftc.robotcore.internal.camera.calibration.CameraCalibration;
 import org.firstinspires.ftc.vision.VisionProcessor;
@@ -8,6 +10,9 @@ import org.opencv.core.Mat;
 import java.util.ArrayList;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.PointF;
+
+
 import org.opencv.core.Core;
 import org.opencv.core.MatOfPoint;
 import org.opencv.core.MatOfPoint2f;
@@ -84,39 +89,36 @@ public class SampleDetector implements VisionProcessor {
 //            canvas.drawText(stone.color + " (" + stone.angle + "°)", stone.x, stone.y - 10, paint);
 //        }
 //    }
+
     @Override
     public void onDrawFrame(Canvas canvas, int onscreenWidth, int onscreenHeight, float scaleBmpPxToCanvasPx, float scaleCanvasDensity, Object userContext) {
-    for (AnalyzedStone stone : internalStoneList) {
-        // Set the color for the stone based on its detected color
-        paint.setColor(getColorForStone(stone.color));
+        for (AnalyzedStone stone : internalStoneList) {
+            // Set the color for the stone based on its detected color
+            paint.setColor(getColorForStone(stone.color));
 
-        // Save the canvas state before applying transformations
-        canvas.save();
+            // Get the four corner points of the rotated rectangle
+            Point[] points = new Point[4];
+            stone.rotatedRect.points(points);  // Get the corner points of the RotatedRect
 
-        // Translate the canvas to the center of the rectangle (stone's center)
-        canvas.translate(stone.x, stone.y);
-//        canvas.translate(stone.x + (float) stone.width / 2, stone.y + (float) stone.height / 2);
+            // Convert OpenCV Points to Android PointF and draw lines between them
+            PointF[] pointFs = new PointF[4];
+            for (int i = 0; i < 4; i++) {
+                pointFs[i] = new PointF((float) points[i].x, (float) points[i].y);
+            }
 
-        // Rotate the canvas by the stone's angle
-        canvas.rotate((float) stone.angle);
+            // Draw lines between the points to form the rotated rectangle
+            for (int i = 0; i < 4; i++) {
+                canvas.drawLine(pointFs[i].x, pointFs[i].y, pointFs[(i + 1) % 4].x, pointFs[(i + 1) % 4].y, paint);
+            }
 
-        // Draw the rectangle with the correct dimensions centered at the origin (since we translated)
-        canvas.drawRect(
-                -(float) stone.width / 2, // Left (offset by half the width)
-                -(float) stone.height / 2, // Top (offset by half the height)
-                (float) stone.width / 2,  // Right
-                (float) stone.height / 2, // Bottom
-                paint
-        );
-
-        // Reset the canvas back to its original state
-        canvas.restore();
-
-        // Draw the stone's label (color and angle) outside the rotated box for readability
-        paint.setTextSize(20);
-        canvas.drawText(stone.color + " (" + stone.angle + "°)", stone.x, stone.y - 10, paint);
+            // Draw the stone's label (color and angle) near the rotated rectangle
+            paint.setTextSize(20);
+            canvas.drawText(stone.color + " (" + stone.rotatedRect.angle + "°)",
+                    (float) stone.rotatedRect.center.x,
+                    (float) stone.rotatedRect.center.y - 10, paint);
+        }
     }
-}
+
     //Getter methods
     public ArrayList<AnalyzedStone> getClientStoneList() {
         return clientStoneList;
@@ -151,6 +153,8 @@ public class SampleDetector implements VisionProcessor {
         }
 
         AnalyzedStone analyzedStone = new AnalyzedStone();
+
+        analyzedStone.rotatedRect = rotatedRect;
         analyzedStone.width = rotatedRect.size.width;
         analyzedStone.height = rotatedRect.size.height;
         analyzedStone.x = (int) rotatedRect.center.x;
@@ -174,6 +178,7 @@ public class SampleDetector implements VisionProcessor {
         }
     }
     static public class AnalyzedStone {
+        RotatedRect rotatedRect;
         double width;
         double height;
         double angle;
