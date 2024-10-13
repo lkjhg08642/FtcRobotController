@@ -14,7 +14,6 @@ public class protoypeTests extends OpMode {
     final double clawOpen = 0;
     final double clawClosed = 0.17;
 
-    SampleDetectionPipeline stuff;
     SampleDetectionPipeline newStuff;
     OpenCVInit pipeline;
 

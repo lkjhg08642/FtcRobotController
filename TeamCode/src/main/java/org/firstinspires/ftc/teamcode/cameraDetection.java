@@ -29,11 +29,9 @@ import org.openftc.easyopencv.OpenCvWebcam;
 import java.util.Arrays;
 import java.util.List;
 
-@Autonomous (name = "baseAuto")
-@Disabled
+@Autonomous (name = "camera test")
 public class cameraDetection extends LinearOpMode {
     private VisionPortal visionPortal;
-    Center_Stage pipeline;
     OpenCvWebcam camera;
     WebcamName webcam;
     int cameraMonitorViewId;
@@ -41,25 +39,24 @@ public class cameraDetection extends LinearOpMode {
     private static final boolean USE_WEBCAM = true;  // true for webcam, false for phone camera
 
     /**
-     * {@link #aprilTag} is the variable to store our instance of the AprilTag processor.
-     */
-    private AprilTagProcessor aprilTag;
-
-    /**
      * {@link #visionPortal} is the variable to store our instance of the vision portal.
      */
 
+    SampleDetectionPipeline newStuff;
+    OpenCVInit pipeline;
+
     @Override
     public void runOpMode() throws InterruptedException {
-        initPipeline();
+
+        newStuff = new SampleDetectionPipeline();
+        pipeline = new OpenCVInit(newStuff, hardwareMap, "Webcam 1");
+        initAprilTag();
+//        initPipeline();
+
         waitForStart();
 
         if (opModeIsActive()) {
-            telemetry.addData("location", pipeline.location);
-            telemetry.addData("midblueval", pipeline.middleBlue);
-            telemetry.update();
             sleep(1000);
-            initAprilTag();
             while (!isCentered(1) && opModeIsActive()) {
                 telemetryAprilTag();
                 telemetry.update();
@@ -68,13 +65,26 @@ public class cameraDetection extends LinearOpMode {
         }
     }
 
+    /**
+     * {@link #aprilTag} is the variable to store our instance of the AprilTag processor.
+     */
+    private AprilTagProcessor aprilTag;
+
     private void initPipeline() {
 
+//        samplePL = new OpenCVInit(, hardwareMap, "Webcam 1");
+
         cameraMonitorViewId = hardwareMap.appContext.getResources().getIdentifier("cameraMonitorViewId", "id", hardwareMap.appContext.getPackageName());
-        webcam = hardwareMap.get(WebcamName.class, "webcam");
+        webcam = hardwareMap.get(WebcamName.class, "Webcam 1");
         camera = OpenCvCameraFactory.getInstance().createWebcam(webcam, cameraMonitorViewId);
-        pipeline = new Center_Stage();
-        camera.setPipeline(pipeline);
+//        pipeline = new Center_Stage();
+        camera.setPipeline(new SampleDetectionPipeline());
+//        camera.setPipeline(new OpenCvPipeline() {
+//            @Override
+//            public Mat processFrame(Mat input) {
+//                return input;
+//            }
+//        });
 
         camera.setMillisecondsPermissionTimeout(2500); // Timeout for obtaining permission is configurable. Set before opening.
         camera.openCameraDeviceAsync(new OpenCvCamera.AsyncCameraOpenListener() {
@@ -109,12 +119,12 @@ public class cameraDetection extends LinearOpMode {
 
                 .build();
 
-        // Create the vision portal by using a builder.
+        // Create the vision portal by` using a builder.
         VisionPortal.Builder builder = new VisionPortal.Builder();
 
         // Set the camera (webcam vs. built-in RC phone camera).
         if (USE_WEBCAM) {
-            builder.setCamera(hardwareMap.get(WebcamName.class, "webcam"));
+            builder.setCamera(hardwareMap.get(WebcamName.class, "Webcam 1"));
         } else {
             builder.setCamera(BuiltinCameraDirection.BACK);
         }
