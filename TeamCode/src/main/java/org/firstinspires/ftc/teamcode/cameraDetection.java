@@ -50,7 +50,7 @@ public class cameraDetection extends LinearOpMode {
 
         newStuff = new SampleDetectionPipeline();
         pipeline = new OpenCVInit(newStuff, hardwareMap, "Webcam 1");
-        initAprilTag();
+//        initAprilTag();
 //        initPipeline();
 
         waitForStart();

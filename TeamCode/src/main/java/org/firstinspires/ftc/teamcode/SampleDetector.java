@@ -75,16 +75,48 @@ public class SampleDetector implements VisionProcessor {
         return clientStoneList;
     }
 
+//    @Override
+//    public void onDrawFrame(Canvas canvas, int onscreenWidth, int onscreenHeight, float scaleBmpPxToCanvasPx, float scaleCanvasDensity, Object userContext) {
+//        // Draw the detected stones on the canvas
+//        for (AnalyzedStone stone : internalStoneList) {
+//            paint.setColor(getColorForStone(stone.color));
+//            canvas.drawRect(stone.x, stone.y, stone.x + (float) stone.width, stone.y + (float) stone.height, paint);
+//            canvas.drawText(stone.color + " (" + stone.angle + "°)", stone.x, stone.y - 10, paint);
+//        }
+//    }
     @Override
     public void onDrawFrame(Canvas canvas, int onscreenWidth, int onscreenHeight, float scaleBmpPxToCanvasPx, float scaleCanvasDensity, Object userContext) {
-        // Draw the detected stones on the canvas
-        for (AnalyzedStone stone : internalStoneList) {
-            paint.setColor(getColorForStone(stone.color));
-            canvas.drawRect(stone.x, stone.y, stone.x + (float) stone.width, stone.y + (float) stone.height, paint);
-            canvas.drawText(stone.color + " (" + stone.angle + "°)", stone.x, stone.y - 10, paint);
-        }
-    }
+    for (AnalyzedStone stone : internalStoneList) {
+        // Set the color for the stone based on its detected color
+        paint.setColor(getColorForStone(stone.color));
 
+        // Save the canvas state before applying transformations
+        canvas.save();
+
+        // Translate the canvas to the center of the rectangle (stone's center)
+        canvas.translate(stone.x, stone.y);
+//        canvas.translate(stone.x + (float) stone.width / 2, stone.y + (float) stone.height / 2);
+
+        // Rotate the canvas by the stone's angle
+        canvas.rotate((float) stone.angle);
+
+        // Draw the rectangle with the correct dimensions centered at the origin (since we translated)
+        canvas.drawRect(
+                -(float) stone.width / 2, // Left (offset by half the width)
+                -(float) stone.height / 2, // Top (offset by half the height)
+                (float) stone.width / 2,  // Right
+                (float) stone.height / 2, // Bottom
+                paint
+        );
+
+        // Reset the canvas back to its original state
+        canvas.restore();
+
+        // Draw the stone's label (color and angle) outside the rotated box for readability
+        paint.setTextSize(20);
+        canvas.drawText(stone.color + " (" + stone.angle + "°)", stone.x, stone.y - 10, paint);
+    }
+}
     //Getter methods
     public ArrayList<AnalyzedStone> getClientStoneList() {
         return clientStoneList;
@@ -151,7 +183,7 @@ public class SampleDetector implements VisionProcessor {
 
         @Override
         public String toString() {
-            return "(x,y): (" + x + ", " + y + "); (w, h): (" + width + ", " + height + "); color: " + color;
+            return "(x: " + x + ", y:" + y + "); (w: " + width + ", h: " + height + "); color: " + color + "; angle: "+angle;
         }
     }
 }

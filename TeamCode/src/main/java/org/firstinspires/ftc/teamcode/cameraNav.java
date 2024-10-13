@@ -70,10 +70,10 @@ public class cameraNav extends LinearOpMode {
 
     }
 
-    public void getDetectedSamples() {
+    public List<SampleDetector.AnalyzedStone> getDetectedSamples() {
         List<SampleDetector.AnalyzedStone> detectedSamples = detector.getClientStoneList();
-        for (SampleDetector.AnalyzedStone sample : detectedSamples)
-            telemetry.addLine(sample.toString());
+        return detectedSamples;
+        
     }
 
     public boolean canSeeAprilTag(int id) {
