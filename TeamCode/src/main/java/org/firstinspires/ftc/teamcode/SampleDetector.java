@@ -49,11 +49,11 @@ public class SampleDetector implements VisionProcessor {
     }
 
     @Override
-    public Object processFrame(Mat input, long captureTimeNanos) {
+    public Object processFrame(Mat frame, long captureTimeNanos) {
         internalStoneList.clear();
 
-        // Convert the input image to YCrCb color space
-        Imgproc.cvtColor(input, ycrcbMat, Imgproc.COLOR_RGB2YCrCb);
+        // Convert the frame image to YCrCb color space
+        Imgproc.cvtColor(frame, ycrcbMat, Imgproc.COLOR_RGB2YCrCb);
 
         // Apply color thresholds for yellow, red, and blue
         Core.inRange(ycrcbMat, LOWERYELLOW, UPPERYELLOW, yellowThresholdMat);
@@ -66,9 +66,9 @@ public class SampleDetector implements VisionProcessor {
         morphMask(blueThresholdMat, morphedBlueThreshold);
 
         // Find and analyze contours for each color
-        findAndAnalyzeContours(morphedBlueThreshold, "Blue", input);
-        findAndAnalyzeContours(morphedRedThreshold, "Red", input);
-        findAndAnalyzeContours(morphedYellowThreshold, "Yellow", input);
+        findAndAnalyzeContours(morphedBlueThreshold, "Blue", frame);
+        findAndAnalyzeContours(morphedRedThreshold, "Red", frame);
+        findAndAnalyzeContours(morphedYellowThreshold, "Yellow", frame);
 
         // Return the detected stones (could be used for telemetry or feedback)
         clientStoneList = new ArrayList<>(internalStoneList);
@@ -83,6 +83,11 @@ public class SampleDetector implements VisionProcessor {
             canvas.drawRect(stone.x, stone.y, stone.x + (float) stone.width, stone.y + (float) stone.height, paint);
             canvas.drawText(stone.color + " (" + stone.angle + "°)", stone.x, stone.y - 10, paint);
         }
+    }
+
+    //Getter methods
+    public ArrayList<AnalyzedStone> getClientStoneList() {
+        return clientStoneList;
     }
 
     // Helper methods
@@ -136,8 +141,7 @@ public class SampleDetector implements VisionProcessor {
                 return Color.WHITE;
         }
     }
-
-    static class AnalyzedStone {
+    static public class AnalyzedStone {
         double width;
         double height;
         double angle;

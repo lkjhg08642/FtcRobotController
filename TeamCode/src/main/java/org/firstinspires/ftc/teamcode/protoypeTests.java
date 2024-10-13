@@ -3,7 +3,8 @@ package org.firstinspires.ftc.teamcode;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.Servo;
-import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
+
+import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 
 
 @TeleOp(name = "Prototype")
@@ -18,11 +19,17 @@ public class protoypeTests extends OpMode {
     SampleDetectionPipeline newStuff;
     OpenCVInit pipeline;
 
+    WebcamName webcam;
+    cameraNav camera;
+
     @Override
     public void init() {
-        newStuff = new SampleDetectionPipeline();
+//        newStuff = new SampleDetectionPipeline();
+//
+//        pipeline = new OpenCVInit(newStuff, hardwareMap, "Webcam 1");
+        webcam = hardwareMap.get(WebcamName.class, "Webcam 1");
 
-        pipeline = new OpenCVInit(newStuff, hardwareMap, "Webcam 1");
+        camera = new cameraNav(webcam, true);
 
         outtakeClaw = hardwareMap.servo.get("outtakeClaw");
         outtakeClaw.setDirection(Servo.Direction.REVERSE);
@@ -37,9 +44,11 @@ public class protoypeTests extends OpMode {
 //        for (SampleDetectionPipeline.AnalyzedStone stone : stuff.getDetectedStones()) {
 //            telemetry.addLine(stone.x + " "+stone.y + " " + stone.color + " "+ stone.angle);
 //        }
-        for (SampleDetectionPipeline.AnalyzedStone stone : newStuff.getDetectedStones()) {
-            telemetry.addLine(stone.toString());
-        }
+//        for (SampleDetectionPipeline.AnalyzedStone stone : newStuff.getDetectedStones()) {
+//            telemetry.addLine(stone.toString());
+//        }
+
+        camera.getDetectedSamples();
 
         telemetry.addData("Claw Pos:", outtakeClaw.getPosition());
         telemetry.update();
