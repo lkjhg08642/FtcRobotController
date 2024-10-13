@@ -1,0 +1,153 @@
+package org.firstinspires.ftc.teamcode;
+
+import android.graphics.Canvas;
+import org.opencv.core.Scalar;
+import org.firstinspires.ftc.robotcore.internal.camera.calibration.CameraCalibration;
+import org.firstinspires.ftc.vision.VisionProcessor;
+import org.opencv.core.Mat;
+import java.util.ArrayList;
+import android.graphics.Color;
+import android.graphics.Paint;
+import org.opencv.core.Core;
+import org.opencv.core.MatOfPoint;
+import org.opencv.core.MatOfPoint2f;
+import org.opencv.core.RotatedRect;
+import org.opencv.core.Size;
+import org.opencv.imgproc.Imgproc;
+
+public class SampleDetector implements VisionProcessor {
+
+    // Internal data structures for storing detected stone data
+    private ArrayList<AnalyzedStone> internalStoneList = new ArrayList<>();
+    private volatile ArrayList<AnalyzedStone> clientStoneList = new ArrayList<>();
+
+    // Threshold values and color ranges (adjust as needed)
+    private static final Scalar LOWERBLUE = new Scalar(0, 105, 147);
+    private static final Scalar UPPERBLUE = new Scalar(255, 121, 179);
+    private static final Scalar LOWERRED = new Scalar(0, 171, 97);
+    private static final Scalar UPPERRED = new Scalar(255, 200, 111);
+    private static final Scalar LOWERYELLOW = new Scalar(0, 153, 21);
+    private static final Scalar UPPERYELLOW = new Scalar(255, 192, 65);
+
+    private Mat ycrcbMat = new Mat();
+    private Mat yellowThresholdMat = new Mat();
+    private Mat blueThresholdMat = new Mat();
+    private Mat redThresholdMat = new Mat();
+
+    private Mat morphedBlueThreshold = new Mat();
+    private Mat morphedRedThreshold = new Mat();
+    private Mat morphedYellowThreshold = new Mat();
+
+    // For Android canvas drawing
+    private Paint paint = new Paint();
+
+    @Override
+    public void init(int width, int height, CameraCalibration calibration) {
+        // Setup processing resources (e.g., initializing Mats and configurations)
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(3);
+    }
+
+    @Override
+    public Object processFrame(Mat input, long captureTimeNanos) {
+        internalStoneList.clear();
+
+        // Convert the input image to YCrCb color space
+        Imgproc.cvtColor(input, ycrcbMat, Imgproc.COLOR_RGB2YCrCb);
+
+        // Apply color thresholds for yellow, red, and blue
+        Core.inRange(ycrcbMat, LOWERYELLOW, UPPERYELLOW, yellowThresholdMat);
+        Core.inRange(ycrcbMat, LOWERRED, UPPERRED, redThresholdMat);
+        Core.inRange(ycrcbMat, LOWERBLUE, UPPERBLUE, blueThresholdMat);
+
+        // Apply morphology for noise reduction
+        morphMask(yellowThresholdMat, morphedYellowThreshold);
+        morphMask(redThresholdMat, morphedRedThreshold);
+        morphMask(blueThresholdMat, morphedBlueThreshold);
+
+        // Find and analyze contours for each color
+        findAndAnalyzeContours(morphedBlueThreshold, "Blue", input);
+        findAndAnalyzeContours(morphedRedThreshold, "Red", input);
+        findAndAnalyzeContours(morphedYellowThreshold, "Yellow", input);
+
+        // Return the detected stones (could be used for telemetry or feedback)
+        clientStoneList = new ArrayList<>(internalStoneList);
+        return clientStoneList;
+    }
+
+    @Override
+    public void onDrawFrame(Canvas canvas, int onscreenWidth, int onscreenHeight, float scaleBmpPxToCanvasPx, float scaleCanvasDensity, Object userContext) {
+        // Draw the detected stones on the canvas
+        for (AnalyzedStone stone : internalStoneList) {
+            paint.setColor(getColorForStone(stone.color));
+            canvas.drawRect(stone.x, stone.y, stone.x + (float) stone.width, stone.y + (float) stone.height, paint);
+            canvas.drawText(stone.color + " (" + stone.angle + "°)", stone.x, stone.y - 10, paint);
+        }
+    }
+
+    // Helper methods
+    private void morphMask(Mat input, Mat output) {
+        Mat erodeElement = Imgproc.getStructuringElement(Imgproc.MORPH_RECT, new Size(3.5, 3.5));
+        Mat dilateElement = Imgproc.getStructuringElement(Imgproc.MORPH_RECT, new Size(3.5, 3.5));
+
+        Imgproc.erode(input, output, erodeElement);
+        Imgproc.erode(output, output, erodeElement);
+        Imgproc.dilate(output, output, dilateElement);
+        Imgproc.dilate(output, output, dilateElement);
+    }
+
+    private void findAndAnalyzeContours(Mat thresholdMat, String color, Mat input) {
+        ArrayList<MatOfPoint> contoursList = new ArrayList<>();
+        Imgproc.findContours(thresholdMat, contoursList, new Mat(), Imgproc.RETR_EXTERNAL, Imgproc.CHAIN_APPROX_NONE);
+
+        for (MatOfPoint contour : contoursList) {
+            analyzeContour(contour, input, color);
+        }
+    }
+
+    private void analyzeContour(MatOfPoint contour, Mat input, String color) {
+        MatOfPoint2f contour2f = new MatOfPoint2f(contour.toArray());
+        RotatedRect rotatedRect = Imgproc.minAreaRect(contour2f);
+
+        if (rotatedRect.size.width + rotatedRect.size.height < 30) {
+            return; // Ignore small contours
+        }
+
+        AnalyzedStone analyzedStone = new AnalyzedStone();
+        analyzedStone.width = rotatedRect.size.width;
+        analyzedStone.height = rotatedRect.size.height;
+        analyzedStone.x = (int) rotatedRect.center.x;
+        analyzedStone.y = (int) rotatedRect.center.y;
+        analyzedStone.angle = rotatedRect.angle;
+        analyzedStone.color = color;
+
+        internalStoneList.add(analyzedStone);
+    }
+
+    private int getColorForStone(String color) {
+        switch (color) {
+            case "Blue":
+                return Color.BLUE;
+            case "Red":
+                return Color.RED;
+            case "Yellow":
+                return Color.YELLOW;
+            default:
+                return Color.WHITE;
+        }
+    }
+
+    static class AnalyzedStone {
+        double width;
+        double height;
+        double angle;
+        String color;
+        int x;
+        int y;
+
+        @Override
+        public String toString() {
+            return "(x,y): (" + x + ", " + y + "); (w, h): (" + width + ", " + height + "); color: " + color;
+        }
+    }
+}
