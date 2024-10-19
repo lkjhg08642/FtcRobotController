@@ -57,7 +57,9 @@ public class cameraNav extends LinearOpMode {
             builder.setCamera(BuiltinCameraDirection.BACK);
         }
 
-        builder.setCameraResolution(new Size(640, 480));
+        builder.setCameraResolution(new Size(864, 480));
+
+
         builder.enableLiveView(false);
 
         detector = new SampleDetector();

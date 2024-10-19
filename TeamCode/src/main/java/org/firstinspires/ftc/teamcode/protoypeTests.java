@@ -28,9 +28,9 @@ public class protoypeTests extends OpMode {
 //        newStuff = new SampleDetectionPipeline();
 //
 //        pipeline = new OpenCVInit(newStuff, hardwareMap, "Webcam 1");
-        webcam = hardwareMap.get(WebcamName.class, "Webcam 1");
+         webcam = hardwareMap.get(WebcamName.class, "Webcam 1");
 
-        camera = new cameraNav(webcam, true);
+         camera = new cameraNav(webcam, true);
 
         outtakeClaw = hardwareMap.servo.get("outtakeClaw");
         outtakeClaw.setDirection(Servo.Direction.REVERSE);

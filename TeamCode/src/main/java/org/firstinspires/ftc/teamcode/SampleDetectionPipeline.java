@@ -181,17 +181,17 @@ public class SampleDetectionPipeline extends OpenCvPipeline
         // Apply the range for yellow detection
         Core.inRange(ycrcbMat, LOWERYELLOW, UPPERYELLOW, yellowThresholdMat);
         // Apply the range for red detection
-        Core.inRange(ycrcbMat, LOWERRED, UPPERRED, redThresholdMat);
-        // Apply the range for blue detection
-        Core.inRange(ycrcbMat, LOWERBLUE, UPPERBLUE, blueThresholdMat);
+//        Core.inRange(ycrcbMat, LOWERRED, UPPERRED, redThresholdMat);
+//        // Apply the range for blue detection
+//        Core.inRange(ycrcbMat, LOWERBLUE, UPPERBLUE, blueThresholdMat);
         // Threshold the blue and red channels
-//        Mat cbMat = new Mat();
-//        Mat crMat = new Mat();
-//        Core.extractChannel(ycrcbMat, cbMat, 2); // Cb channel index is 2
-//        Core.extractChannel(ycrcbMat, crMat, 1); // Cr channel index is 1
+        Mat cbMat = new Mat();
+        Mat crMat = new Mat();
+        Core.extractChannel(ycrcbMat, cbMat, 2); // Cb channel index is 2
+        Core.extractChannel(ycrcbMat, crMat, 1); // Cr channel index is 1
 
-//        Imgproc.threshold(cbMat, blueThresholdMat, BLUE_MASK_THRESHOLD, 255, Imgproc.THRESH_BINARY);
-//        Imgproc.threshold(crMat, redThresholdMat, RED_MASK_THRESHOLD, 255, Imgproc.THRESH_BINARY);
+        Imgproc.threshold(cbMat, blueThresholdMat, BLUE_MASK_THRESHOLD, 255, Imgproc.THRESH_BINARY);
+        Imgproc.threshold(crMat, redThresholdMat, RED_MASK_THRESHOLD, 255, Imgproc.THRESH_BINARY);
 
         // Apply morphology to the masks
         morphMask(blueThresholdMat, morphedBlueThreshold);

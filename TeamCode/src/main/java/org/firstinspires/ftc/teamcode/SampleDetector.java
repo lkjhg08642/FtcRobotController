@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode;
 
 import android.graphics.Canvas;
 
+import org.opencv.core.MatOfInt;
 import org.opencv.core.Point;
 import org.opencv.core.Scalar;
 import org.firstinspires.ftc.robotcore.internal.camera.calibration.CameraCalibration;
@@ -19,6 +20,7 @@ import org.opencv.core.MatOfPoint2f;
 import org.opencv.core.RotatedRect;
 import org.opencv.core.Size;
 import org.opencv.imgproc.Imgproc;
+import org.opencv.core.Rect;
 
 public class SampleDetector implements VisionProcessor {
 
@@ -27,10 +29,12 @@ public class SampleDetector implements VisionProcessor {
     private volatile ArrayList<AnalyzedStone> clientStoneList = new ArrayList<>();
 
     // Threshold values and color ranges (adjust as needed)
-    private static final Scalar LOWERBLUE = new Scalar(0, 105, 147);
-    private static final Scalar UPPERBLUE = new Scalar(255, 121, 179);
-    private static final Scalar LOWERRED = new Scalar(0, 171, 97);
-    private static final Scalar UPPERRED = new Scalar(255, 200, 111);
+//    private static final Scalar LOWERBLUE = new Scalar(0, 105, 147);
+//    private static final Scalar UPPERBLUE = new Scalar(255, 121, 179);
+    static final int BLUE_MASK_THRESHOLD = 150;
+//    private static final Scalar LOWERRED = new Scalar(0, 171, 97);
+//    private static final Scalar UPPERRED = new Scalar(255, 200, 111);
+    static final int RED_MASK_THRESHOLD = 170; // 198
     private static final Scalar LOWERYELLOW = new Scalar(0, 153, 21);
     private static final Scalar UPPERYELLOW = new Scalar(255, 192, 65);
 
@@ -50,7 +54,7 @@ public class SampleDetector implements VisionProcessor {
     public void init(int width, int height, CameraCalibration calibration) {
         // Setup processing resources (e.g., initializing Mats and configurations)
         paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(3);
+        paint.setStrokeWidth(4);
     }
 
     @Override
@@ -62,8 +66,14 @@ public class SampleDetector implements VisionProcessor {
 
         // Apply color thresholds for yellow, red, and blue
         Core.inRange(ycrcbMat, LOWERYELLOW, UPPERYELLOW, yellowThresholdMat);
-        Core.inRange(ycrcbMat, LOWERRED, UPPERRED, redThresholdMat);
-        Core.inRange(ycrcbMat, LOWERBLUE, UPPERBLUE, blueThresholdMat);
+
+        Mat cbMat = new Mat();
+        Mat crMat = new Mat();
+        Core.extractChannel(ycrcbMat, cbMat, 2); // Cb channel index is 2
+        Core.extractChannel(ycrcbMat, crMat, 1); // Cr channel index is 1
+
+        Imgproc.threshold(cbMat, blueThresholdMat, BLUE_MASK_THRESHOLD, 255, Imgproc.THRESH_BINARY);
+        Imgproc.threshold(crMat, redThresholdMat, RED_MASK_THRESHOLD, 255, Imgproc.THRESH_BINARY);
 
         // Apply morphology for noise reduction
         morphMask(yellowThresholdMat, morphedYellowThreshold);
@@ -72,7 +82,7 @@ public class SampleDetector implements VisionProcessor {
 
         // Find and analyze contours for each color
         findAndAnalyzeContours(morphedBlueThreshold, "Blue", frame);
-        findAndAnalyzeContours(morphedRedThreshold, "Red", frame);
+        filterRedContours(morphedRedThreshold, yellowThresholdMat, frame);
         findAndAnalyzeContours(morphedYellowThreshold, "Yellow", frame);
 
         // Return the detected stones (could be used for telemetry or feedback)
@@ -103,7 +113,11 @@ public class SampleDetector implements VisionProcessor {
             // Convert OpenCV Points to Android PointF and draw lines between them
             PointF[] pointFs = new PointF[4];
             for (int i = 0; i < 4; i++) {
-                pointFs[i] = new PointF((float) points[i].x, (float) points[i].y);
+                pointFs[i] = new PointF(
+                        //Isabelle found this issue thank you
+                        (float) points[i].x * scaleBmpPxToCanvasPx,
+                        (float) points[i].y * scaleBmpPxToCanvasPx
+                );
             }
 
             // Draw lines between the points to form the rotated rectangle
@@ -114,8 +128,8 @@ public class SampleDetector implements VisionProcessor {
             // Draw the stone's label (color and angle) near the rotated rectangle
             paint.setTextSize(20);
             canvas.drawText(stone.color + " (" + stone.rotatedRect.angle + "°)",
-                    (float) stone.rotatedRect.center.x,
-                    (float) stone.rotatedRect.center.y - 10, paint);
+                    (float) stone.rotatedRect.center.x * scaleBmpPxToCanvasPx,
+                    (float) (stone.rotatedRect.center.y - 10) * scaleBmpPxToCanvasPx, paint);
         }
     }
 
@@ -127,7 +141,7 @@ public class SampleDetector implements VisionProcessor {
     // Helper methods
     private void morphMask(Mat input, Mat output) {
         Mat erodeElement = Imgproc.getStructuringElement(Imgproc.MORPH_RECT, new Size(3.5, 3.5));
-        Mat dilateElement = Imgproc.getStructuringElement(Imgproc.MORPH_RECT, new Size(3.5, 3.5));
+        Mat dilateElement = Imgproc.getStructuringElement(Imgproc.MORPH_RECT, new Size(4.25, 4.25));
 
         Imgproc.erode(input, output, erodeElement);
         Imgproc.erode(output, output, erodeElement);
@@ -140,6 +154,21 @@ public class SampleDetector implements VisionProcessor {
         Imgproc.findContours(thresholdMat, contoursList, new Mat(), Imgproc.RETR_EXTERNAL, Imgproc.CHAIN_APPROX_NONE);
 
         for (MatOfPoint contour : contoursList) {
+            // Generate the convex hull for the current contour
+            MatOfInt hullIndices = new MatOfInt();
+            Imgproc.convexHull(contour, hullIndices);
+
+            // Create a new MatOfPoint for the convex hull points
+            MatOfPoint hullPoints = new MatOfPoint();
+            Point[] contourArray = contour.toArray();
+            Point[] hullArray = new Point[hullIndices.rows()];
+
+            // Populate the hull points array
+            for (int i = 0; i < hullIndices.rows(); i++) {
+                hullArray[i] = contourArray[(int) hullIndices.get(i, 0)[0]];
+            }
+            hullPoints.fromArray(hullArray);
+
             analyzeContour(contour, input, color);
         }
     }
@@ -148,7 +177,7 @@ public class SampleDetector implements VisionProcessor {
         MatOfPoint2f contour2f = new MatOfPoint2f(contour.toArray());
         RotatedRect rotatedRect = Imgproc.minAreaRect(contour2f);
 
-        if (rotatedRect.size.width + rotatedRect.size.height < 30) {
+        if (rotatedRect.size.width + rotatedRect.size.height < 120) {
             return; // Ignore small contours
         }
 
@@ -163,6 +192,32 @@ public class SampleDetector implements VisionProcessor {
         analyzedStone.color = color;
 
         internalStoneList.add(analyzedStone);
+    }
+
+    private void filterRedContours(Mat redThresholdMat, Mat yellowMask, Mat input) {
+        ArrayList<MatOfPoint> redContours = new ArrayList<>();
+        Imgproc.findContours(redThresholdMat, redContours, new Mat(), Imgproc.RETR_EXTERNAL, Imgproc.CHAIN_APPROX_NONE);
+
+        // Loop through red contours
+        for (MatOfPoint contour : redContours) {
+            // Get bounding rectangle for the red contour
+            Rect boundingRect = Imgproc.boundingRect(contour);
+
+            // Check for overlap with the yellow mask
+            Mat region = yellowMask.submat(boundingRect);  // Get the region of the yellow mask overlapping with the red contour
+
+            // Count the number of yellow pixels in the region
+            int yellowPixels = Core.countNonZero(region);
+            region.release();  // Free the memory used by the submat
+
+            if (yellowPixels > 0) {
+                // If overlap is detected, ignore this red contour and move to the next one
+                continue;
+            }
+
+            // If no overlap, analyze the red contour as usual
+            analyzeContour(contour, input, "Red");
+        }
     }
 
     private int getColorForStone(String color) {
@@ -188,7 +243,8 @@ public class SampleDetector implements VisionProcessor {
 
         @Override
         public String toString() {
-            return "(x: " + x + ", y:" + y + "); (w: " + width + ", h: " + height + "); color: " + color + "; angle: "+angle;
+            String format = String.format("(x: %d, y: %d) | (w: %.2f, h: %.2f) | color: %s | angle: %.2f", x, y, width, height, color, angle);
+            return format;
         }
     }
 }
