@@ -4,7 +4,9 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.Servo;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
+import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 
 import java.util.List;
 
@@ -50,12 +52,16 @@ public class protoypeTests extends OpMode {
 //        }
 
         List<SampleDetector.AnalyzedStone> detectedSamples = camera.getDetectedSamples();
-        telemetry.addLine("Loop start");
+        telemetry.addLine("samples start");
         for (SampleDetector.AnalyzedStone sample : detectedSamples)
             telemetry.addLine(sample.toString());
-        telemetry.addLine("Loop finish");
-        camera.getftcPoseX();
-
+        telemetry.addLine("Samples finish");
+        List<AprilTagDetection> detectedTags = camera.getftcPoseX();
+        telemetry.addLine("apriltag start");
+        for (AprilTagDetection aprilTag : detectedTags) {
+            String line = String.format("ID: %d | (x: %.2f, y: %.2f, z: %.2f)", aprilTag.id, aprilTag.ftcPose.x, aprilTag.ftcPose.y, aprilTag.ftcPose.z);
+            telemetry.addLine(line);
+        }
 
         telemetry.addData("Claw Pos:", outtakeClaw.getPosition());
         telemetry.update();

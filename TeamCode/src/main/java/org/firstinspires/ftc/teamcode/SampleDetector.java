@@ -35,7 +35,7 @@ public class SampleDetector implements VisionProcessor {
 //    private static final Scalar LOWERRED = new Scalar(0, 171, 97);
 //    private static final Scalar UPPERRED = new Scalar(255, 200, 111);
     static final int RED_MASK_THRESHOLD = 170; // 198
-    private static final Scalar LOWERYELLOW = new Scalar(0, 153, 21);
+    private static final Scalar LOWERYELLOW = new Scalar(0, 133, 17);
     private static final Scalar UPPERYELLOW = new Scalar(255, 192, 65);
 
     private Mat ycrcbMat = new Mat();
@@ -82,8 +82,8 @@ public class SampleDetector implements VisionProcessor {
 
         // Find and analyze contours for each color
         findAndAnalyzeContours(morphedBlueThreshold, "Blue", frame);
-        filterRedContours(morphedRedThreshold, yellowThresholdMat, frame);
         findAndAnalyzeContours(morphedYellowThreshold, "Yellow", frame);
+        filterRedContours(morphedRedThreshold, yellowThresholdMat, frame);
 
         // Return the detected stones (could be used for telemetry or feedback)
         clientStoneList = new ArrayList<>(internalStoneList);
@@ -141,7 +141,7 @@ public class SampleDetector implements VisionProcessor {
     // Helper methods
     private void morphMask(Mat input, Mat output) {
         Mat erodeElement = Imgproc.getStructuringElement(Imgproc.MORPH_RECT, new Size(3.5, 3.5));
-        Mat dilateElement = Imgproc.getStructuringElement(Imgproc.MORPH_RECT, new Size(4.25, 4.25));
+        Mat dilateElement = Imgproc.getStructuringElement(Imgproc.MORPH_RECT, new Size(6, 6));
 
         Imgproc.erode(input, output, erodeElement);
         Imgproc.erode(output, output, erodeElement);
@@ -169,7 +169,7 @@ public class SampleDetector implements VisionProcessor {
             }
             hullPoints.fromArray(hullArray);
 
-            analyzeContour(contour, input, color);
+            analyzeContour(hullPoints, input, color);
         }
     }
 
