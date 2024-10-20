@@ -54,6 +54,7 @@ public class protoypeTests extends OpMode {
         for (SampleDetector.AnalyzedStone sample : detectedSamples)
             telemetry.addLine(sample.toString());
         telemetry.addLine("Loop finish");
+        camera.getftcPoseX();
 
 
         telemetry.addData("Claw Pos:", outtakeClaw.getPosition());

@@ -90,15 +90,13 @@ public class cameraNav extends LinearOpMode {
         return false;
     }
 
-    public double ftcPoseX (int id) {
+    public void getftcPoseX () {
         List<AprilTagDetection> currentDetections = aprilTag.getDetections();
         telemetry.addData("# AprilTags Detected", currentDetections.size());
 
         // Step through the list of detections and display info for each one.
         for (AprilTagDetection detection : currentDetections)
-            if (detection.id == id)
-                return detection.ftcPose.x;
-        return 0.0;
+            telemetry.addData("X Position", detection.);
     }
 
     @Override
