@@ -1,7 +1,11 @@
 package org.firstinspires.ftc.teamcode;
 
+import android.graphics.Color;
+
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.ColorRangeSensor;
+import com.qualcomm.robotcore.hardware.ColorSensor;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
@@ -19,6 +23,10 @@ public class protoypeTests extends OpMode {
     final double clawOpen = 0;
     final double clawClosed = 0.17;
 
+
+
+    ColorSensor colorSensor;
+    ColorRangeSensor colorRangeSensor;
     SampleDetectionPipeline newStuff;
     OpenCVInit pipeline;
 
@@ -30,31 +38,50 @@ public class protoypeTests extends OpMode {
 //        newStuff = new SampleDetectionPipeline();
 //
 //        pipeline = new OpenCVInit(newStuff, hardwareMap, "Webcam 1");
-         webcam = hardwareMap.get(WebcamName.class, "Webcam 1");
 
-         camera = new cameraNav(webcam, true);
+        // Init
+        webcam = hardwareMap.get(WebcamName.class, "Webcam 1");
+        camera = new cameraNav(webcam, true);
 
-        outtakeClaw = hardwareMap.servo.get("outtakeClaw");
-        outtakeClaw.setDirection(Servo.Direction.REVERSE);
+        colorSensor = hardwareMap.get(ColorSensor.class, "Color Sensor");
+        colorRangeSensor = hardwareMap.get(ColorRangeSensor.class, "Color Sensor");
+
+//        outtakeClaw = hardwareMap.servo.get("outtakeClaw");
+//        outtakeClaw.setDirection(Servo.Direction.REVERSE);
 //        // outtakeClaw.setPosition(clawOpen);
+        colorSensor.enableLed(false);
     }
 
     @Override
     public void loop() {
+        colorSensor.enableLed(false);
 
-        if (gamepad1.dpad_up) outtakeClaw.setPosition(clawOpen/*outtakeClaw.getPosition() + 0.001*/);
-        if (gamepad1.dpad_down) outtakeClaw.setPosition(clawClosed/*outtakeClaw.getPosition() - 0.001*/);
-//        for (SampleDetectionPipeline.AnalyzedStone stone : stuff.getDetectedStones()) {
-//            telemetry.addLine(stone.x + " "+stone.y + " " + stone.color + " "+ stone.angle);
-//        }
-//        for (SampleDetectionPipeline.AnalyzedStone stone : newStuff.getDetectedStones()) {
-//            telemetry.addLine(stone.toString());
-//        }
+//        if (gamepad1.dpad_up)
+//            outtakeClaw.setPosition(clawOpen/*outtakeClaw.getPosition() + 0.001*/);
+//        if (gamepad1.dpad_down)
+//            outtakeClaw.setPosition(clawClosed/*outtakeClaw.getPosition() - 0.001*/);
 
         List<SampleDetector.AnalyzedStone> detectedSamples = camera.getDetectedSamples();
         telemetry.addLine("samples start");
         for (SampleDetector.AnalyzedStone sample : detectedSamples)
             telemetry.addLine(sample.toString());
+
+        // wow change led color on gamepad (test)
+        /*if (detectedSamples.size() > 0)
+            switch (detectedSamples.get(0).color) {
+                case "Blue":
+                    gamepad1.setLedColor(0, 0, 255, -1);
+                    break;
+                case "Red":
+                    gamepad1.setLedColor(255, 0, 0, -1);
+                    break;
+                case "Yellow":
+                    gamepad1.setLedColor(255, 255, 0, -1);
+                    break;
+            }*/
+//        else
+//            gamepad1.setLedColor(255, 255, 255, 5000);
+
         telemetry.addLine("Samples finish");
         List<AprilTagDetection> detectedTags = camera.getftcPoseX();
         telemetry.addLine("apriltag start");
@@ -63,7 +90,27 @@ public class protoypeTests extends OpMode {
             telemetry.addLine(line);
         }
 
-        telemetry.addData("Claw Pos:", outtakeClaw.getPosition());
+//        telemetry.addData("Claw Pos:", outtakeClaw.getPosition());
+        // color sensor
+        telemetry.addData("rgb value: ", colorSensor.red() + " " +colorSensor.green() +  " "+ colorSensor.blue());
+
+        int[] sampleRGB = {colorSensor.red(),colorSensor.green(), colorSensor.blue()};
+        SampleColor sampleColor;
+        // color (slightly overcomplicated)
+        if (sampleRGB[0] > 30) { // RGB red > 30, either yellow or red
+            if (sampleRGB[1] > 35) // RGB green > 35, then yellow
+                sampleColor = SampleColor.YELLOW;
+            else // then red
+                sampleColor = SampleColor.RED;
+        } else { // then blue
+            sampleColor = SampleColor.BLUE;
+        }
+        telemetry.addData("SAMPLE COLOR:", sampleColor);
+//        colorSensor.argb();
         telemetry.update();
     }
+}
+
+enum SampleColor {
+    RED, BLUE, YELLOW
 }
