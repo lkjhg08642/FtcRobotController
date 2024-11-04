@@ -105,9 +105,12 @@ public class protoypeTests extends OpMode {
                 sampleColor = SampleColor.RED;
                 gamepad1.setLedColor(150, 0, 0, -1);
             }
-        } else { // then blue
+        } else if (sampleRGB[1] > 20) { // then blue
             sampleColor = SampleColor.BLUE;
             gamepad1.setLedColor(0, 0, 150, -1);
+        } else {
+            sampleColor = SampleColor.NONE;
+            gamepad1.setLedColor(255, 255, 255, -1);
         }
         telemetry.addData("SAMPLE COLOR:", sampleColor);
         telemetry.update();
@@ -115,5 +118,5 @@ public class protoypeTests extends OpMode {
 }
 
 enum SampleColor {
-    RED, BLUE, YELLOW
+    RED, BLUE, YELLOW, NONE
 }
