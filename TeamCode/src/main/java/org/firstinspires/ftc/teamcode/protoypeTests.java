@@ -96,17 +96,20 @@ public class protoypeTests extends OpMode {
 
         int[] sampleRGB = {colorSensor.red(),colorSensor.green(), colorSensor.blue()};
         SampleColor sampleColor;
-        // color (slightly overcomplicated)
+        // color (slightly overcomplicated + not tested)
         if (sampleRGB[0] > 30) { // RGB red > 30, either yellow or red
-            if (sampleRGB[1] > 35) // RGB green > 35, then yellow
+            if (sampleRGB[1] > 35) {// RGB green > 35, then yellow
                 sampleColor = SampleColor.YELLOW;
-            else // then red
+                gamepad1.setLedColor(150, 150, 0, -1);
+            } else { // then red
                 sampleColor = SampleColor.RED;
+                gamepad1.setLedColor(150, 0, 0, -1);
+            }
         } else { // then blue
             sampleColor = SampleColor.BLUE;
+            gamepad1.setLedColor(0, 0, 150, -1);
         }
         telemetry.addData("SAMPLE COLOR:", sampleColor);
-//        colorSensor.argb();
         telemetry.update();
     }
 }
