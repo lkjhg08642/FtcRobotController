@@ -91,30 +91,31 @@ public class protoypeTests extends OpMode {
         }
 
 //        telemetry.addData("Claw Pos:", outtakeClaw.getPosition());
+
         // color sensor
         telemetry.addData("rgb value: ", colorSensor.red() + " " +colorSensor.green() +  " "+ colorSensor.blue());
 
         int[] sampleRGB = {colorSensor.red(),colorSensor.green(), colorSensor.blue()};
-        SampleColor sampleColor;
-        // color (slightly overcomplicated + not tested)
-        if (sampleRGB[0] > 30) { // RGB red > 30, either yellow or red
-            if (sampleRGB[1] > 35) {// RGB green > 35, then yellow
-                sampleColor = SampleColor.YELLOW;
-                gamepad1.setLedColor(150, 150, 0, -1);
-            } else { // then red
-                sampleColor = SampleColor.RED;
-                gamepad1.setLedColor(150, 0, 0, -1);
-            }
-        } else if (sampleRGB[1] > 20) { // then blue
+        SampleColor sampleColor = SampleColor.NONE;
+        // Color detection of sample
+        if (sampleRGB[0] > 30 && sampleRGB[1] > 35) {
+            sampleColor = SampleColor.YELLOW;
+            gamepad1.setLedColor(200, 150, 0, -1);
+        } else if (sampleRGB[0] > 30 && sampleRGB[1] < 35) {
+            sampleColor = SampleColor.RED;
+            gamepad1.setLedColor(150, 0, 0, -1);
+        } else if (sampleRGB[1] > 20) {
             sampleColor = SampleColor.BLUE;
             gamepad1.setLedColor(0, 0, 150, -1);
         } else {
             sampleColor = SampleColor.NONE;
             gamepad1.setLedColor(255, 255, 255, -1);
         }
+
         telemetry.addData("SAMPLE COLOR:", sampleColor);
         telemetry.update();
     }
+
 }
 
 enum SampleColor {
