@@ -52,7 +52,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 @Config
-public final class MecanumDrive {
+public final class newMecanumDrive {
     public static class Params {
         // IMU orientation
         // TODO: fill in these values based on
@@ -131,10 +131,10 @@ public final class MecanumDrive {
         private boolean initialized;
 
         public DriveLocalizer() {
-            leftFront = new OverflowEncoder(new RawEncoder(MecanumDrive.this.leftFront));
-            leftBack = new OverflowEncoder(new RawEncoder(MecanumDrive.this.leftBack));
-            rightBack = new OverflowEncoder(new RawEncoder(MecanumDrive.this.rightBack));
-            rightFront = new OverflowEncoder(new RawEncoder(MecanumDrive.this.rightFront));
+            leftFront = new OverflowEncoder(new RawEncoder(newMecanumDrive.this.leftFront));
+            leftBack = new OverflowEncoder(new RawEncoder(newMecanumDrive.this.leftBack));
+            rightBack = new OverflowEncoder(new RawEncoder(newMecanumDrive.this.rightBack));
+            rightFront = new OverflowEncoder(new RawEncoder(newMecanumDrive.this.rightFront));
 
             imu = lazyImu.get();
 
@@ -206,7 +206,7 @@ public final class MecanumDrive {
         }
     }
 
-    public MecanumDrive(HardwareMap hardwareMap, Pose2d pose) {
+    public newMecanumDrive(HardwareMap hardwareMap, Pose2d pose) {
         this.pose = pose;
 
         LynxFirmware.throwIfModulesAreOutdated(hardwareMap);
@@ -238,7 +238,7 @@ public final class MecanumDrive {
 
         voltageSensor = hardwareMap.voltageSensor.iterator().next();
 
-        localizer = new TwoDeadWheelLocalizer(hardwareMap, lazyImu.get(), PARAMS.inPerTick);
+        localizer = new newTwoDeadWheelLocalizer(hardwareMap, lazyImu.get(), PARAMS.inPerTick);
 //        localizer = new DriveLocalizer();
 
         FlightRecorder.write("MECANUM_PARAMS", PARAMS);
