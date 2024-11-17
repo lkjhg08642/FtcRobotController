@@ -27,8 +27,8 @@ import org.firstinspires.ftc.teamcode.messages.*;
 @Config
 public final class TwoDeadWheelLocalizer implements Localizer {
     public static class Params {
-        public double parYTicks = 9062.060365168534; // y position of the parallel encoder (in tick units)
-        public double perpXTicks = -2172.8074742124863; // x position of the perpendicular encoder (in tick units)
+        public double parYTicks = 8224.930770530846; // y position of the parallel encoder (in tick units)
+        public double perpXTicks = -2030.4509301971473; // x position of the perpendicular encoder (in tick units)
     }
 
     public static Params PARAMS = new Params();
