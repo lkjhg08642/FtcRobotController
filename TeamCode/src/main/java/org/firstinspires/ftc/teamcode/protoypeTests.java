@@ -7,6 +7,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.ColorRangeSensor;
 import com.qualcomm.robotcore.hardware.ColorSensor;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.UltrasonicSensor;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
@@ -33,6 +34,7 @@ public class protoypeTests extends OpMode {
     WebcamName webcam;
     cameraNav camera;
 
+    UltrasonicSensor ultrasonic;
     @Override
     public void init() {
 //        newStuff = new SampleDetectionPipeline();
@@ -42,6 +44,8 @@ public class protoypeTests extends OpMode {
         // Init
         webcam = hardwareMap.get(WebcamName.class, "Webcam 1");
         camera = new cameraNav(webcam, true);
+
+        ultrasonic = hardwareMap.get(UltrasonicSensor.class, "ultrasonic");
 
         colorSensor = hardwareMap.get(ColorSensor.class, "Color Sensor");
         colorRangeSensor = hardwareMap.get(ColorRangeSensor.class, "Color Sensor");
@@ -54,17 +58,17 @@ public class protoypeTests extends OpMode {
 
     @Override
     public void loop() {
-        colorSensor.enableLed(false);
+//        colorSensor.enableLed(false);
 
 //        if (gamepad1.dpad_up)
 //            outtakeClaw.setPosition(clawOpen/*outtakeClaw.getPosition() + 0.001*/);
 //        if (gamepad1.dpad_down)
 //            outtakeClaw.setPosition(clawClosed/*outtakeClaw.getPosition() - 0.001*/);
 
-        List<SampleDetector.AnalyzedStone> detectedSamples = camera.getDetectedSamples();
-        telemetry.addLine("samples start");
-        for (SampleDetector.AnalyzedStone sample : detectedSamples)
-            telemetry.addLine(sample.toString());
+//        List<SampleDetector.AnalyzedStone> detectedSamples = camera.getDetectedSamples();
+//        telemetry.addLine("samples start");
+//        for (SampleDetector.AnalyzedStone sample : detectedSamples)
+//            telemetry.addLine(sample.toString());
 
         // wow change led color on gamepad (test)
         /*if (detectedSamples.size() > 0)
@@ -82,37 +86,39 @@ public class protoypeTests extends OpMode {
 //        else
 //            gamepad1.setLedColor(255, 255, 255, 5000);
 
-        telemetry.addLine("Samples finish");
-        List<AprilTagDetection> detectedTags = camera.getftcPoseX();
-        telemetry.addLine("apriltag start");
-        for (AprilTagDetection aprilTag : detectedTags) {
-            String line = String.format("ID: %d | (x: %.2f, y: %.2f, z: %.2f)", aprilTag.id, aprilTag.ftcPose.x, aprilTag.ftcPose.y, aprilTag.ftcPose.z);
-            telemetry.addLine(line);
-        }
+//        telemetry.addLine("Samples finish");
+//        List<AprilTagDetection> detectedTags = camera.getftcPoseX();
+//        telemetry.addLine("apriltag start");
+//        for (AprilTagDetection aprilTag : detectedTags) {
+//            String line = String.format("ID: %d | (x: %.2f, y: %.2f, z: %.2f)", aprilTag.id, aprilTag.ftcPose.x, aprilTag.ftcPose.y, aprilTag.ftcPose.z);
+//            telemetry.addLine(line);
+//        }
 
 //        telemetry.addData("Claw Pos:", outtakeClaw.getPosition());
 
-        // color sensor
-        telemetry.addData("rgb value: ", colorSensor.red() + " " +colorSensor.green() +  " "+ colorSensor.blue());
+        // color sensor ---
+//        telemetry.addData("rgb value: ", colorSensor.red() + " " +colorSensor.green() +  " "+ colorSensor.blue());
+//
+//        int[] sampleRGB = {colorSensor.red(),colorSensor.green(), colorSensor.blue()};
+//        SampleColor sampleColor = SampleColor.NONE;
+//        // Color detection of sample
+//        if (sampleRGB[0] > 30 && sampleRGB[1] > 35) {
+//            sampleColor = SampleColor.YELLOW;
+//            gamepad1.setLedColor(200, 150, 0, -1);
+//        } else if (sampleRGB[0] > 30 && sampleRGB[1] < 35) {
+//            sampleColor = SampleColor.RED;
+//            gamepad1.setLedColor(150, 0, 0, -1);
+//        } else if (sampleRGB[1] > 20) {
+//            sampleColor = SampleColor.BLUE;
+//            gamepad1.setLedColor(0, 0, 150, -1);
+//        } else {
+//            sampleColor = SampleColor.NONE;
+//            gamepad1.setLedColor(255, 255, 255, -1);
+//        }
+//
+//        telemetry.addData("SAMPLE COLOR:", sampleColor);
 
-        int[] sampleRGB = {colorSensor.red(),colorSensor.green(), colorSensor.blue()};
-        SampleColor sampleColor = SampleColor.NONE;
-        // Color detection of sample
-        if (sampleRGB[0] > 30 && sampleRGB[1] > 35) {
-            sampleColor = SampleColor.YELLOW;
-            gamepad1.setLedColor(200, 150, 0, -1);
-        } else if (sampleRGB[0] > 30 && sampleRGB[1] < 35) {
-            sampleColor = SampleColor.RED;
-            gamepad1.setLedColor(150, 0, 0, -1);
-        } else if (sampleRGB[1] > 20) {
-            sampleColor = SampleColor.BLUE;
-            gamepad1.setLedColor(0, 0, 150, -1);
-        } else {
-            sampleColor = SampleColor.NONE;
-            gamepad1.setLedColor(255, 255, 255, -1);
-        }
-
-        telemetry.addData("SAMPLE COLOR:", sampleColor);
+        telemetry.addData("Ultrasonic level:", ultrasonic.getUltrasonicLevel());
         telemetry.update();
     }
 
