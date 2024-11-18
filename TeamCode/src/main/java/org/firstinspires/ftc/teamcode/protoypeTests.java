@@ -25,7 +25,6 @@ public class protoypeTests extends OpMode {
     final double clawClosed = 0.17;
 
 
-
     ColorSensor colorSensor;
     ColorRangeSensor colorRangeSensor;
     SampleDetectionPipeline newStuff;
