@@ -4,6 +4,7 @@ import android.graphics.Color;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.ColorRangeSensor;
 import com.qualcomm.robotcore.hardware.ColorSensor;
 import com.qualcomm.robotcore.hardware.Servo;
@@ -33,7 +34,7 @@ public class protoypeTests extends OpMode {
     WebcamName webcam;
     cameraNav camera;
 
-    UltrasonicSensor ultrasonic;
+    AnalogInput ultra;
     @Override
     public void init() {
 //        newStuff = new SampleDetectionPipeline();
@@ -44,7 +45,7 @@ public class protoypeTests extends OpMode {
         webcam = hardwareMap.get(WebcamName.class, "Webcam 1");
         camera = new cameraNav(webcam, true);
 
-        ultrasonic = hardwareMap.get(UltrasonicSensor.class, "ultrasonic");
+        ultra = hardwareMap.analogInput.get("ultrasonic");
 
         colorSensor = hardwareMap.get(ColorSensor.class, "Color Sensor");
         colorRangeSensor = hardwareMap.get(ColorRangeSensor.class, "Color Sensor");
@@ -117,7 +118,8 @@ public class protoypeTests extends OpMode {
 //
 //        telemetry.addData("SAMPLE COLOR:", sampleColor);
 
-        telemetry.addData("Ultrasonic level:", ultrasonic.getUltrasonicLevel());
+        double distance = (ultra.getVoltage() / (3.3 / 1024) * 6) - 300;
+        telemetry.addData("distance", distance);
         telemetry.update();
     }
 
