@@ -4,7 +4,7 @@ import com.arcrobotics.ftclib.hardware.SimpleServo;
 import com.arcrobotics.ftclib.hardware.motors.Motor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
-import org.firstinspires.ftc.teamcode.ActuatorValues;
+import org.firstinspires.ftc.teamcode.ConstantValues;
 
 public class Outtake {
 
@@ -31,7 +31,7 @@ public class Outtake {
 
         rightArm.setInverted(true);
 
-        claw.turnToAngle(ActuatorValues.CLAW_OPEN);
+        claw.turnToAngle(ConstantValues.CLAW_OPEN);
 
 
     }

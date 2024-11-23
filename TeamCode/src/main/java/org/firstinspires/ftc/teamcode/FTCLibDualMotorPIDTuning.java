@@ -8,7 +8,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 @com.qualcomm.robotcore.eventloop.opmode.TeleOp(name = "FTCLib Dual Motor PID Tuning", group = "Test")
 public class FTCLibDualMotorPIDTuning extends LinearOpMode {
 
-    private DcMotorEx leftMotor, rightMotor; // Two identical motors
+    private DcMotorEx topSlide, bottomSlide; // Two identical motors
     private PIDController pidController;
 
     private double targetPosition = 0; // Target position in encoder ticks
@@ -17,18 +17,18 @@ public class FTCLibDualMotorPIDTuning extends LinearOpMode {
     @Override
     public void runOpMode() {
         // Initialize motors
-        leftMotor = hardwareMap.get(DcMotorEx.class, "topSlideMotor");
-        rightMotor = hardwareMap.get(DcMotorEx.class, "bottomSlideMotor");
+        topSlide = hardwareMap.get(DcMotorEx.class, "topSlideMotor");
+        bottomSlide = hardwareMap.get(DcMotorEx.class, "bottomSlideMotor");
 
         // Reset and configure encoders
-        leftMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        rightMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        topSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        bottomSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 
-        leftMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        rightMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER); // Right motor does not use its encoder directly
+        topSlide.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        bottomSlide.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER); // Right motor does not use its encoder directly
 
-        leftMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        rightMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        topSlide.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        bottomSlide.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         // Initialize PID Controller
         pidController = new PIDController(p, i, d);
@@ -74,7 +74,7 @@ public class FTCLibDualMotorPIDTuning extends LinearOpMode {
             }
 
             // Get current position of the primary motor (left motor)
-            double currentPosition = leftMotor.getCurrentPosition();
+            double currentPosition = topSlide.getCurrentPosition();
 
             // Calculate the PID output
             double powerOutput = pidController.calculate(currentPosition, targetPosition);
@@ -83,8 +83,8 @@ public class FTCLibDualMotorPIDTuning extends LinearOpMode {
             powerOutput = Math.max(-1, Math.min(1, powerOutput));
 
             // Apply power to both motors
-            leftMotor.setPower(powerOutput);
-            rightMotor.setPower(powerOutput); // Mirrors the left motor
+            topSlide.setPower(powerOutput);
+            bottomSlide.setPower(powerOutput); // Mirrors the left motor
 
             // Telemetry for debugging and tuning
             telemetry.addData("P Coefficient", p);

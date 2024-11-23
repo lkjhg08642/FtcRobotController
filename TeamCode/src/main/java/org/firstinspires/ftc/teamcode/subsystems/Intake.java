@@ -7,7 +7,7 @@ import com.acmerobotics.roadrunner.Action;
 import com.arcrobotics.ftclib.hardware.SimpleServo;
 import com.arcrobotics.ftclib.hardware.motors.Motor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import org.firstinspires.ftc.teamcode.ActuatorValues;
+import org.firstinspires.ftc.teamcode.ConstantValues;
 
 public class Intake {
 
@@ -20,8 +20,8 @@ public class Intake {
         intakeExtension = new SimpleServo(hardwareMap, "intakeExtension", 20, 355);
         intakeMotor = new Motor(hardwareMap, "intakeMotor");
 
-        intakeAngle.turnToAngle(ActuatorValues.INTAKE_ANGLE_UP);
-        intakeExtension.setPosition(ActuatorValues.EXTENDED_ANGLE);
+        intakeAngle.turnToAngle(ConstantValues.INTAKE_ANGLE_UP);
+        intakeExtension.setPosition(ConstantValues.EXTENDED_ANGLE);
 
         intakeMotor.setRunMode(Motor.RunMode.RawPower);
     }
@@ -29,7 +29,7 @@ public class Intake {
     public class raiseIntake implements Action {
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-            intakeExtension.turnToAngle(ActuatorValues.EXTENDED_ANGLE);
+            intakeExtension.turnToAngle(ConstantValues.EXTENDED_ANGLE);
             return true;
         }
     }
@@ -37,7 +37,7 @@ public class Intake {
     public class lowerIntake implements Action {
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-            intakeExtension.turnToAngle(ActuatorValues.INTAKE_ANGLE_DOWN);
+            intakeExtension.turnToAngle(ConstantValues.INTAKE_ANGLE_DOWN);
             return true;
         }
     }
@@ -45,14 +45,14 @@ public class Intake {
     public class extendIntake implements Action {
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-            intakeExtension.turnToAngle(ActuatorValues.EXTENDED_ANGLE);
+            intakeExtension.turnToAngle(ConstantValues.EXTENDED_ANGLE);
             return true;
         }
     }
     public class retractIntake implements Action {
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-            intakeExtension.turnToAngle(ActuatorValues.INTAKE_ANGLE_DOWN);
+            intakeExtension.turnToAngle(ConstantValues.INTAKE_ANGLE_DOWN);
             return true;
         }
     }
@@ -60,7 +60,7 @@ public class Intake {
     public class intakeSample implements Action {
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-            intakeMotor.set(ActuatorValues.INTAKE_POWER);
+            intakeMotor.set(ConstantValues.INTAKE_POWER);
             return true;
         }
     }

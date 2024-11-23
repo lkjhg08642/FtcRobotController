@@ -8,6 +8,8 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.ColorRangeSensor;
 import com.qualcomm.robotcore.hardware.ColorSensor;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.DistanceSensor;
 import com.qualcomm.robotcore.hardware.Servo;
@@ -23,11 +25,12 @@ import java.util.List;
 
 @TeleOp(name = "Prototype")
 public class protoypeTests extends OpMode {
-
+    private DcMotorEx leftMotor, rightMotor;
     // Servos
     Servo outtakeClaw;
     final double clawOpen = 0;
     final double clawClosed = 0.17;
+
 
     DistanceSensor distance;
     ColorSensor colorSensor;
@@ -39,24 +42,36 @@ public class protoypeTests extends OpMode {
     AnalogInput ultra;
     @Override
     public void init() {
-        // Init
-        webcam = hardwareMap.get(WebcamName.class, "Webcam 1");
-        camera = new cameraNav(webcam, true);
+        // Init'
+        leftMotor = hardwareMap.get(DcMotorEx.class, "topSlideMotor");
+        rightMotor = hardwareMap.get(DcMotorEx.class, "bottomSlideMotor");
+        //rightMotor.setDirection(DcMotor.Direction.REVERSE);
+        leftMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        leftMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        leftMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        rightMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        leftMotor.getZeroPowerBehavior();
+
+        //webcam = hardwareMap.get(WebcamName.class, "Webcam 1");
+        //camera = new cameraNav(webcam, true);
 
        // ultra = hardwareMap.analogInput.get("ultrasonic");
-        distance = hardwareMap.get(DistanceSensor.class, "distance");
+        //distance = hardwareMap.get(DistanceSensor.class, "distance");
 
-        colorSensor = hardwareMap.get(ColorSensor.class, "Color Sensor");
-        colorRangeSensor = hardwareMap.get(ColorRangeSensor.class, "Color Sensor");
+        //colorSensor = hardwareMap.get(ColorSensor.class, "Color Sensor");
+        //colorRangeSensor = hardwareMap.get(ColorRangeSensor.class, "Color Sensor");
 
 //        outtakeClaw = hardwareMap.servo.get("outtakeClaw");
 //        outtakeClaw.setDirection(Servo.Direction.REVERSE);
 //        // outtakeClaw.setPosition(clawOpen);
-        colorSensor.enableLed(false);
+        //colorSensor.enableLed(false);
     }
 
     @Override
     public void loop() {
+
+        leftMotor.setPower(gamepad1.right_stick_y * 0.7);
+        rightMotor.setPower(gamepad1.right_stick_y * 0.7);
 //        colorSensor.enableLed(false);
 
 //        if (gamepad1.dpad_up)
@@ -118,7 +133,9 @@ public class protoypeTests extends OpMode {
 //        telemetry.addData("SAMPLE COLOR:", sampleColor);
 
         //double distance = ((ultra.getVoltage() / (3.3 / 1024) * 6) - 300) / 10;
-        telemetry.addData("distance (cm):", distance.getDistance(DistanceUnit.CM));
+        telemetry.addData("ticks of slides:", leftMotor.getCurrentPosition());
+        telemetry.addData("power behavior", leftMotor.getZeroPowerBehavior());
+        telemetry.addData("joystick power:", gamepad1.right_stick_y);
         telemetry.update();
     }
 
