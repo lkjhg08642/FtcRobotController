@@ -1,0 +1,81 @@
+package org.firstinspires.ftc.teamcode.subsystems;
+
+import androidx.annotation.NonNull;
+
+import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
+import com.acmerobotics.roadrunner.Action;
+import com.arcrobotics.ftclib.hardware.SimpleServo;
+import com.arcrobotics.ftclib.hardware.motors.Motor;
+import com.qualcomm.robotcore.hardware.HardwareMap;
+import org.firstinspires.ftc.teamcode.AcuatorValues;
+
+public class Intake {
+
+    private SimpleServo intakeAngle;
+    private SimpleServo intakeExtension;
+    private Motor intakeMotor;
+
+    public Intake(HardwareMap hardwareMap) {
+        intakeAngle = new SimpleServo(hardwareMap, "intakeAngle", 0, 355);
+        intakeExtension = new SimpleServo(hardwareMap, "intakeExtension", 20, 355);
+        intakeMotor = new Motor(hardwareMap, "intakeMotor");
+
+        intakeAngle.turnToAngle(AcuatorValues.INTAKE_ANGLE);
+        intakeExtension.setPosition(AcuatorValues.EXTENDED_ANGLE);
+
+        intakeMotor.setRunMode(Motor.RunMode.RawPower);
+    }
+
+    public class raiseIntake implements Action {
+        @Override
+        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+            intakeExtension.turnToAngle(AcuatorValues.EXTENDED_ANGLE);
+            return true;
+        }
+    }
+
+    public class lowerIntake implements Action {
+        @Override
+        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+            intakeExtension.turnToAngle(AcuatorValues.INTAKE_ANGLE_INIT);
+            return true;
+        }
+    }
+
+    public class extendIntake implements Action {
+        @Override
+        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+            intakeExtension.turnToAngle(AcuatorValues.EXTENDED_ANGLE);
+            return true;
+        }
+    }
+    public class retractIntake implements Action {
+        @Override
+        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+            intakeExtension.turnToAngle(AcuatorValues.INTAKE_ANGLE_INIT);
+            return true;
+        }
+    }
+
+    public class intakeSample implements Action {
+        @Override
+        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+            intakeMotor.set(AcuatorValues.INTAKE_POWER);
+            return true;
+        }
+    }
+
+    public class outtakeSample implements Action {
+        @Override
+        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+            intakeMotor.set(-1);
+            return true;
+        }
+    }
+
+    public Action raiseIntake() {return new raiseIntake();}
+    public Action lowerIntake() {return new lowerIntake();}
+    public Action extendIntake() {return new extendIntake();}
+    public Action retractIntake() {return new retractIntake();}
+    public Action intakeSample() {return new intakeSample();}
+}

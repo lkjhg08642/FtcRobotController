@@ -2,16 +2,20 @@ package org.firstinspires.ftc.teamcode;
 
 import android.graphics.Color;
 
+import com.qualcomm.hardware.rev.Rev2mDistanceSensor;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.ColorRangeSensor;
 import com.qualcomm.robotcore.hardware.ColorSensor;
+import com.qualcomm.robotcore.hardware.DigitalChannel;
+import com.qualcomm.robotcore.hardware.DistanceSensor;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.UltrasonicSensor;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 
 import java.util.List;
@@ -25,11 +29,9 @@ public class protoypeTests extends OpMode {
     final double clawOpen = 0;
     final double clawClosed = 0.17;
 
-
+    DistanceSensor distance;
     ColorSensor colorSensor;
     ColorRangeSensor colorRangeSensor;
-    SampleDetectionPipeline newStuff;
-    OpenCVInit pipeline;
 
     WebcamName webcam;
     cameraNav camera;
@@ -37,15 +39,12 @@ public class protoypeTests extends OpMode {
     AnalogInput ultra;
     @Override
     public void init() {
-//        newStuff = new SampleDetectionPipeline();
-//
-//        pipeline = new OpenCVInit(newStuff, hardwareMap, "Webcam 1");
-
         // Init
         webcam = hardwareMap.get(WebcamName.class, "Webcam 1");
         camera = new cameraNav(webcam, true);
 
-        ultra = hardwareMap.analogInput.get("ultrasonic");
+       // ultra = hardwareMap.analogInput.get("ultrasonic");
+        distance = hardwareMap.get(DistanceSensor.class, "distance");
 
         colorSensor = hardwareMap.get(ColorSensor.class, "Color Sensor");
         colorRangeSensor = hardwareMap.get(ColorRangeSensor.class, "Color Sensor");
@@ -118,8 +117,8 @@ public class protoypeTests extends OpMode {
 //
 //        telemetry.addData("SAMPLE COLOR:", sampleColor);
 
-        double distance = (ultra.getVoltage() / (3.3 / 1024) * 6) - 300;
-        telemetry.addData("distance", distance);
+        //double distance = ((ultra.getVoltage() / (3.3 / 1024) * 6) - 300) / 10;
+        telemetry.addData("distance (cm):", distance.getDistance(DistanceUnit.CM));
         telemetry.update();
     }
 
