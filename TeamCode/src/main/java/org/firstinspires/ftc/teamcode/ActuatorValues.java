@@ -12,5 +12,5 @@ public class ActuatorValues {
     public static final int CLAW_OPEN = 0;
     public static final int CLAW_CLOSED = 16;
 
-    public static final double TIME_INTAKE_OUT = 1;
+    public static final double TIME_INTAKE_OUT = 0.5;
 }
