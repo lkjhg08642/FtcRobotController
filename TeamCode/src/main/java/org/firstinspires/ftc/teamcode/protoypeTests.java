@@ -32,8 +32,6 @@ public class protoypeTests extends OpMode {
     DistanceSensor distance;
     ColorSensor colorSensor;
     ColorRangeSensor colorRangeSensor;
-    SampleDetectionPipeline newStuff;
-    OpenCVInit pipeline;
 
     WebcamName webcam;
     cameraNav camera;
@@ -41,10 +39,6 @@ public class protoypeTests extends OpMode {
     AnalogInput ultra;
     @Override
     public void init() {
-//        newStuff = new SampleDetectionPipeline();
-//
-//        pipeline = new OpenCVInit(newStuff, hardwareMap, "Webcam 1");
-
         // Init
         webcam = hardwareMap.get(WebcamName.class, "Webcam 1");
         camera = new cameraNav(webcam, true);

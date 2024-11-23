@@ -16,14 +16,6 @@ import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 @TeleOp(name = "teleop")
 public class teleop extends OpMode {
 
-    public interface AcuatorValues {
-        int INTAKE_ANGLE = 155;
-        int OUTTAKE_ANGLE = 0;
-
-        int CLAW_OPEN = 0;
-        int CLAW_CLOSED = 16;
-    }
-
     SimpleServo intakeAngle;
     SimpleServo claw;
     SimpleServo intakeExtension;
@@ -32,7 +24,6 @@ public class teleop extends OpMode {
 
     @Override
     public void init() {
-
 
         intakeMotor = hardwareMap.get(DcMotor.class, "intakeMotor");
 
