@@ -20,7 +20,7 @@ public class Intake {
         intakeExtension = new SimpleServo(hardwareMap, "intakeExtension", 20, 355);
         intakeMotor = new Motor(hardwareMap, "intakeMotor");
 
-        intakeAngle.turnToAngle(ActuatorValues.INTAKE_ANGLE);
+        intakeAngle.turnToAngle(ActuatorValues.INTAKE_ANGLE_UP);
         intakeExtension.setPosition(ActuatorValues.EXTENDED_ANGLE);
 
         intakeMotor.setRunMode(Motor.RunMode.RawPower);
@@ -37,7 +37,7 @@ public class Intake {
     public class lowerIntake implements Action {
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-            intakeExtension.turnToAngle(ActuatorValues.INTAKE_ANGLE_INIT);
+            intakeExtension.turnToAngle(ActuatorValues.INTAKE_ANGLE_DOWN);
             return true;
         }
     }
@@ -52,7 +52,7 @@ public class Intake {
     public class retractIntake implements Action {
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-            intakeExtension.turnToAngle(ActuatorValues.INTAKE_ANGLE_INIT);
+            intakeExtension.turnToAngle(ActuatorValues.INTAKE_ANGLE_DOWN);
             return true;
         }
     }

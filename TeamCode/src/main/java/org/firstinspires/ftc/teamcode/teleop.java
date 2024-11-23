@@ -4,7 +4,6 @@ import com.arcrobotics.ftclib.hardware.SimpleServo;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.robot.Robot;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 
@@ -41,7 +40,7 @@ public class teleop extends OpMode {
         intakeExtension = new SimpleServo(hardwareMap, "intakeExtension", 20, 355);
 
         intakeAngle.setInverted(true);
-        intakeAngle.turnToAngle(ActuatorValues.INTAKE_ANGLE);
+        intakeAngle.turnToAngle(ActuatorValues.INTAKE_ANGLE_UP);
         claw.setInverted(true);
         claw.setPosition(0);
         intakeExtension.setInverted(true);
@@ -52,46 +51,73 @@ public class teleop extends OpMode {
 
     @Override
     public void loop() {
-        intakeMotor.setPower(gamepad1.right_stick_y*0.65);
-        if (gamepad1.dpad_up){
-
-            angle += 0.001;
-        }
-        if (gamepad1.dpad_down){
-            angle -= 0.001;
-        }
-        //intakeExtension.setPosition(angle);
+        intakeMotor.setPower(gamepad2.right_stick_y * 0.65);
+//        if (gamepad1.dpad_up){
+//
+//            intakeExtension.turnToAngle(ActuatorValues.EXTENDED_ANGLE);
+//        }
+//        if (gamepad1.dpad_down){
+//            intakeExtension.turnToAngle(ActuatorValues.EXTENDED_ANGLE_INIT);
+//        }
         telemetry.addData("intake power:", intakeMotor.getPower());
+        telemetry.addData("Current State:", currState);
+        telemetry.addData("Timer:", timer.seconds());
         telemetry.addData("intake angle:", intakeExtension.getAngle());
-        telemetry.update();
 
         switch (currState) {
             case DRIVING:
                 //default driving states
-                intakeAngle.turnToAngle(ActuatorValues.INTAKE_ANGLE_INIT);
+                intakeAngle.turnToAngle(ActuatorValues.INTAKE_ANGLE_UP);
                 intakeExtension.turnToAngle(ActuatorValues.EXTENDED_ANGLE_INIT);
-                if (gamepad1.dpad_up){
-                    currState = RobotState.INTAKE_OUT_UP;
-                }else if (gamepad1.dpad_down){
-                    currState = RobotState.INTAKE_OUT_UP
+
+                if (gamepad2.dpad_down) {
+                    intakeExtension.turnToAngle(ActuatorValues.EXTENDED_ANGLE);
+                    timer.reset();
+                    currState = RobotState.INTAKE_OUT_DOWN;
                 }
-                //other controls here too
                 break;
+            //other controls here too
+
             case INTAKE_OUT_UP:
-                intakeAngle.turnToAngle(ActuatorValues.INTAKE_ANGLE_INIT);
-                intakeExtension.turnToAngle(ActuatorValues.EXTENDED_ANGLE);
-                timer.reset();
-                currState = RobotState.INTAKE_OUT_DOWN;
+                intakeExtension.turnToAngle(ActuatorValues.EXTENDED_ANGLE_INIT);
+                currState = RobotState.DRIVING;
                 break;
+
             case INTAKE_OUT_DOWN:
                 if (timer.seconds() >= ActuatorValues.TIME_INTAKE_OUT) {
-                    intakeAngle.turnToAngle(ActuatorValues.INTAKE_ANGLE);
-                    intakeExtension.turnToAngle(ActuatorValues.EXTENDED_ANGLE);
-                    currState = RobotState.DRIVING;
+                    intakeAngle.turnToAngle(ActuatorValues.INTAKE_ANGLE_DOWN);
+                }
+                if (!gamepad2.dpad_down) {
+                    intakeAngle.turnToAngle(ActuatorValues.INTAKE_ANGLE_UP);
+                    currState = RobotState.INTAKE_OUT_UP;
                 }
                 break;
 
+            case ARMS_DOWN_CLAW_OPEN:
+                claw.turnToAngle(ActuatorValues.CLAW_CLOSED);
+                currState = RobotState.ARMS_DOWN_CLAW_CLOSED;
+                break;
+
+            case ARMS_DOWN_CLAW_CLOSED:
+                if (claw.getAngle() == ActuatorValues.CLAW_CLOSED) {
+                    currState = RobotState.ARMS_OUT_CLAW_CLOSED;
+                }
+                break;
+            case ARMS_OUT_CLAW_CLOSED:
+                //TODO: ADD slides and arm logic
+                currState = RobotState.ARMS_OUT_CLAW_OPEN;
+                break;
+            case ARMS_OUT_CLAW_OPEN:
+                //TODO: Add different levels of blocks
+                if (gamepad2.right_bumper) {
+                    claw.turnToAngle(ActuatorValues.CLAW_OPEN);
+                    //Add turn wrist
+                    currState = RobotState.ARMS_DOWN_CLAW_OPEN;
+                    break;
+                }
+
         }
+        telemetry.update();
         //338.67
     }
 

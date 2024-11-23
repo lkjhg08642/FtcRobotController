@@ -1,10 +1,10 @@
 package org.firstinspires.ftc.teamcode;
 
 public class ActuatorValues {
-    public static final int INTAKE_ANGLE_INIT = 0;
-    public static final int INTAKE_ANGLE = 155;
+    public static final int INTAKE_ANGLE_DOWN = 15;
+    public static final int INTAKE_ANGLE_UP = 155;
     public static final int EXTENDED_ANGLE_INIT = 355;
-    public static final int EXTENDED_ANGLE = 0;
+    public static final int EXTENDED_ANGLE = 295;
     public static final double INTAKE_POWER = 0.65;
 
     public static final int OUTTAKE_ANGLE = 0;
