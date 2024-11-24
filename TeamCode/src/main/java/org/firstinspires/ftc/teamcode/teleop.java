@@ -1,12 +1,14 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.arcrobotics.ftclib.controller.PIDController;
 import com.arcrobotics.ftclib.hardware.SimpleServo;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-
+//TODO: 1.Finish Implementing the different states (remember to time wrist and arm togeether) 2.Add manual controls that are only active in a certain state
 @TeleOp(name = "teleop")
 public class teleop extends OpMode {
 
@@ -16,9 +18,16 @@ public class teleop extends OpMode {
     SimpleServo leftArm;
     SimpleServo rightArm;
 
-    DcMotor intakeMotor;
-    double angle = 1;
+    DcMotorEx intakeMotor;
+    DcMotorEx bottomSlide;
+    DcMotorEx topSlide;
     ElapsedTime timer = new ElapsedTime();
+
+    PIDController slidePID = new PIDController(ConstantValues.P, ConstantValues.I, ConstantValues.D);
+
+    int targetPos = 0;
+    double currentPos;
+    double powerOutput;
 
     public enum RobotState {
         DRIVING,
@@ -28,7 +37,7 @@ public class teleop extends OpMode {
         ARMS_DOWN_CLAW_CLOSED,
         ARMS_OUT_CLAW_CLOSED,
         DEPOSIT,
-        ARMS_OUT_CLAW_OPEN
+        MOVING_DOWN_
     }
 
     RobotState currState = RobotState.DRIVING;
@@ -36,7 +45,17 @@ public class teleop extends OpMode {
     @Override
     public void init() {
 
-        intakeMotor = hardwareMap.get(DcMotor.class, "intakeMotor");
+        intakeMotor = hardwareMap.get(DcMotorEx.class, "intakeMotor");
+        bottomSlide = hardwareMap.get(DcMotorEx.class, "bottomSlideMotor");
+        topSlide = hardwareMap.get(DcMotorEx.class, "topSlideMotor");
+
+        bottomSlide.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        topSlide.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+
+        bottomSlide.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        topSlide.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+
+        currentPos = topSlide.getCurrentPosition();
 
         intakeAngle = new SimpleServo(hardwareMap, "intakeAngle", 0, 355);
         claw = new SimpleServo(hardwareMap, "claw", 0, 100);
@@ -49,6 +68,7 @@ public class teleop extends OpMode {
         claw.setInverted(true);
         claw.setPosition(0);
         intakeExtension.setInverted(true);
+        intakeExtension.turnToAngle(ConstantValues.EXTENDED_ANGLE_INIT);
 
         leftArm.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT);
         rightArm.setPosition(ConstantValues.OUTTAKE_ANGLE_INIT);
@@ -58,6 +78,10 @@ public class teleop extends OpMode {
 
     @Override
     public void loop() {
+        moveSlides();
+
+
+
         intakeMotor.setPower(gamepad2.right_stick_y * 0.65);
 
         telemetry.addData("intake power:", intakeMotor.getPower());
@@ -76,13 +100,12 @@ public class teleop extends OpMode {
                     timer.reset();
                     currState = RobotState.INTAKE_OUT_DOWN;
                 }
+                else if (gamepad2.left_bumper) {
+                    currState = RobotState.ARMS_DOWN_CLAW_OPEN;
+                }
+
                 break;
             //other controls here too
-
-            case INTAKE_OUT_UP:
-                intakeExtension.turnToAngle(ConstantValues.EXTENDED_ANGLE_INIT);
-                currState = RobotState.DRIVING;
-                break;
 
             case INTAKE_OUT_DOWN:
                 if (timer.seconds() >= ConstantValues.TIME_INTAKE_OUT) {
@@ -94,6 +117,11 @@ public class teleop extends OpMode {
                 }
                 break;
 
+            case INTAKE_OUT_UP:
+                intakeExtension.turnToAngle(ConstantValues.EXTENDED_ANGLE_INIT);
+                currState = RobotState.DRIVING;
+                break;
+
             case ARMS_DOWN_CLAW_OPEN:
                 claw.turnToAngle(ConstantValues.CLAW_CLOSED);
                 timer.reset();
@@ -102,18 +130,32 @@ public class teleop extends OpMode {
 
             case ARMS_DOWN_CLAW_CLOSED:
                 //TODO: ADD slides and arm logic
-                if (timer.seconds() >= ConstantValues.TIME_CLAW_CLOSE)
-                    //run slides
+                if (timer.seconds() >= ConstantValues.TIME_CLAW_CLOSE) {
+                    targetPos = ConstantValues.HIGH_BASKET_POS;
                     timer.reset();
                     currState = RobotState.ARMS_OUT_CLAW_CLOSED;
+                }
                 break;
 
             case ARMS_OUT_CLAW_CLOSED:
-                turnArm(100);
-                currState = RobotState.DEPOSIT;
+                if (currentPos >= ConstantValues.ARM_SLIDE_HEIGHT_THRESHOLD) {
+                    turnArm(100);
+                    //turn wrist here too
+                    currState = RobotState.DEPOSIT;
+                }
                 break;
 
             case DEPOSIT:
+                if (gamepad2.circle) {
+                    claw.turnToAngle(ConstantValues.CLAW_OPEN);
+                }
+                else if (gamepad2.cross) {
+                    claw.turnToAngle(ConstantValues.CLAW_CLOSED);
+                }
+
+                if (gamepad2.dpad_down) {
+                    targetPos = ConstantValues.BOTTOM_POS;
+                }
                 break;
 
         }
@@ -124,6 +166,14 @@ public class teleop extends OpMode {
     public void turnArm(int angle) {
         leftArm.turnToAngle(angle);
         rightArm.turnToAngle(angle);
+    }
+
+    public void moveSlides() {
+        currentPos = topSlide.getCurrentPosition();
+        powerOutput = slidePID.calculate(currentPos, targetPos);
+        powerOutput = Math.max(-1, Math.min(1, powerOutput));
+        topSlide.setPower(powerOutput);
+        bottomSlide.setPower(powerOutput);
     }
 
 }

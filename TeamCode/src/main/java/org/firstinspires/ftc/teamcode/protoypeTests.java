@@ -1,8 +1,6 @@
 package org.firstinspires.ftc.teamcode;
 
-import android.graphics.Color;
-
-import com.qualcomm.hardware.rev.Rev2mDistanceSensor;
+import com.arcrobotics.ftclib.hardware.SimpleServo;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.AnalogInput;
@@ -10,26 +8,17 @@ import com.qualcomm.robotcore.hardware.ColorRangeSensor;
 import com.qualcomm.robotcore.hardware.ColorSensor;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.DistanceSensor;
-import com.qualcomm.robotcore.hardware.Servo;
-import com.qualcomm.robotcore.hardware.UltrasonicSensor;
 
-import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
-import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
-import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
-
-import java.util.List;
 
 
 @TeleOp(name = "Prototype")
 public class protoypeTests extends OpMode {
     private DcMotorEx leftMotor, rightMotor;
     // Servos
-    Servo outtakeClaw;
-    final double clawOpen = 0;
-    final double clawClosed = 0.17;
+    SimpleServo intakeExtension;
+    double angle = ConstantValues.OUTTAKE_ANGLE_INIT;
 
 
     DistanceSensor distance;
@@ -48,9 +37,9 @@ public class protoypeTests extends OpMode {
         //rightMotor.setDirection(DcMotor.Direction.REVERSE);
         leftMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         leftMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        leftMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        rightMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        leftMotor.getZeroPowerBehavior();
+//        leftMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+//        rightMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+//        leftMotor.getZeroPowerBehavior();
 
         //webcam = hardwareMap.get(WebcamName.class, "Webcam 1");
         //camera = new cameraNav(webcam, true);
@@ -61,23 +50,25 @@ public class protoypeTests extends OpMode {
         //colorSensor = hardwareMap.get(ColorSensor.class, "Color Sensor");
         //colorRangeSensor = hardwareMap.get(ColorRangeSensor.class, "Color Sensor");
 
-//        outtakeClaw = hardwareMap.servo.get("outtakeClaw");
+        intakeExtension = new SimpleServo(hardwareMap, "intakeExtension", 20, 355);
+
 //        outtakeClaw.setDirection(Servo.Direction.REVERSE);
-//        // outtakeClaw.setPosition(clawOpen);
+        intakeExtension.setInverted(true);
+        intakeExtension.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT);
         //colorSensor.enableLed(false);
     }
 
     @Override
     public void loop() {
-
-        leftMotor.setPower(gamepad1.right_stick_y * 0.7);
-        rightMotor.setPower(gamepad1.right_stick_y * 0.7);
+        intakeExtension.turnToAngle(angle);
+//        leftMotor.setPower(gamepad1.right_stick_y * 0.7);
+//        rightMotor.setPower(gamepad1.right_stick_y * 0.7);
 //        colorSensor.enableLed(false);
 
-//        if (gamepad1.dpad_up)
-//            outtakeClaw.setPosition(clawOpen/*outtakeClaw.getPosition() + 0.001*/);
-//        if (gamepad1.dpad_down)
-//            outtakeClaw.setPosition(clawClosed/*outtakeClaw.getPosition() - 0.001*/);
+        if (gamepad1.dpad_up)
+            angle -= 1;
+        if (gamepad1.dpad_down)
+            angle += 1;
 
 //        List<SampleDetector.AnalyzedStone> detectedSamples = camera.getDetectedSamples();
 //        telemetry.addLine("samples start");
@@ -134,7 +125,7 @@ public class protoypeTests extends OpMode {
 
         //double distance = ((ultra.getVoltage() / (3.3 / 1024) * 6) - 300) / 10;
         telemetry.addData("ticks of slides:", leftMotor.getCurrentPosition());
-        telemetry.addData("power behavior", leftMotor.getZeroPowerBehavior());
+        telemetry.addData("intakeExtension angle", intakeExtension.getAngle());
         telemetry.addData("joystick power:", gamepad1.right_stick_y);
         telemetry.update();
     }

@@ -21,7 +21,6 @@ public class FTCLibDualMotorPIDTuning extends LinearOpMode {
         bottomSlide = hardwareMap.get(DcMotorEx.class, "bottomSlideMotor");
 
         // Reset and configure encoders
-        topSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         bottomSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 
         topSlide.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
@@ -45,21 +44,21 @@ public class FTCLibDualMotorPIDTuning extends LinearOpMode {
         while (opModeIsActive()) {
             // Adjust PID coefficients with gamepad input
             if (gamepad1.dpad_up) {
-                p += 0.001;
+                p += 0.00001;
                 pidController.setP(p);
                 sleep(200); // Prevent rapid adjustments
             } else if (gamepad1.dpad_down) {
-                p -= 0.001;
+                p -= 0.00001;
                 pidController.setP(p);
                 sleep(200);
             }
 
             if (gamepad1.dpad_left) {
-                d -= 0.001;
+                d -= 0.00001;
                 pidController.setD(d);
                 sleep(200);
             } else if (gamepad1.dpad_right) {
-                d += 0.001;
+                d += 0.00001;
                 pidController.setD(d);
                 sleep(200);
             }
