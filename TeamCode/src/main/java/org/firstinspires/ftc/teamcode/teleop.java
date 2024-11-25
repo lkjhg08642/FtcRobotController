@@ -17,6 +17,7 @@ public class teleop extends OpMode {
     SimpleServo intakeExtension;
     SimpleServo leftArm;
     SimpleServo rightArm;
+    SimpleServo wrist;
 
     DcMotorEx intakeMotor;
     DcMotorEx bottomSlide;
@@ -37,7 +38,8 @@ public class teleop extends OpMode {
         ARMS_DOWN_CLAW_CLOSED,
         ARMS_OUT_CLAW_CLOSED,
         DEPOSIT,
-        MOVING_DOWN_
+        OUTTAKE_DOWN,
+        SLIDES_DOWN
     }
 
     RobotState currState = RobotState.DRIVING;
@@ -59,6 +61,7 @@ public class teleop extends OpMode {
 
         intakeAngle = new SimpleServo(hardwareMap, "intakeAngle", 0, 355);
         claw = new SimpleServo(hardwareMap, "claw", 0, 100);
+        wrist = new SimpleServo(hardwareMap, "wrist", 0, 355);
         intakeExtension = new SimpleServo(hardwareMap, "intakeExtension", 20, 355);
         leftArm = new SimpleServo(hardwareMap, "leftArm", 0, 355);
         rightArm = new SimpleServo(hardwareMap, "rightArm", 0, 355);
@@ -71,7 +74,11 @@ public class teleop extends OpMode {
         intakeExtension.turnToAngle(ConstantValues.EXTENDED_ANGLE_INIT);
 
         leftArm.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT);
-        rightArm.setPosition(ConstantValues.OUTTAKE_ANGLE_INIT);
+        rightArm.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT);
+        rightArm.setInverted(true);
+
+        wrist.setInverted(true);
+        wrist.turnToAngle(ConstantValues.WRIST_ANGLE_INIT);
 
         timer.reset();
     }
@@ -79,8 +86,6 @@ public class teleop extends OpMode {
     @Override
     public void loop() {
         moveSlides();
-
-
 
         intakeMotor.setPower(gamepad2.right_stick_y * 0.65);
 
@@ -94,18 +99,18 @@ public class teleop extends OpMode {
                 //default driving states
                 intakeAngle.turnToAngle(ConstantValues.INTAKE_ANGLE_UP);
                 intakeExtension.turnToAngle(ConstantValues.EXTENDED_ANGLE_INIT);
-
                 if (gamepad2.dpad_down) {
                     intakeExtension.turnToAngle(ConstantValues.EXTENDED_ANGLE);
                     timer.reset();
                     currState = RobotState.INTAKE_OUT_DOWN;
-                }
-                else if (gamepad2.left_bumper) {
-                    currState = RobotState.ARMS_DOWN_CLAW_OPEN;
-                }
-
+                }//else if (gamepad2.left_bumper) {
+//                    targetPos = ConstantValues.HIGH_BASKET_POS;
+//                    currState = RobotState.ARMS_DOWN_CLAW_OPEN;
+//                }else if (gamepad2.right_bumper){
+//                    targetPos = ConstantValues.LOW_BASKET_POS;
+//                    currState = RobotState.ARMS_DOWN_CLAW_OPEN;
+//                }
                 break;
-            //other controls here too
 
             case INTAKE_OUT_DOWN:
                 if (timer.seconds() >= ConstantValues.TIME_INTAKE_OUT) {
@@ -131,7 +136,7 @@ public class teleop extends OpMode {
             case ARMS_DOWN_CLAW_CLOSED:
                 //TODO: ADD slides and arm logic
                 if (timer.seconds() >= ConstantValues.TIME_CLAW_CLOSE) {
-                    targetPos = ConstantValues.HIGH_BASKET_POS;
+                    moveSlides();
                     timer.reset();
                     currState = RobotState.ARMS_OUT_CLAW_CLOSED;
                 }
@@ -139,8 +144,8 @@ public class teleop extends OpMode {
 
             case ARMS_OUT_CLAW_CLOSED:
                 if (currentPos >= ConstantValues.ARM_SLIDE_HEIGHT_THRESHOLD) {
-                    turnArm(100);
-                    //turn wrist here too
+                    turnArm(120);
+                    wrist.turnToAngle(ConstantValues.WRIST_ANGLE_STRAIGHT);
                     currState = RobotState.DEPOSIT;
                 }
                 break;
@@ -149,12 +154,28 @@ public class teleop extends OpMode {
                 if (gamepad2.circle) {
                     claw.turnToAngle(ConstantValues.CLAW_OPEN);
                 }
-                else if (gamepad2.cross) {
-                    claw.turnToAngle(ConstantValues.CLAW_CLOSED);
-                }
+//                else if (gamepad2.cross) {
+//                    claw.turnToAngle(ConstantValues.CLAW_CLOSED);
+//                }
+//
+//                if (gamepad2.dpad_down) {
+//                    targetPos = ConstantValues.BOTTOM_POS;
+//                }
+                break;
 
-                if (gamepad2.dpad_down) {
+            case OUTTAKE_DOWN:
+                claw.turnToAngle(ConstantValues.CLAW_OPEN);
+                turnArm(0);
+                wrist.turnToAngle(ConstantValues.WRIST_ANGLE_INIT);
+                timer.reset();
+                currState = RobotState.SLIDES_DOWN;
+                break;
+
+            case SLIDES_DOWN:
+                if (timer.seconds() >= ConstantValues.TIME_OUTTAKE_FOLD) {
                     targetPos = ConstantValues.BOTTOM_POS;
+                    moveSlides();
+                    currState = RobotState.DRIVING;
                 }
                 break;
 
