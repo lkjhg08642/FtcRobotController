@@ -1,10 +1,13 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
+import androidx.annotation.NonNull;
+
+import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
+import com.acmerobotics.roadrunner.Action;
 import com.arcrobotics.ftclib.controller.PIDController;
 import com.arcrobotics.ftclib.hardware.SimpleServo;
 import com.arcrobotics.ftclib.hardware.motors.Motor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.qualcomm.robotcore.hardware.PIDCoefficients;
 
 import org.firstinspires.ftc.teamcode.ConstantValues;
 
@@ -12,6 +15,7 @@ public class Outtake {
 
     private PIDController pidController;
     private int targetPos;
+    private int currentPos;
 
     private Motor bottomSlideMotor;
     private Motor topSlideMotor;
@@ -31,9 +35,10 @@ public class Outtake {
         bottomSlideMotor.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
         topSlideMotor.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
 
-        pidController.setPID(ConstantValues.P, ConstantValues.I, ConstantValues.D);
+        pidController = new PIDController(ConstantValues.P, ConstantValues.I, ConstantValues.D);
 
         targetPos = ConstantValues.BOTTOM_POS;
+        currentPos = topSlideMotor.getCurrentPosition();
 
         rightArm = new SimpleServo(hardwareMap, "rightArm", 0, 355);
         leftArm = new SimpleServo(hardwareMap, "leftArm", 0, 355);
@@ -48,8 +53,119 @@ public class Outtake {
 
         claw.turnToAngle(ConstantValues.CLAW_OPEN);
         wrist.turnToAngle(ConstantValues.WRIST_ANGLE_INIT);
-
-
     }
+
+    public class openClaw implements Action {
+        @Override
+        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+            claw.turnToAngle(ConstantValues.CLAW_OPEN);
+            return true;
+        }
+    }
+    public class closeClaw implements Action {
+        @Override
+        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+            claw.turnToAngle(ConstantValues.CLAW_CLOSED);
+            return true;
+        }
+    }
+
+    public class initArm implements Action {
+        @Override
+        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+            rightArm.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT);
+            leftArm.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT);
+            return true;
+        }
+    }
+    public class highBasketArm implements Action {
+        @Override
+        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+            rightArm.turnToAngle(ConstantValues.OUTTAKE_HIGH_BASKET);
+            leftArm.turnToAngle(ConstantValues.OUTTAKE_HIGH_BASKET);
+            return true;
+        }
+    }
+    public class speciminArm implements Action {
+        @Override
+        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+            rightArm.turnToAngle(ConstantValues.OUTTAKE_FIRST_SPECIMIN);
+            leftArm.turnToAngle(ConstantValues.OUTTAKE_FIRST_SPECIMIN);
+            return true;
+        }
+    }
+    //TODO: IMPLEMENT GRAB SPECIMIN FROM WALL
+//    public class wallArm implements Action {
+//        @Override
+//        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+//            rightArm.turnToAngle(ConstantValues.OUTTAKE_FIRST_SPECIMIN);
+//            leftArm.turnToAngle(ConstantValues.OUTTAKE_FIRST_SPECIMIN);
+//            return true;
+//        }
+//    }
+
+
+    public class initWrist implements Action {
+        @Override
+        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+            wrist.turnToAngle(ConstantValues.WRIST_ANGLE_INIT);
+            return true;
+        }
+    }
+    public class depositWrist implements Action {
+        @Override
+        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+            wrist.turnToAngle(ConstantValues.WRIST_ANGLE_STRAIGHT);
+            return true;
+        }
+    }
+
+    public class updateSlides implements Action {
+
+        @Override
+        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+            currentPos = topSlideMotor.getCurrentPosition();
+            double powerOutput = pidController.calculate(currentPos, targetPos);
+            powerOutput = Math.max(-1, Math.min(1, powerOutput));
+            topSlideMotor.set(powerOutput);
+            bottomSlideMotor.set(powerOutput);
+
+            telemetryPacket.put("Slide Height", currentPos);
+            return true;
+        }
+    }
+    public class slidesSetBottom implements Action {
+
+        @Override
+        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+            targetPos = ConstantValues.BOTTOM_POS;
+            return true;
+        }
+    }
+    public class slidesSetTop implements Action {
+
+        @Override
+        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+            targetPos = ConstantValues.HIGH_BASKET_POS;
+            return true;
+        }
+    }
+    public class slidesSetSpecimin implements Action {
+
+        @Override
+        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+            targetPos = ConstantValues.FIRST_SPECIMIN_POS;
+            return true;
+        }
+    }
+
+    public Action openClaw() {return new openClaw();}
+    public Action closeClaw() {return new closeClaw();}
+    public Action initWrist() {return new initWrist();}
+    public Action depositWrist() {return new depositWrist();}
+    public Action updateSlides() {return new updateSlides();}
+    public Action slidesSetBottom() {return new slidesSetBottom();}
+    public Action slidesSetTop() {return new slidesSetTop();}
+    public Action slidesSetSpecimin() {return new slidesSetSpecimin();}
 
 }

@@ -19,9 +19,12 @@ public class teleop extends OpMode {
     SimpleServo rightArm;
     SimpleServo wrist;
 
+
+
     DcMotorEx intakeMotor;
     DcMotorEx bottomSlide;
     DcMotorEx topSlide;
+
     ElapsedTime timer = new ElapsedTime();
 
     PIDController slidePID = new PIDController(ConstantValues.P, ConstantValues.I, ConstantValues.D);
@@ -29,6 +32,7 @@ public class teleop extends OpMode {
     int targetPos = 0;
     double currentPos;
     double powerOutput;
+    boolean isHigh = false;
 
     public enum RobotState {
         DRIVING,
@@ -50,6 +54,8 @@ public class teleop extends OpMode {
         intakeMotor = hardwareMap.get(DcMotorEx.class, "intakeMotor");
         bottomSlide = hardwareMap.get(DcMotorEx.class, "bottomSlideMotor");
         topSlide = hardwareMap.get(DcMotorEx.class, "topSlideMotor");
+
+        topSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 
         bottomSlide.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         topSlide.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
@@ -75,7 +81,6 @@ public class teleop extends OpMode {
 
         leftArm.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT);
         rightArm.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT);
-        rightArm.setInverted(true);
 
         wrist.setInverted(true);
         wrist.turnToAngle(ConstantValues.WRIST_ANGLE_INIT);
@@ -103,13 +108,13 @@ public class teleop extends OpMode {
                     intakeExtension.turnToAngle(ConstantValues.EXTENDED_ANGLE);
                     timer.reset();
                     currState = RobotState.INTAKE_OUT_DOWN;
-                }//else if (gamepad2.left_bumper) {
-//                    targetPos = ConstantValues.HIGH_BASKET_POS;
-//                    currState = RobotState.ARMS_DOWN_CLAW_OPEN;
-//                }else if (gamepad2.right_bumper){
-//                    targetPos = ConstantValues.LOW_BASKET_POS;
-//                    currState = RobotState.ARMS_DOWN_CLAW_OPEN;
-//                }
+                } else if (gamepad2.left_bumper) {
+                    isHigh = true;
+                    currState = RobotState.ARMS_DOWN_CLAW_OPEN;
+                } else if (gamepad2.right_bumper){
+                    isHigh = false;
+                    currState = RobotState.ARMS_DOWN_CLAW_OPEN;
+                }
                 break;
 
             case INTAKE_OUT_DOWN:
@@ -135,8 +140,11 @@ public class teleop extends OpMode {
 
             case ARMS_DOWN_CLAW_CLOSED:
                 //TODO: ADD slides and arm logic
-                if (timer.seconds() >= ConstantValues.TIME_CLAW_CLOSE) {
-                    moveSlides();
+                if (timer.seconds() > ConstantValues.TIME_CLAW_CLOSE) {
+                    if (isHigh)
+                        targetPos = ConstantValues.HIGH_BASKET_POS;
+                    else
+                        targetPos = ConstantValues.LOW_BASKET_POS;
                     timer.reset();
                     currState = RobotState.ARMS_OUT_CLAW_CLOSED;
                 }
@@ -144,31 +152,40 @@ public class teleop extends OpMode {
 
             case ARMS_OUT_CLAW_CLOSED:
                 if (currentPos >= ConstantValues.ARM_SLIDE_HEIGHT_THRESHOLD) {
-                    turnArm(120);
+                    turnArm(ConstantValues.OUTTAKE_HIGH_BASKET);
                     wrist.turnToAngle(ConstantValues.WRIST_ANGLE_STRAIGHT);
                     currState = RobotState.DEPOSIT;
                 }
                 break;
 
             case DEPOSIT:
+                if (gamepad2.dpad_down) {
+                    timer.reset();
+                    currState = RobotState.OUTTAKE_DOWN;
+                }
+
                 if (gamepad2.circle) {
                     claw.turnToAngle(ConstantValues.CLAW_OPEN);
+                } else if (gamepad2.cross) {
+                    claw.turnToAngle(ConstantValues.CLAW_CLOSED);
                 }
-//                else if (gamepad2.cross) {
-//                    claw.turnToAngle(ConstantValues.CLAW_CLOSED);
-//                }
-//
-//                if (gamepad2.dpad_down) {
-//                    targetPos = ConstantValues.BOTTOM_POS;
-//                }
+
+                if (gamepad2.touchpad) {
+                    targetPos = ConstantValues.BOTTOM_POS;
+                } else if (gamepad2.share) {
+                    targetPos = ConstantValues.HIGH_BASKET_POS;
+                } else if (gamepad2.options) {
+                    targetPos = ConstantValues.LOW_BASKET_POS;
+                }
                 break;
 
             case OUTTAKE_DOWN:
-                claw.turnToAngle(ConstantValues.CLAW_OPEN);
-                turnArm(0);
-                wrist.turnToAngle(ConstantValues.WRIST_ANGLE_INIT);
-                timer.reset();
-                currState = RobotState.SLIDES_DOWN;
+                if (timer.seconds() > ConstantValues.TIME_CLAW_CLOSE) {
+                    turnArm(ConstantValues.OUTTAKE_ANGLE_INIT);
+                    wrist.turnToAngle(ConstantValues.WRIST_ANGLE_INIT);
+                    timer.reset();
+                    currState = RobotState.SLIDES_DOWN;
+                }
                 break;
 
             case SLIDES_DOWN:
@@ -181,7 +198,6 @@ public class teleop extends OpMode {
 
         }
         telemetry.update();
-        //338.67
     }
 
     public void turnArm(int angle) {

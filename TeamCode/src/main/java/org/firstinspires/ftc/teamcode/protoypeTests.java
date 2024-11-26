@@ -63,6 +63,7 @@ public class protoypeTests extends OpMode {
         intakeExtension.setInverted(true);
         wrist.setInverted(true);
         intakeExtension.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT);
+        //leftArm.setInverted(true);
         //colorSensor.enableLed(false);
     }
 
@@ -74,10 +75,8 @@ public class protoypeTests extends OpMode {
 //        colorSensor.enableLed(false);
         leftArm.turnToAngle(angle);
         rightArm.turnToAngle(angle);
-        if (gamepad1.dpad_up)
-            angle -= 1;
-        if (gamepad1.dpad_down)
-            angle += 1;
+        if (gamepad1.dpad_up) angle += 1;
+        if (gamepad1.dpad_down) angle -= 1;
 
         if (gamepad1.triangle) wristangle+=1;
         if (gamepad1.cross) wristangle-=1;

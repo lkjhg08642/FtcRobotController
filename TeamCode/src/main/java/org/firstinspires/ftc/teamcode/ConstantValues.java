@@ -1,5 +1,8 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.acmerobotics.dashboard.config.Config;
+
+@Config
 public class ConstantValues {
     //Intake
     public static final int INTAKE_ANGLE_DOWN = 25; //angle
@@ -9,12 +12,12 @@ public class ConstantValues {
     public static final double INTAKE_POWER = 0.65; //angle
 
     //OUTTAKE
-    public static final int OUTTAKE_ANGLE_INIT = 320; //angle
-    public static final int OUTTAKE_HIGH_BASKET = 355; //angle
+    public static final int OUTTAKE_ANGLE_INIT = 326; //angle
+    public static final int OUTTAKE_HIGH_BASKET = 112; //angle
     public static final int OUTTAKE_FIRST_SPECIMIN = 0; //angle
-    public static final int WRIST_ANGLE_INIT = 0; //angle
-    public static final int WRIST_ANGLE_STRAIGHT = 340; //angle
-    public static final int CLAW_OPEN = 2; //angle
+    public static final int WRIST_ANGLE_INIT = 15; //angle
+    public static final int WRIST_ANGLE_STRAIGHT = 355; //angle
+    public static final int CLAW_OPEN = 8; //angle
     public static final int CLAW_CLOSED = 16; //angle
     public static final int BOTTOM_POS = 2; //ticks
     public static final int FIRST_SPECIMIN_POS = 338; //ticks
