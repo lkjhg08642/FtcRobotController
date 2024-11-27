@@ -27,30 +27,37 @@ import java.util.HashMap;
 import org.firstinspires.ftc.teamcode.subsystems.Outtake;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
 
-@Autonomous(name = "Blue Front Movement")
+@Autonomous(name = "blue back")
 public class blueBack extends LinearOpMode {
 
 
     public void runOpMode() {
 
-        MecanumDrive pigeonBot = new MecanumDrive(hardwareMap, new Pose2d(-63.2, -40, Math.toRadians(0)));
+        // 32.75 (robot is 13.5  width and 13.75 length)
+        MecanumDrive pigeonBot = new MecanumDrive(hardwareMap, new Pose2d(27.625, 65.25, Math.toRadians(90)));
+        Intake intake = new Intake(hardwareMap);
+        Outtake outtake = new Outtake(hardwareMap);
 
-
-        Action path = pigeonBot.actionBuilder(pigeonBot.pose)
-//                .afterDisp(5, arm.close())
-                .lineToX(-40)
-//            .turn(Math.toRadians(90))
-//            .lineToY(20)
-                .lineToX(-40)
-//            .splineToConstantHeading(new Vector2d(-40,43), Math.toRadians(90))
-//            .splineToConstantHeading(new Vector2d(-38.8, 52.5), Math.toRadians(90))
-//            .lineToY(46)
-//            .strafeTo(new Vector2d(-13.5, 49.25))
+        Action depositSpecimen = pigeonBot.actionBuilder(pigeonBot.pose)
+                .turnTo(Math.toRadians(0))
+                .lineToX(10)
+//                .splineToConstantHeading(new Vector2d(12.625, 42.25), Math.toRadians(90))
+                //Move arms + wrist
                 .build();
 
 
+
         Action test = pigeonBot.actionBuilder(new Pose2d(0, 0, Math.toRadians(90)))
-                .lineToY(5)
+                .afterTime(0, outtake.closeClaw())
+                .afterTime(1, outtake.slidesSetTop())
+                .waitSeconds(3)
+                .afterTime(0, outtake.highBasketArm())
+                .waitSeconds(3)
+                .afterTime(0, outtake.openClaw())
+                .afterTime(0, outtake.initArm())
+                .waitSeconds(3)
+//                .afterTime(0, outtake.slidesSetBottom())
+
                 .build();
 //        while (!isStopRequested() && !opModeIsActive()) {
 //            String position = detection.locationOfProp();
@@ -64,21 +71,14 @@ public class blueBack extends LinearOpMode {
 
 
         waitForStart();
-//        if (opModeIsActive()) {
-
-        Outtake outtake = new Outtake(hardwareMap);
-
-        Actions.runBlocking(new ParallelAction(
-                outtake.updateSlides(),
-                new SequentialAction(
-                        outtake.closeClaw(),
-                        outtake.slidesSetTop(),
-                        outtake.openClaw(),
-                        outtake.slidesSetBottom()
-
-                )
-        )
-                );
-//        }
+        Actions.runBlocking(depositSpecimen);
+//      To lift slides
+        //        Actions.runBlocking(new ParallelAction(
+//                outtake.updateSlides(),
+//                new SequentialAction(
+//                        test
+//                )
+//        ));
     }
+
 }

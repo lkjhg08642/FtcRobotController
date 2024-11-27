@@ -1,10 +1,15 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.acmerobotics.roadrunner.Pose2d;
+import com.acmerobotics.roadrunner.PoseVelocity2d;
+import com.acmerobotics.roadrunner.Vector2d;
 import com.acmerobotics.roadrunner.ftc.FeedforwardFactory;
 import com.arcrobotics.ftclib.controller.PIDController;
 import com.arcrobotics.ftclib.hardware.SimpleServo;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.ColorRangeSensor;
+import com.qualcomm.robotcore.hardware.ColorSensor;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -13,6 +18,9 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 @TeleOp(name = "teleop")
 public class teleop extends OpMode {
 
+    ColorSensor colorSensor;
+    ColorRangeSensor colorRangeSensor;
+
     SimpleServo intakeAngle;
     SimpleServo claw;
     SimpleServo intakeExtension;
@@ -20,11 +28,7 @@ public class teleop extends OpMode {
     SimpleServo rightArm;
     SimpleServo wrist;
 
-    DcMotorEx bottomLeft;
-    DcMotorEx bottomRight;
-    DcMotorEx topLeft;
-    DcMotorEx topRight;
-    DcMotorEx[] motors;
+    MecanumDrive drive;
 
     DcMotorEx intakeMotor;
     DcMotorEx bottomSlide;
@@ -38,6 +42,11 @@ public class teleop extends OpMode {
     double currentPos;
     double powerOutput;
     boolean isHigh = false;
+
+    enum SampleColor {
+        RED, BLUE, YELLOW, NONE
+    }
+    SampleColor sampleColor = SampleColor.NONE;
 
     public enum RobotState {
         DRIVING,
@@ -56,15 +65,10 @@ public class teleop extends OpMode {
     @Override
     public void init() {
 
-        bottomLeft = hardwareMap.get(DcMotorEx.class, "bottomLeft");
-        topLeft = hardwareMap.get(DcMotorEx.class, "frontLeft");
-        bottomRight = hardwareMap.get(DcMotorEx.class, "bottomRight");
-        topRight = hardwareMap.get(DcMotorEx.class, "frontRight");
+        drive = new MecanumDrive(hardwareMap, new Pose2d(0, 0, 0));
 
-        motors = new DcMotorEx[]{bottomLeft, topLeft, bottomRight, topRight};
-
-        for (int i = 0; i < motors.length; i++)
-            motors[i].setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        colorSensor = hardwareMap.get(ColorSensor.class, "Color Sensor");
+        colorRangeSensor = hardwareMap.get(ColorRangeSensor.class, "Color Sensor");
 
         intakeMotor = hardwareMap.get(DcMotorEx.class, "intakeMotor");
         bottomSlide = hardwareMap.get(DcMotorEx.class, "bottomSlideMotor");
@@ -109,6 +113,7 @@ public class teleop extends OpMode {
         telemetry.addData("Current State:", currState);
         telemetry.addData("Timer:", timer.seconds());
         telemetry.addData("arm angle:", leftArm.getAngle());
+        telemetry.addData("SAMPLE COLOR:", sampleColor);
 
         moveSlides();
 
@@ -212,19 +217,30 @@ public class teleop extends OpMode {
 
         }
 
-        if (gamepad1.left_bumper) {
-            // Micro Controls
-            topRight.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x) * 0.2);
-            topLeft.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x) * 0.2);
-            bottomLeft.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x - gamepad1.left_stick_x) * 0.2);
-            bottomRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x) * 0.2);
+        int[] sampleRGB = {colorSensor.red(),colorSensor.green(), colorSensor.blue()};
+        SampleColor sampleColor = SampleColor.NONE;
+        // Color detection of sample
+        if (sampleRGB[0] > 30 && sampleRGB[1] > 35) {
+            sampleColor = SampleColor.YELLOW;
+            gamepad1.setLedColor(200, 150, 0, -1);
+        } else if (sampleRGB[0] > 30 && sampleRGB[1] < 35) {
+            sampleColor = SampleColor.RED;
+            gamepad1.setLedColor(150, 0, 0, -1);
+        } else if (sampleRGB[1] > 20) {
+            sampleColor = SampleColor.BLUE;
+            gamepad1.setLedColor(0, 0, 150, -1);
         } else {
-            // Regular Speed
-            topRight.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x));
-            topLeft.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x));
-            bottomLeft.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x - gamepad1.left_stick_x));
-            bottomRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x));
+            sampleColor = SampleColor.NONE;
+            gamepad1.setLedColor(255, 255, 255, -1);
         }
+
+        drive.setDrivePowers(new PoseVelocity2d(
+                new Vector2d(
+                        -gamepad1.left_stick_y,
+                        -gamepad1.left_stick_x
+                ),
+                -gamepad1.right_stick_x
+        ));
 
         telemetry.update();
     }

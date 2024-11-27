@@ -21,7 +21,8 @@ public class Intake {
         intakeMotor = new Motor(hardwareMap, "intakeMotor");
 
         intakeAngle.turnToAngle(ConstantValues.INTAKE_ANGLE_UP);
-        intakeExtension.setPosition(ConstantValues.EXTENDED_ANGLE);
+        intakeExtension.setInverted(true);
+        intakeExtension.setPosition(ConstantValues.EXTENDED_ANGLE_INIT);
 
         intakeMotor.setRunMode(Motor.RunMode.RawPower);
     }

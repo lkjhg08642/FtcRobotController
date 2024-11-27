@@ -32,6 +32,7 @@ public class protoypeTests extends OpMode {
     cameraNav camera;
 
     AnalogInput ultra;
+
     @Override
     public void init() {
         // Init'
@@ -51,7 +52,7 @@ public class protoypeTests extends OpMode {
         //webcam = hardwareMap.get(WebcamName.class, "Webcam 1");
         //camera = new cameraNav(webcam, true);
 
-       // ultra = hardwareMap.analogInput.get("ultrasonic");
+        // ultra = hardwareMap.analogInput.get("ultrasonic");
         //distance = hardwareMap.get(DistanceSensor.class, "distance");
 
         //colorSensor = hardwareMap.get(ColorSensor.class, "Color Sensor");
@@ -78,8 +79,8 @@ public class protoypeTests extends OpMode {
         if (gamepad1.dpad_up) angle += 1;
         if (gamepad1.dpad_down) angle -= 1;
 
-        if (gamepad1.triangle) wristangle+=1;
-        if (gamepad1.cross) wristangle-=1;
+        if (gamepad1.triangle) wristangle += 1;
+        if (gamepad1.cross) wristangle -= 1;
 
         wrist.turnToAngle(wristangle);
 
@@ -145,8 +146,4 @@ public class protoypeTests extends OpMode {
         telemetry.update();
     }
 
-}
-
-enum SampleColor {
-    RED, BLUE, YELLOW, NONE
 }

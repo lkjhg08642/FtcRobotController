@@ -2,11 +2,14 @@ package org.firstinspires.ftc.teamcode.subsystems;
 
 import androidx.annotation.NonNull;
 
+import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.acmerobotics.roadrunner.Action;
 import com.arcrobotics.ftclib.controller.PIDController;
 import com.arcrobotics.ftclib.hardware.SimpleServo;
 import com.arcrobotics.ftclib.hardware.motors.Motor;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.ConstantValues;
@@ -17,8 +20,8 @@ public class Outtake {
     private int targetPos;
     private int currentPos;
 
-    private Motor bottomSlideMotor;
-    private Motor topSlideMotor;
+    private DcMotorEx bottomSlideMotor;
+    private DcMotorEx topSlideMotor;
 
     SimpleServo leftArm;
     SimpleServo rightArm;
@@ -27,13 +30,16 @@ public class Outtake {
     SimpleServo claw;
 
     public Outtake(HardwareMap hardwareMap) {
-        bottomSlideMotor = new Motor(hardwareMap, "bottomSlideMotor", Motor.GoBILDA.RPM_1150);
-        topSlideMotor = new Motor(hardwareMap, "topSlideMotor", Motor.GoBILDA.RPM_1150);
+        bottomSlideMotor = hardwareMap.get(DcMotorEx.class, "bottomSlideMotor");
+        topSlideMotor = hardwareMap.get(DcMotorEx.class, "topSlideMotor");
 
-        bottomSlideMotor.setRunMode(Motor.RunMode.PositionControl);
-        topSlideMotor.setRunMode(Motor.RunMode.RawPower);
-        bottomSlideMotor.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
-        topSlideMotor.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
+        topSlideMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+
+        bottomSlideMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        topSlideMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+
+        bottomSlideMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        topSlideMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         pidController = new PIDController(ConstantValues.P, ConstantValues.I, ConstantValues.D);
 
@@ -46,6 +52,7 @@ public class Outtake {
         claw = new SimpleServo(hardwareMap, "claw", 0, 355);
         wrist = new SimpleServo(hardwareMap, "wrist", 0, 355);
 
+        claw.setInverted(true);
         wrist.setInverted(true);
 
         rightArm.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT);
@@ -127,10 +134,12 @@ public class Outtake {
             currentPos = topSlideMotor.getCurrentPosition();
             double powerOutput = pidController.calculate(currentPos, targetPos);
             powerOutput = Math.max(-1, Math.min(1, powerOutput));
-            topSlideMotor.set(powerOutput);
-            bottomSlideMotor.set(powerOutput);
+            topSlideMotor.setPower(powerOutput);
+            bottomSlideMotor.setPower(powerOutput);
 
             telemetryPacket.put("Slide Height", currentPos);
+            FtcDashboard dashboard = FtcDashboard.getInstance();
+            dashboard.sendTelemetryPacket(telemetryPacket);
             return true;
         }
     }
@@ -147,6 +156,7 @@ public class Outtake {
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
             targetPos = ConstantValues.HIGH_BASKET_POS;
+            telemetryPacket.put("woo", "wee");
             return false;
         }
     }
@@ -167,6 +177,8 @@ public class Outtake {
     public Action slidesSetBottom() {return new slidesSetBottom();}
     public Action slidesSetTop() {return new slidesSetTop();}
     public Action slidesSetSpecimen() {return new slidesSetSpecimen();}
-
+    public Action highBasketArm() {return new highBasketArm();}
+    public Action specimenArm() {return new specimenArm();}
+    public Action initArm() {return new initArm();}
 
 }
