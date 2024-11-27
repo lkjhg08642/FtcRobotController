@@ -30,7 +30,7 @@ public class Intake {
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
             intakeExtension.turnToAngle(ConstantValues.EXTENDED_ANGLE);
-            return true;
+            return false;
         }
     }
 
@@ -38,7 +38,7 @@ public class Intake {
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
             intakeExtension.turnToAngle(ConstantValues.INTAKE_ANGLE_DOWN);
-            return true;
+            return false;
         }
     }
 
@@ -46,14 +46,14 @@ public class Intake {
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
             intakeExtension.turnToAngle(ConstantValues.EXTENDED_ANGLE);
-            return true;
+            return false;
         }
     }
     public class retractIntake implements Action {
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
             intakeExtension.turnToAngle(ConstantValues.INTAKE_ANGLE_DOWN);
-            return true;
+            return false;
         }
     }
 
@@ -61,7 +61,7 @@ public class Intake {
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
             intakeMotor.set(ConstantValues.INTAKE_POWER);
-            return true;
+            return false;
         }
     }
 
@@ -69,7 +69,7 @@ public class Intake {
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
             intakeMotor.set(-1);
-            return true;
+            return false;
         }
     }
 
