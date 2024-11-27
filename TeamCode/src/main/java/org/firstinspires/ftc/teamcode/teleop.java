@@ -94,7 +94,7 @@ public class teleop extends OpMode {
         intakeAngle.setInverted(true);
         intakeAngle.turnToAngle(ConstantValues.INTAKE_ANGLE_UP);
         claw.setInverted(true);
-        claw.setPosition(ConstantValues.CLAW_OPEN);
+        claw.turnToAngle(ConstantValues.CLAW_OPEN);
         intakeExtension.setInverted(true);
         intakeExtension.turnToAngle(ConstantValues.EXTENDED_ANGLE_INIT);
 
@@ -114,6 +114,7 @@ public class teleop extends OpMode {
         telemetry.addData("Timer:", timer.seconds());
         telemetry.addData("arm angle:", leftArm.getAngle());
         telemetry.addData("SAMPLE COLOR:", sampleColor);
+        telemetry.addData("slide position:", topSlide.getCurrentPosition());
 
         moveSlides();
 
@@ -124,6 +125,7 @@ public class teleop extends OpMode {
                 //default driving states
                 intakeAngle.turnToAngle(ConstantValues.INTAKE_ANGLE_UP);
                 intakeExtension.turnToAngle(ConstantValues.EXTENDED_ANGLE_INIT);
+                claw.turnToAngle(ConstantValues.CLAW_OPEN);
                 if (gamepad2.dpad_down) {
                     intakeExtension.turnToAngle(ConstantValues.EXTENDED_ANGLE);
                     timer.reset();
@@ -172,7 +174,8 @@ public class teleop extends OpMode {
 
             case ARMS_OUT_CLAW_CLOSED:
                 if (currentPos >= ConstantValues.ARM_SLIDE_HEIGHT_THRESHOLD) {
-                    turnArm(ConstantValues.OUTTAKE_HIGH_BASKET);
+                    if (isHigh) turnArm(ConstantValues.OUTTAKE_HIGH_BASKET);
+                    else turnArm(ConstantValues.OUTTAKE_LOW_BASKET);
                     wrist.turnToAngle(ConstantValues.WRIST_ANGLE_STRAIGHT);
                     currState = RobotState.DEPOSIT;
                 }

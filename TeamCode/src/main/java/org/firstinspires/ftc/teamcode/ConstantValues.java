@@ -14,6 +14,7 @@ public class ConstantValues {
     //OUTTAKE
     public static final int OUTTAKE_ANGLE_INIT = 318; //angle  MAKE THIS ANGLE BIGGER AGAIN AFTER BLOCKER REPRINT
     public static final int OUTTAKE_HIGH_BASKET = 118; //angle
+    public static final int OUTTAKE_LOW_BASKET = 115; //angle
     public static final int OUTTAKE_FIRST_SPECIMIN = 0; //angle
     public static final int WRIST_ANGLE_INIT = 15; //angle
     public static final int WRIST_ANGLE_STRAIGHT = 355; //angle
@@ -22,7 +23,7 @@ public class ConstantValues {
     public static final int BOTTOM_POS = 2; //ticks
     public static final int FIRST_SPECIMIN_POS = 338; //ticks
     public static final int HIGH_BASKET_POS = 1865; //ticks
-    public static final int LOW_BASKET_POS = 1865; //ticks
+    public static final int LOW_BASKET_POS = 850; //ticks
     public static final int ARM_SLIDE_HEIGHT_THRESHOLD = 200; //ticks
 
     //Timers
