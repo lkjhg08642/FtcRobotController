@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.acmerobotics.roadrunner.ftc.FeedforwardFactory;
 import com.arcrobotics.ftclib.controller.PIDController;
 import com.arcrobotics.ftclib.hardware.SimpleServo;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -19,7 +20,11 @@ public class teleop extends OpMode {
     SimpleServo rightArm;
     SimpleServo wrist;
 
-
+    DcMotorEx bottomLeft;
+    DcMotorEx bottomRight;
+    DcMotorEx topLeft;
+    DcMotorEx topRight;
+    DcMotorEx[] motors;
 
     DcMotorEx intakeMotor;
     DcMotorEx bottomSlide;
@@ -51,6 +56,16 @@ public class teleop extends OpMode {
     @Override
     public void init() {
 
+        bottomLeft = hardwareMap.get(DcMotorEx.class, "bottomLeft");
+        topLeft = hardwareMap.get(DcMotorEx.class, "frontLeft");
+        bottomRight = hardwareMap.get(DcMotorEx.class, "bottomRight");
+        topRight = hardwareMap.get(DcMotorEx.class, "frontRight");
+
+        motors = new DcMotorEx[]{bottomLeft, topLeft, bottomRight, topRight};
+
+        for (int i = 0; i < motors.length; i++)
+            motors[i].setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+
         intakeMotor = hardwareMap.get(DcMotorEx.class, "intakeMotor");
         bottomSlide = hardwareMap.get(DcMotorEx.class, "bottomSlideMotor");
         topSlide = hardwareMap.get(DcMotorEx.class, "topSlideMotor");
@@ -75,7 +90,7 @@ public class teleop extends OpMode {
         intakeAngle.setInverted(true);
         intakeAngle.turnToAngle(ConstantValues.INTAKE_ANGLE_UP);
         claw.setInverted(true);
-        claw.setPosition(0);
+        claw.setPosition(ConstantValues.CLAW_OPEN);
         intakeExtension.setInverted(true);
         intakeExtension.turnToAngle(ConstantValues.EXTENDED_ANGLE_INIT);
 
@@ -90,14 +105,14 @@ public class teleop extends OpMode {
 
     @Override
     public void loop() {
-        moveSlides();
-
-        intakeMotor.setPower(gamepad2.right_stick_y * 0.65);
-
         telemetry.addData("intake power:", intakeMotor.getPower());
         telemetry.addData("Current State:", currState);
         telemetry.addData("Timer:", timer.seconds());
         telemetry.addData("arm angle:", leftArm.getAngle());
+
+        moveSlides();
+
+        intakeMotor.setPower(gamepad2.right_stick_y * 0.65);
 
         switch (currState) {
             case DRIVING:
@@ -191,12 +206,26 @@ public class teleop extends OpMode {
             case SLIDES_DOWN:
                 if (timer.seconds() >= ConstantValues.TIME_OUTTAKE_FOLD) {
                     targetPos = ConstantValues.BOTTOM_POS;
-                    moveSlides();
                     currState = RobotState.DRIVING;
                 }
                 break;
 
         }
+
+        if (gamepad1.left_bumper) {
+            // Micro Controls
+            topRight.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x) * 0.2);
+            topLeft.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x) * 0.2);
+            bottomLeft.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x - gamepad1.left_stick_x) * 0.2);
+            bottomRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x) * 0.2);
+        } else {
+            // Regular Speed
+            topRight.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x));
+            topLeft.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x));
+            bottomLeft.setPower((-gamepad1.right_stick_y - gamepad1.right_stick_x - gamepad1.left_stick_x));
+            bottomRight.setPower((-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x));
+        }
+
         telemetry.update();
     }
 

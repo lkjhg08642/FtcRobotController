@@ -86,7 +86,7 @@ public class Outtake {
             return true;
         }
     }
-    public class speciminArm implements Action {
+    public class specimenArm implements Action {
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
             rightArm.turnToAngle(ConstantValues.OUTTAKE_FIRST_SPECIMIN);
@@ -150,7 +150,7 @@ public class Outtake {
             return true;
         }
     }
-    public class slidesSetSpecimin implements Action {
+    public class slidesSetSpecimen implements Action {
 
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
@@ -166,6 +166,7 @@ public class Outtake {
     public Action updateSlides() {return new updateSlides();}
     public Action slidesSetBottom() {return new slidesSetBottom();}
     public Action slidesSetTop() {return new slidesSetTop();}
-    public Action slidesSetSpecimin() {return new slidesSetSpecimin();}
+    public Action slidesSetSpecimen() {return new slidesSetSpecimen();}
+
 
 }
