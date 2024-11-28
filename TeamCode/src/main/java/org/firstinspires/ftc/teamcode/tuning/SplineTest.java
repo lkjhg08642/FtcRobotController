@@ -18,22 +18,13 @@ public final class SplineTest extends LinearOpMode {
             waitForStart();
 
             Actions.runBlocking(
-                drive.actionBuilder(beginPose)
-                        .splineTo(new Vector2d(30, 30), Math.PI / 2)
-                        .splineTo(new Vector2d(0, 60), Math.PI)
-                        .build());
-        } else if (TuningOpModes.DRIVE_CLASS.equals(TankDrive.class)) {
-            TankDrive drive = new TankDrive(hardwareMap, beginPose);
-
-            waitForStart();
-
-            Actions.runBlocking(
                     drive.actionBuilder(beginPose)
-                            .splineTo(new Vector2d(30, 30), Math.PI / 2)
-                            .splineTo(new Vector2d(0, 60), Math.PI)
+                            //.turnTo(Math.toRadians(90))
+                            //.lineToY(30)
+                            .strafeTo(new Vector2d(24, -24))
+                            //.splineTo(new Vector2d(0, 60), Math.toRadians(180))
                             .build());
-        } else {
-            throw new RuntimeException();
+            sleep(5000);
         }
     }
 }
