@@ -41,7 +41,7 @@ captures/
 
 # IntelliJ
 *.iml
-.idea/
+.idea\workplace.xml
 
 # For Mac users
 .DS_Store
@@ -82,3 +82,4 @@ lint/tmp/
 
 .DS_Store
 /.idea
+.idea/workspace.xml
