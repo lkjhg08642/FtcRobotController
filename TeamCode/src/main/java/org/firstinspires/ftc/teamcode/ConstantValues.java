@@ -26,7 +26,7 @@ public class ConstantValues {
     public static final int HIGH_BASKET_POS = 1865; //ticks
     public static final int LOW_BASKET_POS = 850; //ticks
     public static final int UP_HANG_POS = 405; //ticks
-    public static final int LOW_HANG_POS = 200; //ticks
+    public static final int LOW_HANG_POS = 50; //ticks
     public static final int ARM_SLIDE_HEIGHT_THRESHOLD = 200; //ticks
 
     //Timers

@@ -112,7 +112,7 @@ public class teleop extends OpMode {
     @Override
     public void loop() {
         loopTime.reset();
-//        telemetry.addData("intake power:", intakeMotor.getPower());
+        telemetry.addData("Slide Power:", powerOutput);
 //        telemetry.addData("Current State:", currState);
         telemetry.addData("Loop Time:", loopTime.milliseconds());
 //        telemetry.addData("arm angle:", leftArm.getAngle());
@@ -127,19 +127,20 @@ public class teleop extends OpMode {
                 -gamepad1.right_stick_x
         ));
 
-        if (currState == RobotState.DRIVING && gamepad2.triangle)
+        if (currState == RobotState.DRIVING && gamepad2.triangle) {
             if (gamepad1.left_bumper)
-                targetPos = ConstantValues.UP_HANG_POS; //insert value here
-            else if (gamepad1.right_bumper){
+                targetPos = ConstantValues.UP_HANG_POS;
+            else if (gamepad1.right_bumper)
                 targetPos = ConstantValues.LOW_HANG_POS;
-            }
+        }
 
         if (currState != RobotState.INTAKE_OUT_DOWN && currState != RobotState.INTAKE_OUT_UP)
             moveSlides();
-            if (!gamepad2.square)
+            if (!gamepad2.square) {
                 intakeAngle.turnToAngle(ConstantValues.INTAKE_ANGLE_UP);
-            else
+            } else {
                 intakeAngle.turnToAngle(ConstantValues.INTAKE_ANGLE_DOWN);
+            }
 
         intakeMotor.setPower(gamepad2.right_stick_y);
 
