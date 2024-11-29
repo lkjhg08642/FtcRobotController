@@ -10,6 +10,7 @@ public class ConstantValues {
     public static final int EXTENDED_ANGLE_INIT = 355; //angle
     public static final int EXTENDED_ANGLE = 285; //angle
     public static final double INTAKE_POWER = 0.7; //power
+    public static final double COLOR_SENSOR_DISTANCE = 3;
 
     //OUTTAKE
     public static final int OUTTAKE_ANGLE_INIT = 318; //angle  MAKE THIS ANGLE BIGGER AGAIN AFTER BLOCKER REPRINT

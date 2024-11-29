@@ -14,6 +14,8 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+
 //TODO: 1.Finish Implementing the different states (remember to time wrist and arm togeether) 2.Add manual controls that are only active in a certain state
 @TeleOp(name = "teleop")
 public class teleop extends OpMode {
@@ -35,6 +37,7 @@ public class teleop extends OpMode {
     DcMotorEx topSlide;
 
     ElapsedTime timer = new ElapsedTime();
+    ElapsedTime loopTime = new ElapsedTime();
 
     PIDController slidePID = new PIDController(ConstantValues.P, ConstantValues.I, ConstantValues.D);
 
@@ -109,9 +112,11 @@ public class teleop extends OpMode {
 
     @Override
     public void loop() {
+        loopTime.reset();
+
         telemetry.addData("intake power:", intakeMotor.getPower());
         telemetry.addData("Current State:", currState);
-        telemetry.addData("Timer:", timer.seconds());
+        telemetry.addData("Loop Time:", loopTime.milliseconds());
         telemetry.addData("arm angle:", leftArm.getAngle());
         telemetry.addData("SAMPLE COLOR:", sampleColor);
         telemetry.addData("slide position:", topSlide.getCurrentPosition());
@@ -123,9 +128,6 @@ public class teleop extends OpMode {
         switch (currState) {
             case DRIVING:
                 //default driving states
-                intakeAngle.turnToAngle(ConstantValues.INTAKE_ANGLE_UP);
-                intakeExtension.turnToAngle(ConstantValues.EXTENDED_ANGLE_INIT);
-                claw.turnToAngle(ConstantValues.CLAW_OPEN);
                 if (gamepad2.dpad_down) {
                     intakeExtension.turnToAngle(ConstantValues.EXTENDED_ANGLE);
                     timer.reset();
@@ -214,35 +216,36 @@ public class teleop extends OpMode {
             case SLIDES_DOWN:
                 if (timer.seconds() >= ConstantValues.TIME_OUTTAKE_FOLD) {
                     targetPos = ConstantValues.BOTTOM_POS;
+                    claw.turnToAngle(ConstantValues.CLAW_OPEN);
                     currState = RobotState.DRIVING;
                 }
                 break;
 
         }
-
-        int[] sampleRGB = {colorSensor.red(),colorSensor.green(), colorSensor.blue()};
-        SampleColor sampleColor = SampleColor.NONE;
-        // Color detection of sample
-        if (sampleRGB[0] > 30 && sampleRGB[1] > 35) {
-            sampleColor = SampleColor.YELLOW;
-            gamepad1.setLedColor(200, 150, 0, -1);
-        } else if (sampleRGB[0] > 30 && sampleRGB[1] < 35) {
-            sampleColor = SampleColor.RED;
-            gamepad1.setLedColor(150, 0, 0, -1);
-        } else if (sampleRGB[1] > 20) {
-            sampleColor = SampleColor.BLUE;
-            gamepad1.setLedColor(0, 0, 150, -1);
-        } else {
-            sampleColor = SampleColor.NONE;
-            gamepad1.setLedColor(255, 255, 255, -1);
+        if (colorRangeSensor.getDistance(DistanceUnit.CM) <= ConstantValues.COLOR_SENSOR_DISTANCE) {
+            int[] sampleRGB = {colorSensor.red(), colorSensor.green(), colorSensor.blue()};
+            // Color detection of sample
+            if (sampleRGB[0] > 30 && sampleRGB[1] > 35) {
+                sampleColor = SampleColor.YELLOW;
+                gamepad1.setLedColor(200, 150, 0, -1);
+            } else if (sampleRGB[0] > 30 && sampleRGB[1] < 35) {
+                sampleColor = SampleColor.RED;
+                gamepad1.setLedColor(150, 0, 0, -1);
+            } else if (sampleRGB[1] > 20) {
+                sampleColor = SampleColor.BLUE;
+                gamepad1.setLedColor(0, 0, 150, -1);
+            } else {
+                sampleColor = SampleColor.NONE;
+                gamepad1.setLedColor(255, 255, 255, -1);
+            }
         }
 
         drive.setDrivePowers(new PoseVelocity2d(
-                new Vector2d(
-                        -gamepad1.left_stick_y,
-                        -gamepad1.left_stick_x
-                ),
-                -gamepad1.right_stick_x
+            new Vector2d(
+                    -gamepad1.left_stick_y,
+                    gamepad1.left_stick_x
+            ),
+            -gamepad1.right_stick_x
         ));
 
         telemetry.update();
