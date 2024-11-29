@@ -58,12 +58,12 @@ public class protoypeTests extends OpMode {
         //colorSensor = hardwareMap.get(ColorSensor.class, "Color Sensor");
         //colorRangeSensor = hardwareMap.get(ColorRangeSensor.class, "Color Sensor");
 
-        intakeExtension = new SimpleServo(hardwareMap, "intakeExtension", 20, 355);
-        wrist = new SimpleServo(hardwareMap, "wrist", 0, 355);
-//        outtakeClaw.setDirection(Servo.Direction.REVERSE);
-        intakeExtension.setInverted(true);
-        wrist.setInverted(true);
-        intakeExtension.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT);
+//        intakeExtension = new SimpleServo(hardwareMap, "intakeExtension", 20, 355);
+//        wrist = new SimpleServo(hardwareMap, "wrist", 0, 355);
+////        outtakeClaw.setDirection(Servo.Direction.REVERSE);
+//        intakeExtension.setInverted(true);
+//        wrist.setInverted(true);
+//        intakeExtension.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT);
         //leftArm.setInverted(true);
         //colorSensor.enableLed(false);
     }
@@ -74,15 +74,15 @@ public class protoypeTests extends OpMode {
 //        leftMotor.setPower(gamepad1.right_stick_y * 0.7);
 //        rightMotor.setPower(gamepad1.right_stick_y * 0.7);
 //        colorSensor.enableLed(false);
-        leftArm.turnToAngle(angle);
-        rightArm.turnToAngle(angle);
-        if (gamepad1.dpad_up) angle += 1;
-        if (gamepad1.dpad_down) angle -= 1;
-
-        if (gamepad1.triangle) wristangle += 1;
-        if (gamepad1.cross) wristangle -= 1;
-
-        wrist.turnToAngle(wristangle);
+//        leftArm.turnToAngle(angle);
+//        rightArm.turnToAngle(angle);
+//        if (gamepad1.dpad_up) angle += 1;
+//        if (gamepad1.dpad_down) angle -= 1;
+//
+//        if (gamepad1.triangle) wristangle += 1;
+//        if (gamepad1.cross) wristangle -= 1;
+//
+//        wrist.turnToAngle(wristangle);
 
 //        List<SampleDetector.AnalyzedStone> detectedSamples = camera.getDetectedSamples();
 //        telemetry.addLine("samples start");
@@ -139,9 +139,9 @@ public class protoypeTests extends OpMode {
 
         //double distance = ((ultra.getVoltage() / (3.3 / 1024) * 6) - 300) / 10;
         telemetry.addData("ticks of slides:", leftMotor.getCurrentPosition());
-        telemetry.addData("intakeExtension angle", intakeExtension.getAngle());
-        telemetry.addData("arm angle", leftArm.getAngle());
-        telemetry.addData("wrist angle", wrist.getAngle());
+//        telemetry.addData("intakeExtension angle", intakeExtension.getAngle());
+//        telemetry.addData("arm angle", leftArm.getAngle());
+//        telemetry.addData("wrist angle", wrist.getAngle());
         telemetry.addData("joystick power:", gamepad1.right_stick_y);
         telemetry.update();
     }

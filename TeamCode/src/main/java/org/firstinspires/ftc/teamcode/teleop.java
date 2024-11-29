@@ -20,7 +20,6 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 @TeleOp(name = "teleop")
 public class teleop extends OpMode {
 
-    ColorSensor colorSensor;
     ColorRangeSensor colorRangeSensor;
 
     SimpleServo intakeAngle;
@@ -70,7 +69,7 @@ public class teleop extends OpMode {
 
         drive = new MecanumDrive(hardwareMap, new Pose2d(0, 0, 0));
 
-        colorSensor = hardwareMap.get(ColorSensor.class, "Color Sensor");
+        //colorSensor = hardwareMap.get(ColorSensor.class, "Color Sensor");
         colorRangeSensor = hardwareMap.get(ColorRangeSensor.class, "Color Sensor");
 
         intakeMotor = hardwareMap.get(DcMotorEx.class, "intakeMotor");
@@ -113,17 +112,36 @@ public class teleop extends OpMode {
     @Override
     public void loop() {
         loopTime.reset();
-
-        telemetry.addData("intake power:", intakeMotor.getPower());
-        telemetry.addData("Current State:", currState);
+//        telemetry.addData("intake power:", intakeMotor.getPower());
+//        telemetry.addData("Current State:", currState);
         telemetry.addData("Loop Time:", loopTime.milliseconds());
-        telemetry.addData("arm angle:", leftArm.getAngle());
-        telemetry.addData("SAMPLE COLOR:", sampleColor);
-        telemetry.addData("slide position:", topSlide.getCurrentPosition());
+//        telemetry.addData("arm angle:", leftArm.getAngle());
+//        telemetry.addData("SAMPLE COLOR:", sampleColor);
+//        telemetry.addData("slide position:", topSlide.getCurrentPosition());
 
-        moveSlides();
+        drive.setDrivePowers(new PoseVelocity2d(
+                new Vector2d(
+                        -gamepad1.left_stick_y,
+                        gamepad1.left_stick_x
+                ),
+                -gamepad1.right_stick_x
+        ));
 
-        intakeMotor.setPower(gamepad2.right_stick_y * 0.65);
+        if (currState == RobotState.DRIVING && gamepad2.triangle)
+            if (gamepad1.left_bumper)
+                targetPos = ConstantValues.UP_HANG_POS; //insert value here
+            else if (gamepad1.right_bumper){
+                targetPos = ConstantValues.LOW_HANG_POS;
+            }
+
+        if (currState != RobotState.INTAKE_OUT_DOWN && currState != RobotState.INTAKE_OUT_UP)
+            moveSlides();
+            if (!gamepad2.square)
+                intakeAngle.turnToAngle(ConstantValues.INTAKE_ANGLE_UP);
+            else
+                intakeAngle.turnToAngle(ConstantValues.INTAKE_ANGLE_DOWN);
+
+        intakeMotor.setPower(gamepad2.right_stick_y);
 
         switch (currState) {
             case DRIVING:
@@ -132,13 +150,10 @@ public class teleop extends OpMode {
                     intakeExtension.turnToAngle(ConstantValues.EXTENDED_ANGLE);
                     timer.reset();
                     currState = RobotState.INTAKE_OUT_DOWN;
-                } else if (gamepad2.left_bumper) {
-                    isHigh = true;
+                } else if (gamepad2.left_bumper || gamepad2.right_bumper) {
+                    isHigh = gamepad2.left_bumper;
                     currState = RobotState.ARMS_DOWN_CLAW_OPEN;
-                } else if (gamepad2.right_bumper){
-                    isHigh = false;
-                    currState = RobotState.ARMS_DOWN_CLAW_OPEN;
-                }
+                    }
                 break;
 
             case INTAKE_OUT_DOWN:
@@ -222,8 +237,30 @@ public class teleop extends OpMode {
                 break;
 
         }
+
+        checkForSample();
+
+        telemetry.update();
+    }
+
+    public void turnArm(int angle) {
+        leftArm.turnToAngle(angle);
+        rightArm.turnToAngle(angle);
+    }
+
+    public void moveSlides() {
+        currentPos = topSlide.getCurrentPosition();
+        if (Math.abs(currentPos - targetPos) > 5) {
+            powerOutput = slidePID.calculate(currentPos, targetPos);
+            powerOutput = Math.max(-1, Math.min(1, powerOutput));
+            topSlide.setPower(powerOutput);
+            bottomSlide.setPower(powerOutput);
+        }
+    }
+
+    public void checkForSample() {
         if (colorRangeSensor.getDistance(DistanceUnit.CM) <= ConstantValues.COLOR_SENSOR_DISTANCE) {
-            int[] sampleRGB = {colorSensor.red(), colorSensor.green(), colorSensor.blue()};
+            int[] sampleRGB = {colorRangeSensor.red(), colorRangeSensor.green(), colorRangeSensor.blue()};
             // Color detection of sample
             if (sampleRGB[0] > 30 && sampleRGB[1] > 35) {
                 sampleColor = SampleColor.YELLOW;
@@ -239,29 +276,6 @@ public class teleop extends OpMode {
                 gamepad1.setLedColor(255, 255, 255, -1);
             }
         }
-
-        drive.setDrivePowers(new PoseVelocity2d(
-            new Vector2d(
-                    -gamepad1.left_stick_y,
-                    gamepad1.left_stick_x
-            ),
-            -gamepad1.right_stick_x
-        ));
-
-        telemetry.update();
-    }
-
-    public void turnArm(int angle) {
-        leftArm.turnToAngle(angle);
-        rightArm.turnToAngle(angle);
-    }
-
-    public void moveSlides() {
-        currentPos = topSlide.getCurrentPosition();
-        powerOutput = slidePID.calculate(currentPos, targetPos);
-        powerOutput = Math.max(-1, Math.min(1, powerOutput));
-        topSlide.setPower(powerOutput);
-        bottomSlide.setPower(powerOutput);
     }
 
 }
