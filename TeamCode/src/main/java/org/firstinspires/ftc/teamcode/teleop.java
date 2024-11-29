@@ -263,13 +263,13 @@ public class teleop extends OpMode {
         if (colorRangeSensor.getDistance(DistanceUnit.CM) <= ConstantValues.COLOR_SENSOR_DISTANCE) {
             int[] sampleRGB = {colorRangeSensor.red(), colorRangeSensor.green(), colorRangeSensor.blue()};
             // Color detection of sample
-            if (sampleRGB[0] > 30 && sampleRGB[1] > 35) {
+            if (sampleRGB[0] > ConstantValues.COLOR_RED_THRESHOLD && sampleRGB[1] > ConstantValues.COLOR_HIGH_BLUE_THRESHOLD) {
                 sampleColor = SampleColor.YELLOW;
                 gamepad1.setLedColor(200, 150, 0, -1);
-            } else if (sampleRGB[0] > 30 && sampleRGB[1] < 35) {
+            } else if (sampleRGB[0] > ConstantValues.COLOR_RED_THRESHOLD && sampleRGB[1] < ConstantValues.COLOR_HIGH_BLUE_THRESHOLD) {
                 sampleColor = SampleColor.RED;
                 gamepad1.setLedColor(150, 0, 0, -1);
-            } else if (sampleRGB[1] > 20) {
+            } else if (sampleRGB[1] > ConstantValues.COLOR_LOW_BLUE_THRESHOLD) {
                 sampleColor = SampleColor.BLUE;
                 gamepad1.setLedColor(0, 0, 150, -1);
             } else {
