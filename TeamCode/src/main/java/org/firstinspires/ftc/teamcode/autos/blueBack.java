@@ -23,6 +23,7 @@ import com.sun.source.doctree.StartElementTree;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.teamcode.MecanumDrive;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import org.firstinspires.ftc.teamcode.subsystems.Outtake;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
@@ -30,35 +31,40 @@ import org.firstinspires.ftc.teamcode.subsystems.Intake;
 @Autonomous(name = "blue back")
 public class blueBack extends LinearOpMode {
 
+    ArrayList<int[]> coords = new ArrayList<int[]>();
+    //coords.add([27.625, 42.25]);
+
 
     public void runOpMode() {
 
         // 32.75 (robot is 13.5  width and 13.75 length)
         MecanumDrive pigeonBot = new MecanumDrive(hardwareMap, new Pose2d(27.625, 65.25, Math.toRadians(90)));
-        Intake intake = new Intake(hardwareMap);
-        Outtake outtake = new Outtake(hardwareMap);
+        //Intake intake = new Intake(hardwareMap);
+        //Outtake outtake = new Outtake(hardwareMap);
 
         Action depositSpecimen = pigeonBot.actionBuilder(pigeonBot.pose)
-                .turnTo(Math.toRadians(0))
-                .lineToX(10)
-//                .splineToConstantHeading(new Vector2d(12.625, 42.25), Math.toRadians(90))
+//                .turnTo(Math.toRadians(0))
+//                .lineToX(10)
+//                .setTangent(0)
+//                .setReversed(true)
+                .strafeTo(new Vector2d(12.625, 42.25))
                 //Move arms + wrist
                 .build();
 
 
 
-        Action test = pigeonBot.actionBuilder(new Pose2d(0, 0, Math.toRadians(90)))
-                .afterTime(0, outtake.closeClaw())
-                .afterTime(1, outtake.slidesSetTop())
-                .waitSeconds(3)
-                .afterTime(0, outtake.highBasketArm())
-                .waitSeconds(3)
-                .afterTime(0, outtake.openClaw())
-                .afterTime(0, outtake.initArm())
-                .waitSeconds(3)
+//        Action test = pigeonBot.actionBuilder(new Pose2d(0, 0, Math.toRadians(90)))
+//                .afterTime(0, outtake.closeClaw())
+//                .afterTime(1, outtake.slidesSetTop())
+//                .waitSeconds(3)
+//                .afterTime(0, outtake.highBasketArm())
+//                .waitSeconds(3)
+//                .afterTime(0, outtake.openClaw())
+//                .afterTime(0, outtake.initArm())
+//                .waitSeconds(3)
 //                .afterTime(0, outtake.slidesSetBottom())
 
-                .build();
+//                .build();
 //        while (!isStopRequested() && !opModeIsActive()) {
 //            String position = detection.locationOfProp();
 //            telemetry.addData("Position during Init", position);
