@@ -65,11 +65,11 @@ public final class MecanumDrive {
         // drive model parameters
         public double inPerTick = 0.0005281188056;
         public double lateralInPerTick = inPerTick;
-        public double trackWidthTicks = 20194.52867538534;
+        public double trackWidthTicks = 18776.038099276877;
 
         // feedforward parameters (in tick units)
         public double kS = 1.3145111374509515;
-        public double kV = 0.00009523986295937124;
+        public double kV = 0.00009822946277733231;
         public double kA = 0.00001;
 
         // path profile parameters (in inches)
@@ -83,8 +83,8 @@ public final class MecanumDrive {
 
         // path controller gains
         public double axialGain = 0.0;
-        public double lateralGain = 0.1;
-        public double headingGain = 5; // shared with turn
+        public double lateralGain = 0.75;
+        public double headingGain = 8; // shared with turn
 
         public double axialVelGain = 0.0;
         public double lateralVelGain = 0.0;
@@ -237,7 +237,7 @@ public final class MecanumDrive {
 
         voltageSensor = hardwareMap.voltageSensor.iterator().next();
 
-        localizer = new TwoDeadWheelLocalizer(hardwareMap, lazyImu.get(), PARAMS.inPerTick);
+        localizer = new ThreeDeadWheelLocalizer(hardwareMap, PARAMS.inPerTick);
 
         FlightRecorder.write("MECANUM_PARAMS", PARAMS);
     }
