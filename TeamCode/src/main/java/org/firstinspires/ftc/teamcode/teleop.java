@@ -1,9 +1,5 @@
 package org.firstinspires.ftc.teamcode;
 
-import com.acmerobotics.roadrunner.Pose2d;
-import com.acmerobotics.roadrunner.PoseVelocity2d;
-import com.acmerobotics.roadrunner.Vector2d;
-import com.acmerobotics.roadrunner.ftc.FeedforwardFactory;
 import com.arcrobotics.ftclib.controller.PIDController;
 import com.arcrobotics.ftclib.hardware.SimpleServo;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -29,7 +25,7 @@ public class teleop extends OpMode {
     SimpleServo rightArm;
     SimpleServo wrist;
 
-    MecanumDrive drive;
+
 
     DcMotorEx intakeMotor;
     DcMotorEx bottomSlide;
@@ -67,7 +63,7 @@ public class teleop extends OpMode {
     @Override
     public void init() {
 
-        drive = new MecanumDrive(hardwareMap, new Pose2d(0, 0, 0));
+
 
         //colorSensor = hardwareMap.get(ColorSensor.class, "Color Sensor");
         colorRangeSensor = hardwareMap.get(ColorRangeSensor.class, "Color Sensor");
@@ -119,13 +115,7 @@ public class teleop extends OpMode {
 //        telemetry.addData("SAMPLE COLOR:", sampleColor);
 //        telemetry.addData("slide position:", topSlide.getCurrentPosition());
 
-        drive.setDrivePowers(new PoseVelocity2d(
-                new Vector2d(
-                        -gamepad1.left_stick_y,
-                        gamepad1.left_stick_x
-                ),
-                -gamepad1.right_stick_x
-        ));
+        //drivetrain stuff here
 
         if (currState == RobotState.DRIVING && gamepad2.triangle) {
             if (gamepad1.left_bumper)
