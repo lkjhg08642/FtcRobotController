@@ -72,7 +72,7 @@ public class protoypeTests extends OpMode {
     public void loop() {
 //        intakeExtension.turnToAngle(angle);
 //        leftMotor.setPower(gamepad1.right_stick_y * 0.7);
-//        rightMotor.setPower(gamepad1.right_stick_y * 0.7);
+        rightMotor.setPower(gamepad1.right_stick_y * 0.7);
 //        colorSensor.enableLed(false);
 //        leftArm.turnToAngle(angle);
 //        rightArm.turnToAngle(angle);
@@ -138,11 +138,11 @@ public class protoypeTests extends OpMode {
 //        telemetry.addData("SAMPLE COLOR:", sampleColor);
 
         //double distance = ((ultra.getVoltage() / (3.3 / 1024) * 6) - 300) / 10;
-        telemetry.addData("ticks of slides:", leftMotor.getCurrentPosition());
+        //telemetry.addData("ticks of slides:", leftMotor.getCurrentPosition());
 //        telemetry.addData("intakeExtension angle", intakeExtension.getAngle());
 //        telemetry.addData("arm angle", leftArm.getAngle());
 //        telemetry.addData("wrist angle", wrist.getAngle());
-        telemetry.addData("joystick power:", gamepad1.right_stick_y);
+        //telemetry.addData("joystick power:", gamepad1.right_stick_y);
         telemetry.update();
     }
 
