@@ -45,8 +45,16 @@ public class BackAndForth extends LinearOpMode {
         waitForStart();
 
         while (opModeIsActive() && !isStopRequested()) {
+            double[] voltages = drive.getMotorVoltage();
+            String[] motors = {"leftFront", "leftRear", "rightRear", "rightFront"};
+            int i = 0;
+            for (String motor: motors) {
+                telemetry.addData(motor + " Power", voltages[i]);
+                i++;
+            }
             drive.followTrajectory(trajectoryForward);
             drive.followTrajectory(trajectoryBackward);
+            telemetry.update();
         }
     }
 }
