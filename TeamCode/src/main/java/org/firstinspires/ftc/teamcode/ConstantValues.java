@@ -21,7 +21,7 @@ public class ConstantValues {
     public static final int OUTTAKE_LOW_BASKET = 115; //angle
     public static final int OUTTAKE_FIRST_SPECIMIN = 0; //angle
     public static final int WRIST_ANGLE_INIT = 15; //angle
-    public static final int WRIST_ANGLE_STRAIGHT = 350; //angle
+    public static final int WRIST_ANGLE_STRAIGHT = 295; //angle
     public static final int CLAW_OPEN = 6; //angle
     public static final int CLAW_CLOSED = 16; //angle
     public static final int BOTTOM_POS = 2; //ticks
@@ -29,12 +29,12 @@ public class ConstantValues {
     public static final int HIGH_BASKET_POS = 1865; //ticks
     public static final int LOW_BASKET_POS = 850; //ticks
     public static final int UP_HANG_POS = 405; //ticks
-    public static final int LOW_HANG_POS = 50; //ticks
+    public static final int LOW_HANG_POS = 25; //ticks
     public static final int ARM_SLIDE_HEIGHT_THRESHOLD = 200; //ticks
 
     //Timers
     public static final double TIME_INTAKE_OUT = 0.5; //seconds
-    public static final double TIME_CLAW_CLOSE = 0.25; //seconds
+    public static final double TIME_CLAW_CLOSE = 0.5; //seconds
     public static final double TIME_OUTTAKE_FOLD = 1; //seconds
 
     public static final double P = 0.005, I = 0.0, D = 0.0;
