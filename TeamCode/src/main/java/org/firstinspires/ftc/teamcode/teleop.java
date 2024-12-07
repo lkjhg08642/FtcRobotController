@@ -24,9 +24,10 @@ public class teleop extends OpMode {
     SimpleServo leftArm;
     SimpleServo rightArm;
     SimpleServo wrist;
-
-
-
+    DcMotor topLeftMotor;
+    DcMotor bottomLeftMotor;
+    DcMotor topRightMotor;
+    DcMotor bottomRightMotor;
     DcMotorEx intakeMotor;
     DcMotorEx bottomSlide;
     DcMotorEx topSlide;
@@ -63,10 +64,21 @@ public class teleop extends OpMode {
     @Override
     public void init() {
 
+        topLeftMotor = hardwareMap.dcMotor.get("frontLeft");
+        bottomLeftMotor = hardwareMap.dcMotor.get("bottomLeft");
+        topRightMotor = hardwareMap.dcMotor.get("frontRight");
+        bottomRightMotor = hardwareMap.dcMotor.get("bottomRight");
+
+        topLeftMotor.setDirection(DcMotorEx.Direction.REVERSE);
+        bottomLeftMotor.setDirection(DcMotorEx.Direction.REVERSE);
+
+        DcMotor[] motors = {topLeftMotor, bottomLeftMotor, topRightMotor, bottomRightMotor};
+        for (DcMotor motor : motors)
+            motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
 
         //colorSensor = hardwareMap.get(ColorSensor.class, "Color Sensor");
-        colorRangeSensor = hardwareMap.get(ColorRangeSensor.class, "Color Sensor");
+        colorRangeSensor = hardwareMap.get(ColorRangeSensor.class, "ColorSensor");
 
         intakeMotor = hardwareMap.get(DcMotorEx.class, "intakeMotor");
         bottomSlide = hardwareMap.get(DcMotorEx.class, "bottomSlideMotor");
@@ -116,6 +128,10 @@ public class teleop extends OpMode {
 //        telemetry.addData("slide position:", topSlide.getCurrentPosition());
 
         //drivetrain stuff here
+        topLeftMotor.setPower(-gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x);
+        bottomLeftMotor.setPower(-gamepad1.right_stick_y - gamepad1.right_stick_x - gamepad1.left_stick_x);
+        topRightMotor.setPower(-gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x);
+        bottomRightMotor.setPower(-gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x);
 
         if (currState == RobotState.DRIVING && gamepad2.triangle) {
             if (gamepad1.left_bumper)
@@ -124,14 +140,14 @@ public class teleop extends OpMode {
                 targetPos = ConstantValues.LOW_HANG_POS;
         }
 
-        if (currState != RobotState.INTAKE_OUT_DOWN && currState != RobotState.INTAKE_OUT_UP)
+        if (currState != RobotState.INTAKE_OUT_DOWN && currState != RobotState.INTAKE_OUT_UP) {
             moveSlides();
             if (!gamepad2.square) {
                 intakeAngle.turnToAngle(ConstantValues.INTAKE_ANGLE_UP);
             } else {
                 intakeAngle.turnToAngle(ConstantValues.INTAKE_ANGLE_DOWN);
             }
-
+        }
         intakeMotor.setPower(gamepad2.right_stick_y);
 
         switch (currState) {
