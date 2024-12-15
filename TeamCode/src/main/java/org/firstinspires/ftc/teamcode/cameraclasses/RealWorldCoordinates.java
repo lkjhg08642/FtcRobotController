@@ -23,7 +23,6 @@ public class RealWorldCoordinates {
 
         // Intrinsic matrix
         cameraMatrix = getCameraMatrix();
-        distCoeffs = new MatOfDouble(0.120988, -0.253336, 0, 0, 0.102445);
 
         fx = cameraMatrix.get(0, 0)[0];
         fy = cameraMatrix.get(1, 1)[0];
@@ -32,11 +31,6 @@ public class RealWorldCoordinates {
     }
 
     public double[] convertToRealWorldCoordinates(double x, double y, double depth) {
-
-//        MatOfPoint2f undistortedPoints = (MatOfPoint2f) undistortPoints(new Point(x, y));
-//        Point undistorted = undistortedPoints.toArray()[0];
-//        x = undistorted.x;
-//        y = undistorted.y;
 
         double wallX = depth * Math.atan((x - cx) / fx);
         double wallY = depth * Math.atan((y - cy) / fy);
@@ -61,11 +55,5 @@ public class RealWorldCoordinates {
         cameraMatrix.put(2, 2, 1.0);      // Last element in the matrix
 
         return cameraMatrix;
-    }
-
-    public Mat undistortPoints(Point distortedPoints) {
-        MatOfPoint2f undistortedPoints = new MatOfPoint2f();
-        Calib3d.undistortPoints(new MatOfPoint2f(distortedPoints), undistortedPoints, cameraMatrix, distCoeffs);
-        return undistortedPoints;
     }
 }
