@@ -6,11 +6,17 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.ColorRangeSensor;
 import com.qualcomm.robotcore.hardware.ColorSensor;
-import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DistanceSensor;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.teamcode.cameraclasses.SampleDetector;
+
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Queue;
 
 
 @TeleOp(name = "Prototype")
@@ -31,29 +37,33 @@ public class protoypeTests extends OpMode {
     WebcamName webcam;
     cameraNav camera;
 
+    Queue<Double> distanceMeasurements;
+    ElapsedTime distanceTimer = new ElapsedTime();
+
     AnalogInput ultra;
 
     @Override
     public void init() {
         // Init'
-        leftMotor = hardwareMap.get(DcMotorEx.class, "topSlideMotor");
-        rightMotor = hardwareMap.get(DcMotorEx.class, "bottomSlideMotor");
-
-        leftArm = new SimpleServo(hardwareMap, "leftArm", 0, 355);
-        rightArm = new SimpleServo(hardwareMap, "rightArm", 0, 355);
-
-        //rightMotor.setDirection(DcMotor.Direction.REVERSE);
-        leftMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        leftMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+//        leftMotor = hardwareMap.get(DcMotorEx.class, "topSlideMotor");
+//        rightMotor = hardwareMap.get(DcMotorEx.class, "bottomSlideMotor");
+//
+//        leftArm = new SimpleServo(hardwareMap, "leftArm", 0, 355);
+//        rightArm = new SimpleServo(hardwareMap, "rightArm", 0, 355);
+//
+//        //rightMotor.setDirection(DcMotor.Direction.REVERSE);
+//        leftMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+//        leftMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 //        leftMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 //        rightMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 //        leftMotor.getZeroPowerBehavior();
 
-        //webcam = hardwareMap.get(WebcamName.class, "Webcam 1");
-        //camera = new cameraNav(webcam, true);
+        webcam = hardwareMap.get(WebcamName.class, "Webcam 1");
+        camera = new cameraNav(webcam, true);
 
         // ultra = hardwareMap.analogInput.get("ultrasonic");
-        //distance = hardwareMap.get(DistanceSensor.class, "distance");
+        distance = hardwareMap.get(DistanceSensor.class, "distance");
+        distanceMeasurements = new LinkedList<>();
 
         //colorSensor = hardwareMap.get(ColorSensor.class, "Color Sensor");
         //colorRangeSensor = hardwareMap.get(ColorRangeSensor.class, "Color Sensor");
@@ -70,40 +80,28 @@ public class protoypeTests extends OpMode {
 
     @Override
     public void loop() {
-//        intakeExtension.turnToAngle(angle);
-//        leftMotor.setPower(gamepad1.right_stick_y * 0.7);
-        rightMotor.setPower(gamepad1.right_stick_y * 0.7);
-//        colorSensor.enableLed(false);
-//        leftArm.turnToAngle(angle);
-//        rightArm.turnToAngle(angle);
-//        if (gamepad1.dpad_up) angle += 1;
-//        if (gamepad1.dpad_down) angle -= 1;
-//
-//        if (gamepad1.triangle) wristangle += 1;
-//        if (gamepad1.cross) wristangle -= 1;
-//
-//        wrist.turnToAngle(wristangle);
 
-//        List<SampleDetector.AnalyzedStone> detectedSamples = camera.getDetectedSamples();
-//        telemetry.addLine("samples start");
-//        for (SampleDetector.AnalyzedStone sample : detectedSamples)
-//            telemetry.addLine(sample.toString());
+        double currentDistance = distance.getDistance(DistanceUnit.INCH);
 
-        // wow change led color on gamepad (test)
-        /*if (detectedSamples.size() > 0)
-            switch (detectedSamples.get(0).color) {
-                case "Blue":
-                    gamepad1.setLedColor(0, 0, 255, -1);
-                    break;
-                case "Red":
-                    gamepad1.setLedColor(255, 0, 0, -1);
-                    break;
-                case "Yellow":
-                    gamepad1.setLedColor(255, 255, 0, -1);
-                    break;
-            }*/
-//        else
-//            gamepad1.setLedColor(255, 255, 255, 5000);
+        // Add the current measurement to the queue
+        if (distanceTimer.milliseconds() > 50) {
+            distanceMeasurements.add(currentDistance);
+            distanceTimer.reset();
+        }
+
+        // Remove the oldest measurement if the queue exceeds the limit
+        if (distanceMeasurements.size() > 5) {
+            distanceMeasurements.poll();
+        }
+
+        // Calculate the average distance
+        double averageDistance = calculateAverage(distanceMeasurements);
+
+        // Display the distance and average on telemetry
+        //telemetry.addData("Current Distance (cm)", currentDistance);
+        //telemetry.addData("Average Distance (cm)", averageDistance);
+
+        //telemetry.addLine(String.format("Distance: %.2f", distance.getDistance(DistanceUnit.INCH)));
 
 //        telemetry.addLine("Samples finish");
 //        List<AprilTagDetection> detectedTags = camera.getftcPoseX();
@@ -113,37 +111,20 @@ public class protoypeTests extends OpMode {
 //            telemetry.addLine(line);
 //        }
 
-//        telemetry.addData("Claw Pos:", outtakeClaw.getPosition());
+        List<double[]> detectedSamples = camera.getRealWorldSampleLocations(averageDistance);
+        telemetry.addLine("samples start");
+        for (double[] coords : detectedSamples)
+            telemetry.addLine(String.format("x: %.2f, y: %.2f, z: %.2f", coords[0], coords[1], coords[2]));
 
-        // color sensor ---
-//        telemetry.addData("rgb value: ", colorSensor.red() + " " +colorSensor.green() +  " "+ colorSensor.blue());
-//
-//        int[] sampleRGB = {colorSensor.red(),colorSensor.green(), colorSensor.blue()};
-//        SampleColor sampleColor = SampleColor.NONE;
-//        // Color detection of sample
-//        if (sampleRGB[0] > 30 && sampleRGB[1] > 35) {
-//            sampleColor = SampleColor.YELLOW;
-//            gamepad1.setLedColor(200, 150, 0, -1);
-//        } else if (sampleRGB[0] > 30 && sampleRGB[1] < 35) {
-//            sampleColor = SampleColor.RED;
-//            gamepad1.setLedColor(150, 0, 0, -1);
-//        } else if (sampleRGB[1] > 20) {
-//            sampleColor = SampleColor.BLUE;
-//            gamepad1.setLedColor(0, 0, 150, -1);
-//        } else {
-//            sampleColor = SampleColor.NONE;
-//            gamepad1.setLedColor(255, 255, 255, -1);
-//        }
-//
-//        telemetry.addData("SAMPLE COLOR:", sampleColor);
-
-        //double distance = ((ultra.getVoltage() / (3.3 / 1024) * 6) - 300) / 10;
-        //telemetry.addData("ticks of slides:", leftMotor.getCurrentPosition());
-//        telemetry.addData("intakeExtension angle", intakeExtension.getAngle());
-//        telemetry.addData("arm angle", leftArm.getAngle());
-//        telemetry.addData("wrist angle", wrist.getAngle());
-        //telemetry.addData("joystick power:", gamepad1.right_stick_y);
         telemetry.update();
+    }
+
+    private double calculateAverage(Queue<Double> measurements) {
+        double sum = 0;
+        for (double measurement : measurements) {
+            sum += measurement;
+        }
+        return measurements.isEmpty() ? 0 : sum / measurements.size();
     }
 
 }

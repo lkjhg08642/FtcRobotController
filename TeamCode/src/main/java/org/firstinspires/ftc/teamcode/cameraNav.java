@@ -13,17 +13,20 @@ import org.firstinspires.ftc.robotcore.external.matrices.VectorF;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Quaternion;
+import org.firstinspires.ftc.teamcode.cameraclasses.RealWorldCoordinates;
+import org.firstinspires.ftc.teamcode.cameraclasses.SampleDetector;
 import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
-import org.firstinspires.ftc.vision.apriltag.AprilTagGameDatabase;
 import org.firstinspires.ftc.vision.apriltag.AprilTagLibrary;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Disabled
 public class cameraNav extends LinearOpMode {
     private final boolean USE_WEBCAM = true;  // true for webcam, false for phone camera
+    private RealWorldCoordinates converter;
     private SampleDetector detector;
     private AprilTagProcessor aprilTag;
     private VisionPortal visionPortal;
@@ -35,6 +38,7 @@ public class cameraNav extends LinearOpMode {
 
     public cameraNav(WebcamName webcam, boolean useDetector){
         initCamera(webcam, useDetector);
+        converter = new RealWorldCoordinates();
     }
 
     private void initAprilTag() {
@@ -45,7 +49,7 @@ public class cameraNav extends LinearOpMode {
                 .setDrawTagOutline(true)
                 .setTagFamily(AprilTagProcessor.TagFamily.TAG_36h11)
                 .setOutputUnits(DistanceUnit.INCH, AngleUnit.DEGREES)
-                .setLensIntrinsics(814.854, 814.854, 330.682, 231.162)
+                .setLensIntrinsics(626.909f, 626.909f, 426.007, 236.834)
                 .build();
     }
 
@@ -78,6 +82,15 @@ public class cameraNav extends LinearOpMode {
         List<SampleDetector.AnalyzedStone> detectedSamples = detector.getClientStoneList();
         return detectedSamples;
         
+    }
+
+    public List<double[]> getRealWorldSampleLocations(double depth) {
+        List<double[]> actualCoords = new ArrayList<double[]>();
+        List<SampleDetector.AnalyzedStone> samples = getDetectedSamples();
+        for (SampleDetector.AnalyzedStone sample : samples) {
+            actualCoords.add(converter.convertToRealWorldCoordinates(sample.getX(), sample.getY(), depth));
+        }
+        return actualCoords;
     }
 
     public boolean canSeeAprilTag(int id) {

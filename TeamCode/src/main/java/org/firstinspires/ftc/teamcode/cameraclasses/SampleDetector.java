@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.cameraclasses;
 
 import android.graphics.Canvas;
 
@@ -240,6 +240,14 @@ public class SampleDetector implements VisionProcessor {
         String color;
         int x;
         int y;
+
+        public int getX() {
+            return x;
+        }
+
+        public int getY() {
+            return y;
+        }
 
         @Override
         public String toString() {
