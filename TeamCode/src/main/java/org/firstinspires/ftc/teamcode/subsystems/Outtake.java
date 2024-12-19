@@ -7,7 +7,6 @@ import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.acmerobotics.roadrunner.Action;
 import com.arcrobotics.ftclib.controller.PIDController;
 import com.arcrobotics.ftclib.hardware.SimpleServo;
-import com.arcrobotics.ftclib.hardware.motors.Motor;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -96,8 +95,8 @@ public class Outtake {
     public class specimenArm implements Action {
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-            rightArm.turnToAngle(ConstantValues.OUTTAKE_FIRST_SPECIMIN);
-            leftArm.turnToAngle(ConstantValues.OUTTAKE_FIRST_SPECIMIN);
+            rightArm.turnToAngle(ConstantValues.OUTTAKE_SPECIMEN);
+            leftArm.turnToAngle(ConstantValues.OUTTAKE_SPECIMEN);
             return false;
         }
     }
@@ -164,7 +163,7 @@ public class Outtake {
 
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-            targetPos = ConstantValues.FIRST_SPECIMIN_POS;
+            targetPos = ConstantValues.SECOND_SPECIMIN_POS;
             return false;
         }
     }

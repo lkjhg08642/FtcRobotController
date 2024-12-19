@@ -5,9 +5,9 @@ import com.arcrobotics.ftclib.hardware.SimpleServo;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.ColorRangeSensor;
-import com.qualcomm.robotcore.hardware.ColorSensor;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
@@ -17,6 +17,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 public class teleop extends OpMode {
 
     ColorRangeSensor colorRangeSensor;
+    VoltageSensor batteryVoltage;
 
     SimpleServo intakeAngle;
     SimpleServo claw;
@@ -24,6 +25,8 @@ public class teleop extends OpMode {
     SimpleServo leftArm;
     SimpleServo rightArm;
     SimpleServo wrist;
+    SimpleServo rightHook;
+    SimpleServo leftHook;
     DcMotor topLeftMotor;
     DcMotor bottomLeftMotor;
     DcMotor topRightMotor;
@@ -42,6 +45,7 @@ public class teleop extends OpMode {
     int targetPos = 0;
     double currentPos;
     double powerOutput;
+    double currentBatteryVoltage;
     boolean isHigh = false;
 
     enum SampleColor {
@@ -82,6 +86,8 @@ public class teleop extends OpMode {
         //colorSensor = hardwareMap.get(ColorSensor.class, "Color Sensor");
         colorRangeSensor = hardwareMap.get(ColorRangeSensor.class, "ColorSensor");
 
+        batteryVoltage = hardwareMap.voltageSensor.iterator().next();
+
         intakeMotor = hardwareMap.get(DcMotorEx.class, "intakeMotor");
         bottomSlide = hardwareMap.get(DcMotorEx.class, "bottomSlideMotor");
         topSlide = hardwareMap.get(DcMotorEx.class, "topSlideMotor");
@@ -102,6 +108,8 @@ public class teleop extends OpMode {
         intakeExtension = new SimpleServo(hardwareMap, "intakeExtension", 20, 355);
         leftArm = new SimpleServo(hardwareMap, "leftArm", 0, 355);
         rightArm = new SimpleServo(hardwareMap, "rightArm", 0, 355);
+        rightHook = new SimpleServo(hardwareMap, "rightHook", 0, 355);
+        leftHook = new SimpleServo(hardwareMap, "leftHook", 0, 355);
 
         intakeAngle.setInverted(true);
         intakeAngle.turnToAngle(ConstantValues.INTAKE_ANGLE_UP);
@@ -113,8 +121,14 @@ public class teleop extends OpMode {
         leftArm.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT);
         rightArm.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT);
 
+        leftHook.setInverted(true);
+        leftHook.turnToAngle(0);
+        rightHook.turnToAngle(0);
+
         wrist.setInverted(true);
         wrist.turnToAngle(ConstantValues.WRIST_ANGLE_INIT);
+
+        currentBatteryVoltage = batteryVoltage.getVoltage();
 
         timer.reset();
     }
@@ -131,7 +145,7 @@ public class teleop extends OpMode {
 
         //drivetrain stuff here
         if (gamepad1.left_bumper){
-            mult = 0.5;
+            mult = ConstantValues.SLOWMODE;
         }else {
             mult = 1;
         }
@@ -147,14 +161,13 @@ public class teleop extends OpMode {
                 targetPos = ConstantValues.LOW_HANG_POS;
         }
 
-        if (currState != RobotState.INTAKE_OUT_DOWN && currState != RobotState.INTAKE_OUT_UP) {
-            moveSlides();
-            if (!gamepad2.square) {
-                intakeAngle.turnToAngle(ConstantValues.INTAKE_ANGLE_UP);
-            } else {
-                intakeAngle.turnToAngle(ConstantValues.INTAKE_ANGLE_DOWN);
-            }
+        moveSlides();
+        if (!gamepad2.square) {
+            intakeAngle.turnToAngle(ConstantValues.INTAKE_ANGLE_UP);
+        } else {
+            intakeAngle.turnToAngle(ConstantValues.INTAKE_ANGLE_DOWN);
         }
+
         intakeMotor.setPower(gamepad2.right_stick_y);
 
         switch (currState) {
@@ -171,9 +184,6 @@ public class teleop extends OpMode {
                 break;
 
             case INTAKE_OUT_DOWN:
-                if (timer.seconds() >= ConstantValues.TIME_INTAKE_OUT) {
-                    intakeAngle.turnToAngle(ConstantValues.INTAKE_ANGLE_DOWN);
-                }
                 if (!gamepad2.dpad_down) {
                     intakeAngle.turnToAngle(ConstantValues.INTAKE_ANGLE_UP);
                     currState = RobotState.INTAKE_OUT_UP;
@@ -197,17 +207,24 @@ public class teleop extends OpMode {
                     if (isHigh)
                         targetPos = ConstantValues.HIGH_BASKET_POS;
                     else
-                        targetPos = ConstantValues.LOW_BASKET_POS;
+                        targetPos = ConstantValues.BOTTOM_POS;
                     timer.reset();
                     currState = RobotState.ARMS_OUT_CLAW_CLOSED;
                 }
                 break;
 
             case ARMS_OUT_CLAW_CLOSED:
-                if (currentPos >= ConstantValues.ARM_SLIDE_HEIGHT_THRESHOLD) {
-                    if (isHigh) turnArm(ConstantValues.OUTTAKE_HIGH_BASKET);
-                    else turnArm(ConstantValues.OUTTAKE_LOW_BASKET);
+                if (isHigh) {
+                    if (currentPos >= ConstantValues.ARM_SLIDE_HEIGHT_THRESHOLD) {
+                        turnArm(ConstantValues.OUTTAKE_HIGH_BASKET);
+                        wrist.turnToAngle(ConstantValues.WRIST_ANGLE_DEPOSIT);
+                        currState = RobotState.DEPOSIT;
+                    }
+                }
+                else {
+                    turnArm(ConstantValues.OUTTAKE_SPECIMEN);
                     wrist.turnToAngle(ConstantValues.WRIST_ANGLE_STRAIGHT);
+                    claw.turnToAngle(ConstantValues.CLAW_SPECIMEN);
                     currState = RobotState.DEPOSIT;
                 }
                 break;
@@ -224,19 +241,30 @@ public class teleop extends OpMode {
                     claw.turnToAngle(ConstantValues.CLAW_CLOSED);
                 }
 
-                if (gamepad2.touchpad) {
+                if (gamepad2.right_bumper) {
                     targetPos = ConstantValues.BOTTOM_POS;
-                } else if (gamepad2.share) {
-                    targetPos = ConstantValues.HIGH_BASKET_POS;
+                    wrist.turnToAngle(ConstantValues.WRIST_ANGLE_STRAIGHT);
+                    turnArm(ConstantValues.OUTTAKE_SPECIMEN);
+                    claw.turnToAngle(ConstantValues.CLAW_SPECIMEN);
                 } else if (gamepad2.options) {
-                    targetPos = ConstantValues.LOW_BASKET_POS;
+                    targetPos = ConstantValues.SECOND_SPECIMIN_POS;
+                    wrist.turnToAngle(ConstantValues.WRIST_ANGLE_STRAIGHT);
+                    turnArm(ConstantValues.OUTTAKE_SPECIMEN + 40);
+                    //claw.turnToAngle(ConstantValues.CLAW_SPECIMEN);
+                } else if (gamepad2.touchpad) {
+                    targetPos = ConstantValues.SECOND_SPECIMIN_POS - 100;
+                    turnArm(ConstantValues.OUTTAKE_SPECIMEN);
+                } else if (gamepad2.left_bumper) {
+                        targetPos = ConstantValues.HIGH_BASKET_POS;
+                        wrist.turnToAngle(ConstantValues.WRIST_ANGLE_DEPOSIT);
+                        turnArm(ConstantValues.OUTTAKE_HIGH_BASKET);
                 }
                 break;
 
             case OUTTAKE_DOWN:
                 if (timer.seconds() > ConstantValues.TIME_CLAW_CLOSE) {
-                    turnArm(ConstantValues.OUTTAKE_ANGLE_INIT);
                     wrist.turnToAngle(ConstantValues.WRIST_ANGLE_INIT);
+                    turnArm(ConstantValues.OUTTAKE_ANGLE_INIT);
                     timer.reset();
                     currState = RobotState.SLIDES_DOWN;
                 }
@@ -265,10 +293,12 @@ public class teleop extends OpMode {
     public void moveSlides() {
         currentPos = topSlide.getCurrentPosition();
         if (Math.abs(currentPos - targetPos) > 5) {
+            currentBatteryVoltage = batteryVoltage.getVoltage();
+            double voltageScale = ConstantValues.BASE_BATTERY_POWER / currentBatteryVoltage;
             powerOutput = slidePID.calculate(currentPos, targetPos);
             powerOutput = Math.max(-1, Math.min(1, powerOutput));
-            topSlide.setPower(powerOutput);
-            bottomSlide.setPower(powerOutput);
+            topSlide.setPower(powerOutput * voltageScale);
+            bottomSlide.setPower(powerOutput * voltageScale);
         }
     }
 
