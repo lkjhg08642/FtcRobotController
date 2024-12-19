@@ -82,8 +82,8 @@ public final class MecanumDrive {
         public double maxAngAccel = Math.PI;
 
         // path controller gains
-        public double axialGain = 0.0;
-        public double lateralGain = 0.75;
+        public double axialGain = 2;
+        public double lateralGain = 2.25;
         public double headingGain = 8; // shared with turn
 
         public double axialVelGain = 0.0;
