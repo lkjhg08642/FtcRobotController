@@ -21,9 +21,9 @@ public final class SplineTest extends LinearOpMode {
                     drive.actionBuilder(beginPose)
                             //.turnTo(Math.toRadians(90))
                             //.lineToY(30)
-                            //.strafeTo(new Vector2d(24, -24))
-                            .setTangent(Math.toRadians(0))
-                            .splineToConstantHeading(new Vector2d(-32, 32), Math.toRadians(90))
+                            .strafeTo(new Vector2d(39, 30))
+//                            .setTangent(Math.toRadians(0))
+//                            .splineToConstantHeading(new Vector2d(-32, 32), Math.toRadians(90))
                             .build());
             sleep(5000);
         }
