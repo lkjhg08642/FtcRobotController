@@ -32,6 +32,7 @@ public final class ManualFeedbackTuner extends LinearOpMode {
                 if (gamepad1.circle)
                     Actions.runBlocking(
                         drive.actionBuilder(new Pose2d(0, 0, 0))
+                                //.setTangent(Math.toRadians(90))
                                 .lineToX(DISTANCE)
                                 .lineToX(0)
                                 .build());
