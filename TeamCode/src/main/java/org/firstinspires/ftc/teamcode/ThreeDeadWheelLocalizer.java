@@ -21,9 +21,15 @@ import org.firstinspires.ftc.teamcode.messages.ThreeDeadWheelInputsMessage;
 public final class ThreeDeadWheelLocalizer implements Localizer {
     public static class Params {
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
         public double par0YTicks = 9066.581052323545; // y position of the first parallel encoder (in tick units)
         public double par1YTicks = -9732.626761028674; // y position of the second parallel encoder (in tick units)
         public double perpXTicks = -2445.463127679936; //-1747.3696179319008 x position of the perpendicular encoder (in tick units)
+=======
+        public double par0YTicks = -9989.272563803735; // y position of the first parallel encoder (in tick units)
+        public double par1YTicks = 8850.647670730268; // y position of the second parallel encoder (in tick units)
+        public double perpXTicks = 2656.7128966781506; //-1747.3696179319008 x position of the perpendicular encoder (in tick units)
+>>>>>>> Stashed changes
 =======
         public double par0YTicks = -9989.272563803735; // y position of the first parallel encoder (in tick units)
         public double par1YTicks = 8850.647670730268; // y position of the second parallel encoder (in tick units)
@@ -45,12 +51,21 @@ public final class ThreeDeadWheelLocalizer implements Localizer {
         //   the encoders should be plugged into the slot matching the named motor
         //   see https://ftc-docs.firstinspires.org/en/latest/hardware_and_software_configuration/configuring/index.html
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
         par0 = new OverflowEncoder(new RawEncoder(hardwareMap.get(DcMotorEx.class, "frontLeft")));
         par1 = new OverflowEncoder(new RawEncoder(hardwareMap.get(DcMotorEx.class, "frontRight")));
         perp = new OverflowEncoder(new RawEncoder(hardwareMap.get(DcMotorEx.class, "bottomLeft")));
 
         // TODO: reverse encoder directions if needed
         par1.setDirection(DcMotorSimple.Direction.REVERSE);
+=======
+        par0 = new OverflowEncoder(new RawEncoder(hardwareMap.get(DcMotorEx.class, "frontRight")));
+        par1 = new OverflowEncoder(new RawEncoder(hardwareMap.get(DcMotorEx.class, "frontLeft")));
+        perp = new OverflowEncoder(new RawEncoder(hardwareMap.get(DcMotorEx.class, "bottomLeft")));
+
+        // TODO: reverse encoder directions if needed
+        par0.setDirection(DcMotorSimple.Direction.REVERSE);
+>>>>>>> Stashed changes
 =======
         par0 = new OverflowEncoder(new RawEncoder(hardwareMap.get(DcMotorEx.class, "frontRight")));
         par1 = new OverflowEncoder(new RawEncoder(hardwareMap.get(DcMotorEx.class, "frontLeft")));
