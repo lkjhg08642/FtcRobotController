@@ -65,19 +65,11 @@ public final class MecanumDrive {
         // drive model parameters
         public double inPerTick = 0.0005281188056;
 <<<<<<< Updated upstream
-<<<<<<< Updated upstream
         public double lateralInPerTick = 0.0003834384105620354;
         public double trackWidthTicks = 19188.622339356065;
 
         // feedforward parameters (in tick units)
         public double kS = 0.920145111374509515;
-=======
-        public double lateralInPerTick = 0.000385375267320164;
-        public double trackWidthTicks = 19060.198219217902;
-
-        // feedforward parameters (in tick units)
-        public double kS = 0.9365355202854655;
->>>>>>> Stashed changes
 =======
         public double lateralInPerTick = 0.000385375267320164;
         public double trackWidthTicks = 19060.198219217902;

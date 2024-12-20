@@ -29,9 +29,6 @@ public final class SplineTest extends LinearOpMode {
                             //.strafeTo(new Vector2d(24, -24))
 //                            .setTangent(Math.toRadians(0))
                             .strafeTo(new Vector2d(30, 30))
-<<<<<<< Updated upstream
->>>>>>> Stashed changes
-=======
 >>>>>>> Stashed changes
                             .build());
             sleep(5000);
