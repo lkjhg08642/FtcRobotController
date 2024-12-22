@@ -16,7 +16,7 @@ public class ConstantValues {
     public static double COLOR_LOW_BLUE_THRESHOLD = 20;
 
     //OUTTAKE
-    public static int OUTTAKE_ANGLE_INIT = 277; //angle        MAKE THIS ANGLE BIGGER AGAIN AFTER BLOCKER REPRINT
+    public static int OUTTAKE_ANGLE_INIT = 2796; //angle        MAKE THIS ANGLE BIGGER AGAIN AFTER BLOCKER REPRINT
     public static int OUTTAKE_HIGH_BASKET = 88; //old angle: 118 angle
     public static int OUTTAKE_LOW_BASKET = 115; //angle
     public static int OUTTAKE_SPECIMEN = 0; //angle
