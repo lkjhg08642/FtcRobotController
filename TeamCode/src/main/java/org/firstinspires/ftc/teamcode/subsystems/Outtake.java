@@ -54,10 +54,13 @@ public class Outtake {
         claw.setInverted(true);
         wrist.setInverted(true);
 
-        rightArm.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT);
-        leftArm.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT);
+        leftArm.setInverted(true);
+        rightArm.setInverted(true);
 
-        claw.turnToAngle(ConstantValues.CLAW_OPEN);
+//        rightArm.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT);
+//        leftArm.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT);
+
+        claw.turnToAngle(ConstantValues.CLAW_CLOSED);
         wrist.turnToAngle(ConstantValues.WRIST_ANGLE_INIT);
     }
 

@@ -118,6 +118,8 @@ public class teleop extends OpMode {
         intakeExtension.setInverted(true);
         intakeExtension.turnToAngle(ConstantValues.EXTENDED_ANGLE_INIT);
 
+        leftArm.setInverted(true);
+        rightArm.setInverted(true);
         leftArm.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT);
         rightArm.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT);
 
@@ -149,10 +151,10 @@ public class teleop extends OpMode {
         }else {
             mult = 1;
         }
-        topLeftMotor.setPower((gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x)*mult);
-        bottomLeftMotor.setPower((gamepad1.right_stick_y - gamepad1.right_stick_x - gamepad1.left_stick_x)*mult);
-        topRightMotor.setPower((gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x)*mult);
-        bottomRightMotor.setPower((gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x)*mult);
+        topLeftMotor.setPower((gamepad1.right_stick_y - gamepad1.right_stick_x - gamepad1.left_stick_x)*mult);
+        bottomLeftMotor.setPower((gamepad1.right_stick_y + gamepad1.right_stick_x - gamepad1.left_stick_x)*mult);
+        topRightMotor.setPower((gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x)*mult);
+        bottomRightMotor.setPower((gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x)*mult);
 
         if (currState == RobotState.DRIVING && gamepad2.triangle) {
             if (gamepad1.left_bumper)
@@ -167,33 +169,39 @@ public class teleop extends OpMode {
         } else {
             intakeAngle.turnToAngle(ConstantValues.INTAKE_ANGLE_DOWN);
         }
+        if (gamepad2.left_trigger > 0) {
+            intakeExtension.turnToAngle(ConstantValues.EXTENDED_ANGLE);
+        } else {
+            intakeExtension.turnToAngle(ConstantValues.EXTENDED_ANGLE_INIT);
+        }
 
         intakeMotor.setPower(gamepad2.right_stick_y);
 
         switch (currState) {
             case DRIVING:
                 //default driving states
-                if (gamepad2.dpad_down) {
+                /*if (gamepad2.dpad_down) {
                     intakeExtension.turnToAngle(ConstantValues.EXTENDED_ANGLE);
                     timer.reset();
                     currState = RobotState.INTAKE_OUT_DOWN;
-                } else if (gamepad2.left_bumper || gamepad2.right_bumper) {
+                } else */
+                if (gamepad2.left_bumper || gamepad2.right_bumper) {
                     isHigh = gamepad2.left_bumper;
                     currState = RobotState.ARMS_DOWN_CLAW_OPEN;
-                    }
-                break;
-
-            case INTAKE_OUT_DOWN:
-                if (!gamepad2.dpad_down) {
-                    intakeAngle.turnToAngle(ConstantValues.INTAKE_ANGLE_UP);
-                    currState = RobotState.INTAKE_OUT_UP;
                 }
                 break;
 
-            case INTAKE_OUT_UP:
-                intakeExtension.turnToAngle(ConstantValues.EXTENDED_ANGLE_INIT);
-                currState = RobotState.DRIVING;
-                break;
+//            case INTAKE_OUT_DOWN:
+//                if (!gamepad2.dpad_down) {
+//                    intakeAngle.turnToAngle(ConstantValues.INTAKE_ANGLE_UP);
+//                    currState = RobotState.INTAKE_OUT_UP;
+//                }
+//                break;
+//
+//            case INTAKE_OUT_UP:
+//                intakeExtension.turnToAngle(ConstantValues.EXTENDED_ANGLE_INIT);
+//                currState = RobotState.DRIVING;
+//                break;
 
             case ARMS_DOWN_CLAW_OPEN:
                 claw.turnToAngle(ConstantValues.CLAW_CLOSED);
@@ -248,12 +256,9 @@ public class teleop extends OpMode {
                     claw.turnToAngle(ConstantValues.CLAW_SPECIMEN);
                 } else if (gamepad2.options) {
                     targetPos = ConstantValues.SECOND_SPECIMIN_POS;
-                    wrist.turnToAngle(ConstantValues.WRIST_ANGLE_STRAIGHT);
-                    turnArm(ConstantValues.OUTTAKE_SPECIMEN + 40);
-                    //claw.turnToAngle(ConstantValues.CLAW_SPECIMEN);
-                } else if (gamepad2.touchpad) {
-                    targetPos = ConstantValues.SECOND_SPECIMIN_POS - 100;
+                    wrist.turnToAngle(ConstantValues.WRIST_ANGLE_SPECIMEN);
                     turnArm(ConstantValues.OUTTAKE_SPECIMEN);
+                    //claw.turnToAngle(ConstantValues.CLAW_SPECIMEN);
                 } else if (gamepad2.left_bumper) {
                         targetPos = ConstantValues.HIGH_BASKET_POS;
                         wrist.turnToAngle(ConstantValues.WRIST_ANGLE_DEPOSIT);

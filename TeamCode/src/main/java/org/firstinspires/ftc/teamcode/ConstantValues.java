@@ -16,18 +16,19 @@ public class ConstantValues {
     public static double COLOR_LOW_BLUE_THRESHOLD = 20;
 
     //OUTTAKE
-    public static int OUTTAKE_ANGLE_INIT = 2796; //angle        MAKE THIS ANGLE BIGGER AGAIN AFTER BLOCKER REPRINT
+    public static int OUTTAKE_ANGLE_INIT = 279; //angle        MAKE THIS ANGLE BIGGER AGAIN AFTER BLOCKER REPRINT
     public static int OUTTAKE_HIGH_BASKET = 88; //old angle: 118 angle
     public static int OUTTAKE_LOW_BASKET = 115; //angle
     public static int OUTTAKE_SPECIMEN = 0; //angle
     public static int WRIST_ANGLE_INIT = 15; //angle
     public static int WRIST_ANGLE_DEPOSIT = 295; //angle
+    public static int WRIST_ANGLE_SPECIMEN = 240; //angle
     public static int WRIST_ANGLE_STRAIGHT = 340; //angle
     public static int CLAW_OPEN = 6; //angle
     public static int CLAW_SPECIMEN = 0;
     public static int CLAW_CLOSED = 19; //angle
     public static int BOTTOM_POS = 2; //ticks
-    public static int SECOND_SPECIMIN_POS = 840; //ticks
+    public static int SECOND_SPECIMIN_POS = 685; //ticks
     public static int HIGH_BASKET_POS = 1835; //ticks
     public static int LOW_BASKET_POS = 850; //ticks
     public static int UP_HANG_POS = 405; //ticks
