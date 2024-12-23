@@ -20,11 +20,11 @@ public class blueSample extends LinearOpMode {
     public static double robotWidth = 6.875;
     public static double robotHeight = 6.78125;
     public static double[] startingPos = {0 + robotWidth, 72 - robotHeight};
-    public static double[] preloadPos = {3.25 + robotWidth, 29.875 + robotHeight};
-    public static double[] firstSamplePos = {47.125, 40.21875};
-    public static double[] secondSamplePos = {57 - robotWidth, 67.25 - robotHeight};
-    public static double[] thirdSamplePos = {};
-    public static double[] depositPos = {72 - 18, 72 - 10};
+    public static double[] preloadPos = {3.25 + robotWidth, 35.65625};
+    public static double[] firstSamplePos = {46.125, 44.21875};
+    public static double[] secondSamplePos = {56.125, 44.21875};
+    public static double[] thirdSamplePos = {59.125, 41.71875};
+    public static double[] depositPos = {72 - 20, 72 - 12};
 
 
 
@@ -35,21 +35,53 @@ public class blueSample extends LinearOpMode {
         Outtake outtake = new Outtake(hardwareMap);
 
         Action trajectory = drive.actionBuilder(new Pose2d(startingPos[0], startingPos[1], Math.toRadians(90)))
+                //Preload
+                .afterTime(0, new ParallelAction(outtake.slidesSetSpecimen(), outtake.specimenArm()))
+                .waitSeconds(0.35)
                 .strafeTo(new Vector2d(preloadPos[0], preloadPos[1]))
+                .afterTime(0, outtake.openClaw())
+                .waitSeconds(0.1)
+                //First Specimen
                 .lineToY(preloadPos[1] + 5)
+                .afterTime(0, new ParallelAction(outtake.initWrist(), outtake.initArm(), outtake.slidesSetBottom()))
                 .splineTo(new Vector2d(firstSamplePos[0], firstSamplePos[1]), Math.toRadians(270))
+                .afterTime(0, new ParallelAction(intake.lowerIntake(), intake.intakeSample()))
+                .lineToY(firstSamplePos[1] - 7)
+                .afterTime(0.75, intake.raiseIntake())
                 .setReversed(true)
                 .splineTo(new Vector2d(depositPos[0], depositPos[1]), Math.toRadians(45))
-                //Add displacement to move arms
+                .afterTime(0, new ParallelAction(outtake.closeClaw(), intake.stopIntake()))
+                .afterTime(0.4, new ParallelAction(outtake.slidesSetTop(), outtake.highBasketArm(), outtake.depositWrist()))
+                .afterTime(1.45, outtake.openClaw())
+                .waitSeconds(2)
+                .afterTime(0, new ParallelAction(outtake.slidesSetBottom(), outtake.initArm(), outtake.initWrist()))
+                //Second Specimen
+                .strafeToLinearHeading(new Vector2d(secondSamplePos[0], secondSamplePos[1]), Math.toRadians(270))
+                .afterTime(0, new ParallelAction(intake.lowerIntake(), intake.intakeSample()))
+                .lineToY(firstSamplePos[1] - 8)
+                .afterTime(0.75, intake.raiseIntake())
+                .setReversed(true)
+                .splineTo(new Vector2d(depositPos[0], depositPos[1]), Math.toRadians(45))
+                .afterTime(0, new ParallelAction(outtake.closeClaw(), intake.stopIntake()))
+                .afterTime(0.4, new ParallelAction(outtake.slidesSetTop(), outtake.highBasketArm(), outtake.depositWrist()))
+                .afterTime(1.45, outtake.openClaw())
+                .waitSeconds(2)
+                .afterTime(0, new ParallelAction(outtake.slidesSetBottom(), outtake.initArm(), outtake.initWrist()))
+                //Third Sample
+                .strafeToLinearHeading(new Vector2d(thirdSamplePos[0], thirdSamplePos[1]), Math.toRadians(300))
+                .afterTime(0, new ParallelAction(intake.extendIntake(), intake.lowerIntake(), intake.intakeSample()))
+                .waitSeconds(1)
+                .afterTime(0,  new ParallelAction(intake.retractIntake(), intake.raiseIntake()))
+                .waitSeconds(1)
+                .setReversed(true)
+                .splineTo(new Vector2d(depositPos[0], depositPos[1]), Math.toRadians(45))
+                .afterTime(0, new ParallelAction(outtake.closeClaw(), intake.stopIntake()))
+                .afterTime(0.4, new ParallelAction(outtake.slidesSetTop(), outtake.highBasketArm(), outtake.depositWrist()))
+                .afterTime(1.45, outtake.openClaw())
+                .waitSeconds(2)
+                .afterTime(0, new ParallelAction(outtake.slidesSetBottom(), outtake.initArm(), outtake.initWrist()))
                 .build();
 
-        Action getFirstSpecimen = drive.actionBuilder(drive.pose)
-                .splineTo(new Vector2d(firstSamplePos[0], firstSamplePos[1]), Math.toRadians(45))
-//                .setTangent(Math.toRadians(90))
-//                .splineTo(new Vector2d(depositPos[0], depositPos[1]), Math.toRadians(270))
-                .build();
-
-//        SequentialAction trajectories = new SequentialAction(depositPreload, getFirstSpecimen);
         waitForStart();
 
         if (opModeIsActive()) {

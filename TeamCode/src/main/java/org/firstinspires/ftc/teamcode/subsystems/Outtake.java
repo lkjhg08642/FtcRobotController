@@ -48,7 +48,7 @@ public class Outtake {
         rightArm = new SimpleServo(hardwareMap, "rightArm", 0, 355);
         leftArm = new SimpleServo(hardwareMap, "leftArm", 0, 355);
 
-        claw = new SimpleServo(hardwareMap, "claw", 0, 355);
+        claw = new SimpleServo(hardwareMap, "claw", 0, 100);
         wrist = new SimpleServo(hardwareMap, "wrist", 0, 355);
 
         claw.setInverted(true);
@@ -61,7 +61,7 @@ public class Outtake {
 //        leftArm.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT);
 
         claw.turnToAngle(ConstantValues.CLAW_CLOSED);
-        wrist.turnToAngle(ConstantValues.WRIST_ANGLE_INIT);
+        wrist.turnToAngle(ConstantValues.WRIST_ANGLE_SPECIMEN);
     }
 
     public class openClaw implements Action {

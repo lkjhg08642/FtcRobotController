@@ -20,6 +20,7 @@ public class Intake {
         intakeExtension = new SimpleServo(hardwareMap, "intakeExtension", 20, 355);
         intakeMotor = new Motor(hardwareMap, "intakeMotor");
 
+        intakeAngle.setInverted(true);
         intakeAngle.turnToAngle(ConstantValues.INTAKE_ANGLE_UP);
         intakeExtension.setInverted(true);
         intakeExtension.setPosition(ConstantValues.EXTENDED_ANGLE_INIT);
@@ -30,7 +31,7 @@ public class Intake {
     public class raiseIntake implements Action {
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-            intakeExtension.turnToAngle(ConstantValues.EXTENDED_ANGLE);
+            intakeAngle.turnToAngle(ConstantValues.INTAKE_ANGLE_UP);
             return false;
         }
     }
@@ -38,7 +39,7 @@ public class Intake {
     public class lowerIntake implements Action {
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-            intakeExtension.turnToAngle(ConstantValues.INTAKE_ANGLE_DOWN);
+            intakeAngle.turnToAngle(ConstantValues.INTAKE_ANGLE_DOWN);
             return false;
         }
     }
@@ -53,7 +54,7 @@ public class Intake {
     public class retractIntake implements Action {
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-            intakeExtension.turnToAngle(ConstantValues.INTAKE_ANGLE_DOWN);
+            intakeExtension.turnToAngle(ConstantValues.EXTENDED_ANGLE_INIT);
             return false;
         }
     }
@@ -61,7 +62,15 @@ public class Intake {
     public class intakeSample implements Action {
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-            intakeMotor.set(ConstantValues.INTAKE_POWER);
+            intakeMotor.set(-ConstantValues.INTAKE_POWER);
+            return false;
+        }
+    }
+
+    public class stopIntake implements Action {
+        @Override
+        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+            intakeMotor.set(0);
             return false;
         }
     }
@@ -69,7 +78,7 @@ public class Intake {
     public class outtakeSample implements Action {
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-            intakeMotor.set(-1);
+            intakeMotor.set(ConstantValues.INTAKE_POWER);
             return false;
         }
     }
@@ -79,4 +88,5 @@ public class Intake {
     public Action extendIntake() {return new extendIntake();}
     public Action retractIntake() {return new retractIntake();}
     public Action intakeSample() {return new intakeSample();}
+    public Action stopIntake() {return new stopIntake();}
 }
