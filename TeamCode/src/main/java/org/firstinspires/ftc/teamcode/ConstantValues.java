@@ -22,7 +22,7 @@ public class ConstantValues {
     public static int OUTTAKE_SPECIMEN = 0; //angle
     public static int WRIST_ANGLE_INIT = 15; //angle
     public static int WRIST_ANGLE_DEPOSIT = 295; //angle
-    public static int WRIST_ANGLE_SPECIMEN = 240; //angle
+    public static int WRIST_ANGLE_SPECIMEN = 245; //angle
     public static int WRIST_ANGLE_STRAIGHT = 340; //angle
     public static int CLAW_OPEN = 6; //angle
     public static int CLAW_SPECIMEN = 0;

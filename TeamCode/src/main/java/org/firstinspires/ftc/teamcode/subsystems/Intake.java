@@ -25,6 +25,7 @@ public class Intake {
         intakeExtension.setInverted(true);
         intakeExtension.setPosition(ConstantValues.EXTENDED_ANGLE_INIT);
 
+        intakeMotor.setZeroPowerBehavior(Motor.ZeroPowerBehavior.FLOAT);
         intakeMotor.setRunMode(Motor.RunMode.RawPower);
     }
 

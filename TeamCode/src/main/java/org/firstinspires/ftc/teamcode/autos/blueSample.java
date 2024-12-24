@@ -22,9 +22,9 @@ public class blueSample extends LinearOpMode {
     public static double[] startingPos = {0 + robotWidth, 72 - robotHeight};
     public static double[] preloadPos = {3.25 + robotWidth, 35.65625};
     public static double[] firstSamplePos = {46.125, 44.21875};
-    public static double[] secondSamplePos = {56.125, 44.21875};
-    public static double[] thirdSamplePos = {59.125, 41.71875};
-    public static double[] depositPos = {72 - 20, 72 - 12};
+    public static double[] secondSamplePos = {54.525, 44.21875};
+    public static double[] thirdSamplePos = {51.125, 43.71875};
+    public static double[] depositPos = {50.75, 58.75};
 
 
 
@@ -51,7 +51,8 @@ public class blueSample extends LinearOpMode {
                 .setReversed(true)
                 .splineTo(new Vector2d(depositPos[0], depositPos[1]), Math.toRadians(45))
                 .afterTime(0, new ParallelAction(outtake.closeClaw(), intake.stopIntake()))
-                .afterTime(0.4, new ParallelAction(outtake.slidesSetTop(), outtake.highBasketArm(), outtake.depositWrist()))
+                .afterTime(0.4, outtake.slidesSetTop())
+                .afterTime(0.5, new ParallelAction(outtake.highBasketArm(), outtake.depositWrist()))
                 .afterTime(1.45, outtake.openClaw())
                 .waitSeconds(2)
                 .afterTime(0, new ParallelAction(outtake.slidesSetBottom(), outtake.initArm(), outtake.initWrist()))
@@ -63,12 +64,13 @@ public class blueSample extends LinearOpMode {
                 .setReversed(true)
                 .splineTo(new Vector2d(depositPos[0], depositPos[1]), Math.toRadians(45))
                 .afterTime(0, new ParallelAction(outtake.closeClaw(), intake.stopIntake()))
-                .afterTime(0.4, new ParallelAction(outtake.slidesSetTop(), outtake.highBasketArm(), outtake.depositWrist()))
+                .afterTime(0.4, outtake.slidesSetTop())
+                .afterTime(0.5, new ParallelAction(outtake.highBasketArm(), outtake.depositWrist()))
                 .afterTime(1.45, outtake.openClaw())
                 .waitSeconds(2)
                 .afterTime(0, new ParallelAction(outtake.slidesSetBottom(), outtake.initArm(), outtake.initWrist()))
                 //Third Sample
-                .strafeToLinearHeading(new Vector2d(thirdSamplePos[0], thirdSamplePos[1]), Math.toRadians(300))
+                .strafeToLinearHeading(new Vector2d(thirdSamplePos[0], thirdSamplePos[1]), Math.toRadians(315))
                 .afterTime(0, new ParallelAction(intake.extendIntake(), intake.lowerIntake(), intake.intakeSample()))
                 .waitSeconds(1)
                 .afterTime(0,  new ParallelAction(intake.retractIntake(), intake.raiseIntake()))
@@ -76,7 +78,8 @@ public class blueSample extends LinearOpMode {
                 .setReversed(true)
                 .splineTo(new Vector2d(depositPos[0], depositPos[1]), Math.toRadians(45))
                 .afterTime(0, new ParallelAction(outtake.closeClaw(), intake.stopIntake()))
-                .afterTime(0.4, new ParallelAction(outtake.slidesSetTop(), outtake.highBasketArm(), outtake.depositWrist()))
+                .afterTime(0.4, outtake.slidesSetTop())
+                .afterTime(0.5, new ParallelAction(outtake.highBasketArm(), outtake.depositWrist()))
                 .afterTime(1.45, outtake.openClaw())
                 .waitSeconds(2)
                 .afterTime(0, new ParallelAction(outtake.slidesSetBottom(), outtake.initArm(), outtake.initWrist()))
