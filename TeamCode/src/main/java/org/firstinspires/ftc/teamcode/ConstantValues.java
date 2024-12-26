@@ -27,13 +27,13 @@ public class ConstantValues {
     public static int CLAW_OPEN = 6; //angle
     public static int CLAW_SPECIMEN = 0;
     public static int CLAW_CLOSED = 19; //angle
-    public static int BOTTOM_POS = 2; //ticks
-    public static int SECOND_SPECIMIN_POS = 685; //ticks
-    public static int HIGH_BASKET_POS = 1835; //ticks
-    public static int LOW_BASKET_POS = 850; //ticks
-    public static int UP_HANG_POS = 405; //ticks
+    public static int BOTTOM_POS = 3; //ticks
+    public static int SECOND_SPECIMIN_POS = 910; //ticks
+    public static int HIGH_BASKET_POS = 2435; //ticks
+    public static int LOW_BASKET_POS = 1125; //ticks
+    public static int UP_HANG_POS = 535; //ticks
     public static int LOW_HANG_POS = 0; //ticks
-    public static int ARM_SLIDE_HEIGHT_THRESHOLD = 230; //ticks
+    public static int ARM_SLIDE_HEIGHT_THRESHOLD = 305; //ticks
 
     //DT
     public static double SLOWMODE = 0.5;
