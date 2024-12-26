@@ -17,7 +17,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Outtake;
 @Config
 @Autonomous(name="blueSample", group="autos")
 public class blueSample extends LinearOpMode {
-    public static double robotWidth = 6.875;
+    public static double robotWidth = 8.125;
     public static double robotHeight = 6.78125;
     public static double[] startingPos = {0 + robotWidth, 72 - robotHeight};
     public static double[] preloadPos = {3.25 + robotWidth, 35.65625};
