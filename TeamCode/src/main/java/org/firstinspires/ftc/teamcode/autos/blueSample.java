@@ -24,7 +24,7 @@ public class blueSample extends LinearOpMode {
     public static double[] firstSamplePos = {46.125, 44.21875};
     public static double[] secondSamplePos = {54.525, 44.21875};
     public static double[] thirdSamplePos = {51.125, 43.71875};
-    public static double[] depositPos = {50.75, 58.75};
+    public static double[] depositPos = {51.25, 59.25};
 
 
 

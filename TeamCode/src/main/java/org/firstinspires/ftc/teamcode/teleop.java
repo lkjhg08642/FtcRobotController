@@ -55,8 +55,6 @@ public class teleop extends OpMode {
 
     public enum RobotState {
         DRIVING,
-        INTAKE_OUT_UP,
-        INTAKE_OUT_DOWN,
         ARMS_DOWN_CLAW_OPEN,
         ARMS_DOWN_CLAW_CLOSED,
         ARMS_OUT_CLAW_CLOSED,
@@ -75,8 +73,8 @@ public class teleop extends OpMode {
         topRightMotor = hardwareMap.dcMotor.get("frontRight");
         bottomRightMotor = hardwareMap.dcMotor.get("bottomRight");
 
-        topLeftMotor.setDirection(DcMotorEx.Direction.REVERSE);
-        bottomLeftMotor.setDirection(DcMotorEx.Direction.REVERSE);
+//        topLeftMotor.setDirection(DcMotorEx.Direction.REVERSE);
+//        bottomLeftMotor.setDirection(DcMotorEx.Direction.REVERSE);
 
         DcMotor[] motors = {topLeftMotor, bottomLeftMotor, topRightMotor, bottomRightMotor};
         for (DcMotor motor : motors)
@@ -93,8 +91,9 @@ public class teleop extends OpMode {
         topSlide = hardwareMap.get(DcMotorEx.class, "topSlideMotor");
 
         topSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        bottomSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 
-        bottomSlide.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        bottomSlide.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         topSlide.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         bottomSlide.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -140,10 +139,10 @@ public class teleop extends OpMode {
         loopTime.reset();
         telemetry.addData("Slide Power:", powerOutput);
 //        telemetry.addData("Current State:", currState);
-        telemetry.addData("Loop Time:", loopTime.milliseconds());
+//        telemetry.addData("Loop Time:", loopTime.milliseconds());
 //        telemetry.addData("arm angle:", leftArm.getAngle());
 //        telemetry.addData("SAMPLE COLOR:", sampleColor);
-//        telemetry.addData("slide position:", topSlide.getCurrentPosition());
+        telemetry.addData("slide position:", topSlide.getCurrentPosition());
 
         //drivetrain stuff here
         if (gamepad1.left_bumper){
@@ -296,7 +295,7 @@ public class teleop extends OpMode {
     }
 
     public void moveSlides() {
-        currentPos = topSlide.getCurrentPosition();
+        currentPos = (topSlide.getCurrentPosition() + bottomSlide.getCurrentPosition()) / 2.0;
         if (Math.abs(currentPos - targetPos) > 5) {
             currentBatteryVoltage = batteryVoltage.getVoltage();
             double voltageScale = ConstantValues.BASE_BATTERY_POWER / currentBatteryVoltage;

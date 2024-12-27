@@ -9,7 +9,7 @@ public class ConstantValues {
     public static int INTAKE_ANGLE_UP = 160; //angle
     public static int EXTENDED_ANGLE_INIT = 355; //angle
     public static int EXTENDED_ANGLE = 285; //angle
-    public static double INTAKE_POWER = 0.7; //power
+    public static double INTAKE_POWER = 1; //power
     public static double COLOR_SENSOR_DISTANCE = 3;
     public static double COLOR_RED_THRESHOLD = 30;
     public static double COLOR_HIGH_BLUE_THRESHOLD = 35;
@@ -29,7 +29,7 @@ public class ConstantValues {
     public static int CLAW_CLOSED = 19; //angle
     public static int BOTTOM_POS = 3; //ticks
     public static int SECOND_SPECIMIN_POS = 910; //ticks
-    public static int HIGH_BASKET_POS = 2435; //ticks
+    public static int HIGH_BASKET_POS = 2635; //ticks
     public static int LOW_BASKET_POS = 1125; //ticks
     public static int UP_HANG_POS = 535; //ticks
     public static int LOW_HANG_POS = 0; //ticks

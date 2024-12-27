@@ -15,12 +15,12 @@ import org.firstinspires.ftc.teamcode.ConstantValues;
 
 public class Outtake {
 
-    private PIDController pidController;
+    private final PIDController pidController;
     private int targetPos;
     private int currentPos;
 
-    private DcMotorEx bottomSlideMotor;
-    private DcMotorEx topSlideMotor;
+    private final DcMotorEx bottomSlideMotor;
+    private final DcMotorEx topSlideMotor;
 
     SimpleServo leftArm;
     SimpleServo rightArm;
@@ -33,8 +33,9 @@ public class Outtake {
         topSlideMotor = hardwareMap.get(DcMotorEx.class, "topSlideMotor");
 
         topSlideMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        bottomSlideMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 
-        bottomSlideMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        bottomSlideMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         topSlideMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         bottomSlideMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -43,7 +44,7 @@ public class Outtake {
         pidController = new PIDController(ConstantValues.P, ConstantValues.I, ConstantValues.D);
 
         targetPos = ConstantValues.BOTTOM_POS;
-        currentPos = topSlideMotor.getCurrentPosition();
+        currentPos = (topSlideMotor.getCurrentPosition() + bottomSlideMotor.getCurrentPosition()) / 2;
 
         rightArm = new SimpleServo(hardwareMap, "rightArm", 0, 355);
         leftArm = new SimpleServo(hardwareMap, "leftArm", 0, 355);
@@ -133,7 +134,7 @@ public class Outtake {
 
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-            currentPos = topSlideMotor.getCurrentPosition();
+            currentPos = (topSlideMotor.getCurrentPosition() + bottomSlideMotor.getCurrentPosition()) / 2;
             double powerOutput = pidController.calculate(currentPos, targetPos);
             powerOutput = Math.max(-1, Math.min(1, powerOutput));
             topSlideMotor.setPower(powerOutput);

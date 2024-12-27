@@ -11,8 +11,8 @@ public class FTCLibDualMotorPIDTuning extends LinearOpMode {
     private DcMotorEx topSlide, bottomSlide; // Two identical motors
     private PIDController pidController;
 
-    private double targetPosition = 0; // Target position in encoder ticks
-    private double p = 0.005, i = 0.0, d = 0.0; // Initial PID coefficients
+    private double targetPosition = 1000; // Target position in encoder ticks
+    private double p = 0.0005, i = 0.0, d = 0.0; // Initial PID coefficients
 
     @Override
     public void runOpMode() {
@@ -22,8 +22,9 @@ public class FTCLibDualMotorPIDTuning extends LinearOpMode {
 
         // Reset and configure encoders
         bottomSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        topSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 
-        topSlide.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        topSlide.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         bottomSlide.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER); // Right motor does not use its encoder directly
 
         topSlide.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -44,21 +45,21 @@ public class FTCLibDualMotorPIDTuning extends LinearOpMode {
         while (opModeIsActive()) {
             // Adjust PID coefficients with gamepad input
             if (gamepad1.dpad_up) {
-                p += 0.00001;
+                p += 0.0001;
                 pidController.setP(p);
                 sleep(200); // Prevent rapid adjustments
             } else if (gamepad1.dpad_down) {
-                p -= 0.00001;
+                p -= 0.0001;
                 pidController.setP(p);
                 sleep(200);
             }
 
             if (gamepad1.dpad_left) {
-                d -= 0.00001;
+                d -= 0.0001;
                 pidController.setD(d);
                 sleep(200);
             } else if (gamepad1.dpad_right) {
-                d += 0.00001;
+                d += 0.0001;
                 pidController.setD(d);
                 sleep(200);
             }
@@ -73,7 +74,7 @@ public class FTCLibDualMotorPIDTuning extends LinearOpMode {
             }
 
             // Get current position of the primary motor (left motor)
-            double currentPosition = topSlide.getCurrentPosition();
+            double currentPosition = (double) (topSlide.getCurrentPosition() + bottomSlide.getCurrentPosition()) / 2.0;
 
             // Calculate the PID output
             double powerOutput = pidController.calculate(currentPosition, targetPosition);
@@ -83,7 +84,7 @@ public class FTCLibDualMotorPIDTuning extends LinearOpMode {
 
             // Apply power to both motors
             topSlide.setPower(powerOutput);
-            bottomSlide.setPower(powerOutput); // Mirrors the left motor
+            bottomSlide.setPower(powerOutput);
 
             // Telemetry for debugging and tuning
             telemetry.addData("P Coefficient", p);
