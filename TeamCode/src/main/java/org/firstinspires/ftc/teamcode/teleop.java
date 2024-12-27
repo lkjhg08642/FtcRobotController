@@ -83,6 +83,7 @@ public class teleop extends OpMode {
 
         //colorSensor = hardwareMap.get(ColorSensor.class, "Color Sensor");
         colorRangeSensor = hardwareMap.get(ColorRangeSensor.class, "ColorSensor");
+        colorRangeSensor.enableLed(true);
 
         batteryVoltage = hardwareMap.voltageSensor.iterator().next();
 
@@ -137,11 +138,12 @@ public class teleop extends OpMode {
     @Override
     public void loop() {
         loopTime.reset();
-        telemetry.addData("Slide Power:", powerOutput);
+//        telemetry.addData("Slide Power:", powerOutput);
 //        telemetry.addData("Current State:", currState);
 //        telemetry.addData("Loop Time:", loopTime.milliseconds());
 //        telemetry.addData("arm angle:", leftArm.getAngle());
-//        telemetry.addData("SAMPLE COLOR:", sampleColor);
+        telemetry.addData("SAMPLE COLOR:", sampleColor);
+        telemetry.addData("Sample Distance:", colorRangeSensor.getDistance(DistanceUnit.CM));
         telemetry.addData("slide position:", topSlide.getCurrentPosition());
 
         //drivetrain stuff here
@@ -319,10 +321,10 @@ public class teleop extends OpMode {
             } else if (sampleRGB[1] > ConstantValues.COLOR_LOW_BLUE_THRESHOLD) {
                 sampleColor = SampleColor.BLUE;
                 gamepad1.setLedColor(0, 0, 150, -1);
-            } else {
-                sampleColor = SampleColor.NONE;
-                gamepad1.setLedColor(255, 255, 255, -1);
             }
+        } else {
+            sampleColor = SampleColor.NONE;
+            gamepad1.setLedColor(255, 255, 255, -1);
         }
     }
 

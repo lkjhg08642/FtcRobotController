@@ -6,6 +6,7 @@ import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.acmerobotics.roadrunner.Action;
 import com.arcrobotics.ftclib.hardware.SimpleServo;
 import com.arcrobotics.ftclib.hardware.motors.Motor;
+import com.qualcomm.robotcore.hardware.ColorRangeSensor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.teamcode.ConstantValues;
 
@@ -14,11 +15,14 @@ public class Intake {
     private SimpleServo intakeAngle;
     private SimpleServo intakeExtension;
     private Motor intakeMotor;
+    private ColorRangeSensor sampleDetector;
 
     public Intake(HardwareMap hardwareMap) {
         intakeAngle = new SimpleServo(hardwareMap, "intakeAngle", 0, 355);
         intakeExtension = new SimpleServo(hardwareMap, "intakeExtension", 20, 355);
         intakeMotor = new Motor(hardwareMap, "intakeMotor");
+
+        sampleDetector = hardwareMap.get(ColorRangeSensor.class, "ColorSensor");
 
         intakeAngle.setInverted(true);
         intakeAngle.turnToAngle(ConstantValues.INTAKE_ANGLE_UP);
