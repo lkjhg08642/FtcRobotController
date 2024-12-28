@@ -9,7 +9,7 @@ public class ConstantValues {
     public static int INTAKE_ANGLE_UP = 160; //angle
     public static int EXTENDED_ANGLE_INIT = 355; //angle
     public static int EXTENDED_ANGLE = 285; //angle
-    public static double INTAKE_POWER = 1; //power
+    public static double INTAKE_POWER = 0.8; //power
     public static double COLOR_SENSOR_DISTANCE = 10; //MM
     public static double COLOR_RED_THRESHOLD = 30;
     public static double COLOR_HIGH_BLUE_THRESHOLD = 35;
@@ -19,7 +19,7 @@ public class ConstantValues {
     public static int OUTTAKE_ANGLE_INIT = 279; //angle        MAKE THIS ANGLE BIGGER AGAIN AFTER BLOCKER REPRINT
     public static int OUTTAKE_HIGH_BASKET = 88; //old angle: 118 angle
     public static int OUTTAKE_LOW_BASKET = 115; //angle
-    public static int OUTTAKE_SPECIMEN = 5; //angle
+    public static int OUTTAKE_SPECIMEN = 4; //angle
     public static int WRIST_ANGLE_INIT = 15; //angle
     public static int WRIST_ANGLE_DEPOSIT = 295; //angle
     public static int WRIST_ANGLE_SPECIMEN = 245; //angle
