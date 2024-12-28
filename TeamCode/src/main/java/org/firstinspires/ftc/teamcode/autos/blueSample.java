@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.autos;
 
+import android.content.SharedPreferences;
+
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.ParallelAction;
@@ -14,6 +16,10 @@ import org.firstinspires.ftc.teamcode.MecanumDrive;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Outtake;
 
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
+
 @Config
 @Autonomous(name="blueSample", group="autos")
 public class blueSample extends LinearOpMode {
@@ -25,7 +31,6 @@ public class blueSample extends LinearOpMode {
     public static double[] secondSamplePos = {56.525, 48.21875};
     public static double[] thirdSamplePos = {49.125, 39.71875};
     public static double[] depositPos = {51, 59};
-
 
 
     @Override
@@ -80,11 +85,13 @@ public class blueSample extends LinearOpMode {
                 .setReversed(true)
                 .splineTo(new Vector2d(depositPos[0], depositPos[1]), Math.toRadians(45))
                 .afterTime(0, new ParallelAction(outtake.closeClaw(), intake.stopIntake()))
-                .afterTime(0.6, outtake.slidesSetTop())
-                .afterTime(0.7, new ParallelAction(outtake.highBasketArm(), outtake.depositWrist()))
-                .afterTime(1.65, outtake.openClaw())
-                .waitSeconds(2.2)
-                .afterTime(0, new ParallelAction(outtake.slidesSetBottom(), outtake.initArm(), outtake.initWrist()))
+                .afterTime(0.5, outtake.slidesSetTop())
+                .afterTime(0.6, new ParallelAction(outtake.highBasketArm(), outtake.depositWrist()))
+                .waitSeconds(2)
+                .afterTime(0, outtake.openClaw())
+                .afterTime(0.15, new ParallelAction(outtake.slidesSetBottom(), outtake.initArm(), outtake.initWrist()))
+                .waitSeconds(4)
+                .afterTime(0, outtake.stopSlides())
                 .build();
 
         waitForStart();
@@ -93,6 +100,17 @@ public class blueSample extends LinearOpMode {
             Actions.runBlocking(new ParallelAction(
                     trajectory, outtake.updateSlides()
             ));
+            saveRobotPos(drive.pose.position.x, drive.pose.position.y, drive.pose.heading.toDouble());
+            sleep(1000);
         }
+    }
+
+    public void saveRobotPos(double x, double y, double heading) {
+        SharedPreferences prefs = hardwareMap.appContext.getSharedPreferences("Robot_Pos", 0);
+        SharedPreferences.Editor editor = prefs.edit();
+        editor.putFloat("heading", (float) heading);
+        editor.putFloat("x", (float) x);
+        editor.putFloat("y", (float) y);
+        editor.apply();
     }
 }
