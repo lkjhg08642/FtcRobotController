@@ -1,7 +1,11 @@
 package org.firstinspires.ftc.teamcode;
 
+import static org.firstinspires.ftc.teamcode.MecanumDrive.PARAMS;
+
+import com.acmerobotics.roadrunner.ftc.LazyImu;
 import com.arcrobotics.ftclib.controller.PIDController;
 import com.arcrobotics.ftclib.hardware.SimpleServo;
+import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.ColorRangeSensor;
@@ -10,6 +14,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 //TODO: 1.Finish Implementing the different states (remember to time wrist and arm togeether) 2.Add manual controls that are only active in a certain state
@@ -18,6 +23,7 @@ public class teleop extends OpMode {
 
     ColorRangeSensor colorRangeSensor;
     VoltageSensor batteryVoltage;
+    LazyImu imu;
 
     SimpleServo intakeAngle;
     SimpleServo claw;
@@ -84,6 +90,8 @@ public class teleop extends OpMode {
         //colorSensor = hardwareMap.get(ColorSensor.class, "Color Sensor");
         colorRangeSensor = hardwareMap.get(ColorRangeSensor.class, "ColorSensor");
         colorRangeSensor.enableLed(true);
+        imu = new LazyImu(hardwareMap, "imu", new RevHubOrientationOnRobot(
+                PARAMS.logoFacingDirection, PARAMS.usbFacingDirection));
 
         batteryVoltage = hardwareMap.voltageSensor.iterator().next();
 
@@ -141,7 +149,7 @@ public class teleop extends OpMode {
 //        telemetry.addData("Slide Power:", powerOutput);
 //        telemetry.addData("Current State:", currState);
 //        telemetry.addData("Loop Time:", loopTime.milliseconds());
-//        telemetry.addData("arm angle:", leftArm.getAngle());
+        telemetry.addData("robot angle:", imu.get().getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES));
         telemetry.addData("SAMPLE COLOR:", sampleColor);
         telemetry.addData("Sample Distance:", colorRangeSensor.getDistance(DistanceUnit.CM));
         telemetry.addData("slide position:", topSlide.getCurrentPosition());
