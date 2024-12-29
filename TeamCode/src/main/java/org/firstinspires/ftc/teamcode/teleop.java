@@ -185,7 +185,9 @@ public class teleop extends OpMode {
 //        telemetry.addData("Loop Time:", loopTime.milliseconds());
 //        telemetry.addData("arm angle:", leftArm.getAngle());
 //        telemetry.addData("SAMPLE COLOR:", sampleColor);
-//        telemetry.addData("Sample Distance:", colorRangeSensor.getDistance(DistanceUnit.CM));
+        telemetry.addData("Sample Distance (CM):", colorRangeSensor.getDistance(DistanceUnit.CM));
+        telemetry.addData("Sample Distance (MM):", colorRangeSensor.getDistance(DistanceUnit.MM));
+
 //        telemetry.addData("slide position:", topSlide.getCurrentPosition());
 
         //drivetrain stuff here
