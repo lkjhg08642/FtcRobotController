@@ -28,6 +28,8 @@ public class Outtake {
     SimpleServo wrist;
     SimpleServo claw;
 
+    private boolean run = true;
+
     public Outtake(HardwareMap hardwareMap) {
         bottomSlideMotor = hardwareMap.get(DcMotorEx.class, "bottomSlideMotor");
         topSlideMotor = hardwareMap.get(DcMotorEx.class, "topSlideMotor");
@@ -143,7 +145,7 @@ public class Outtake {
             telemetryPacket.put("Slide Height", currentPos);
             FtcDashboard dashboard = FtcDashboard.getInstance();
             dashboard.sendTelemetryPacket(telemetryPacket);
-            return true;
+            return run;
         }
     }
     public class slidesSetBottom implements Action {
@@ -172,6 +174,14 @@ public class Outtake {
         }
     }
 
+    public class stopSlides implements Action {
+        @Override
+        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+            run = false;
+            return false;
+        }
+    }
+
     public Action openClaw() {return new openClaw();}
     public Action closeClaw() {return new closeClaw();}
     public Action initWrist() {return new initWrist();}
@@ -180,6 +190,8 @@ public class Outtake {
     public Action slidesSetBottom() {return new slidesSetBottom();}
     public Action slidesSetTop() {return new slidesSetTop();}
     public Action slidesSetSpecimen() {return new slidesSetSpecimen();}
+
+    public Action stopSlides() {return new stopSlides();}
     public Action highBasketArm() {return new highBasketArm();}
     public Action specimenArm() {return new specimenArm();}
     public Action initArm() {return new initArm();}

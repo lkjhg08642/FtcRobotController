@@ -84,11 +84,11 @@ public class cameraNav extends LinearOpMode {
         
     }
 
-    public List<double[]> getRealWorldSampleLocations(double depth) {
+    public List<double[]> getRealWorldSampleLocations(double depth, double yaw) {
         List<double[]> actualCoords = new ArrayList<double[]>();
         List<SampleDetector.AnalyzedStone> samples = getDetectedSamples();
         for (SampleDetector.AnalyzedStone sample : samples) {
-            actualCoords.add(converter.convertToRealWorldCoordinates(sample.getX(), sample.getY(), depth));
+            actualCoords.add(converter.convertToRealWorldCoordinates(sample.getX(), sample.getY(), depth, yaw));
         }
         return actualCoords;
     }

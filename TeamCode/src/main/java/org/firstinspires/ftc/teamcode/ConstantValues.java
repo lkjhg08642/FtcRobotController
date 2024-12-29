@@ -11,9 +11,9 @@ public class ConstantValues {
     public static int EXTENDED_ANGLE = 285; //angle
     public static double INTAKE_POWER = 0.8; //power
     public static double COLOR_SENSOR_DISTANCE = 10; //CM
-    public static double COLOR_RED_THRESHOLD = 30;
-    public static double COLOR_HIGH_BLUE_THRESHOLD = 35;
-    public static double COLOR_LOW_BLUE_THRESHOLD = 20;
+    public static double COLOR_RED_THRESHOLD_FOR_YELLOW = 800;
+    public static double COLOR_RED_THRESHOLD_FOR_RED = 350;
+
 
     //OUTTAKE
     public static int OUTTAKE_ANGLE_INIT = 281; //angle        MAKE THIS ANGLE BIGGER AGAIN AFTER BLOCKER REPRINT
