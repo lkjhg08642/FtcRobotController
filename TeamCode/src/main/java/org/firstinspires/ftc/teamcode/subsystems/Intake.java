@@ -93,5 +93,6 @@ public class Intake {
     public Action extendIntake() {return new extendIntake();}
     public Action retractIntake() {return new retractIntake();}
     public Action intakeSample() {return new intakeSample();}
+    public Action outtakeSample() {return new outtakeSample();}
     public Action stopIntake() {return new stopIntake();}
 }

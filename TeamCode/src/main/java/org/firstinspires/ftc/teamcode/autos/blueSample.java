@@ -27,7 +27,6 @@ public class blueSample extends LinearOpMode {
     public static double[] depositPos = {51, 59};
 
 
-
     @Override
     public void runOpMode() throws InterruptedException {
         MecanumDrive drive = new MecanumDrive(hardwareMap, new Pose2d(startingPos[0], startingPos[1], Math.toRadians(90)));
