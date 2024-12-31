@@ -7,8 +7,6 @@ import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.SequentialAction;
-import com.acmerobotics.roadrunner.SleepAction;
-import com.acmerobotics.roadrunner.Vector2d;
 import com.acmerobotics.roadrunner.ftc.Actions;
 import com.arcrobotics.ftclib.controller.PIDController;
 import com.arcrobotics.ftclib.hardware.SimpleServo;
@@ -40,7 +38,7 @@ public class teleop extends OpMode {
     VoltageSensor batteryVoltage;
     DistanceSensor distance;
     WebcamName webcam;
-    cameraNav camera;
+    CameraNav camera;
 
     MecanumDrive drive;
 
@@ -100,7 +98,7 @@ public class teleop extends OpMode {
         float[] robotPos = {0, 0, (float) Math.toRadians(90)};//getRobotPos();
         drive = new MecanumDrive(hardwareMap, new Pose2d(robotPos[0], robotPos[1], robotPos[2]));
         webcam = hardwareMap.get(WebcamName.class, "Webcam 2");
-        camera = new cameraNav(webcam, true);
+        camera = new CameraNav(webcam, true);
 
         topLeftMotor = hardwareMap.dcMotor.get("frontLeft");
         bottomLeftMotor = hardwareMap.dcMotor.get("bottomLeft");
@@ -215,13 +213,13 @@ public class teleop extends OpMode {
             if (disFrom90 > disFromNeg90)
                 angle = -90;
             Actions.runBlocking(new SequentialAction(drive.actionBuilder(drive.pose).turnTo(Math.toRadians(angle)).build()));
-            getSpecimenLocations();
-            Actions.runBlocking((new SequentialAction(drive.actionBuilder(drive.pose)
-                                                           .strafeTo(new Vector2d(
-                                                                 drive.pose.position.x + xDistanceToSpecimen,
-                                                                 drive.pose.position.y))
-                                                         .build()
-            )));
+//            getSpecimenLocations();
+//            Actions.runBlocking((new SequentialAction(drive.actionBuilder(drive.pose)
+//                                                           .strafeTo(new Vector2d(
+//                                                                 drive.pose.position.x + xDistanceToSpecimen,
+//                                                                 drive.pose.position.y))
+//                                                         .build()
+//            )));
         }
 
 //        updateActions(packet);
@@ -294,7 +292,7 @@ public class teleop extends OpMode {
                     }
                 }
                 else {
-                    turnArm(ConstantValues.OUTTAKE_SPECIMEN);
+                    turnArm(ConstantValues.OUTTAKE_SPECIMEN_DEPOSIT);
                     wrist.turnToAngle(ConstantValues.WRIST_ANGLE_STRAIGHT);
                     claw.turnToAngle(ConstantValues.CLAW_SPECIMEN);
                     currState = RobotState.DEPOSIT;
@@ -316,12 +314,12 @@ public class teleop extends OpMode {
                 if (gamepad2.right_bumper) {
                     targetPos = ConstantValues.BOTTOM_POS;
                     wrist.turnToAngle(ConstantValues.WRIST_ANGLE_STRAIGHT);
-                    turnArm(ConstantValues.OUTTAKE_SPECIMEN);
+                    turnArm(ConstantValues.OUTTAKE_SPECIMEN_INTAKE);
                     claw.turnToAngle(ConstantValues.CLAW_SPECIMEN);
                 } else if (gamepad2.options) {
                     targetPos = ConstantValues.SECOND_SPECIMIN_POS;
                     wrist.turnToAngle(ConstantValues.WRIST_ANGLE_SPECIMEN);
-                    turnArm(ConstantValues.OUTTAKE_SPECIMEN);
+                    turnArm(ConstantValues.OUTTAKE_SPECIMEN_DEPOSIT);
                     //claw.turnToAngle(ConstantValues.CLAW_SPECIMEN);
                 } else if (gamepad2.left_bumper) {
                         targetPos = ConstantValues.HIGH_BASKET_POS;
@@ -372,23 +370,23 @@ public class teleop extends OpMode {
     }
 
     public void checkForSample() {
-        if (colorRangeSensor.getDistance(DistanceUnit.CM) <= ConstantValues.COLOR_SENSOR_DISTANCE) {
-            int[] sampleRGB = {colorRangeSensor.red(), colorRangeSensor.green(), colorRangeSensor.blue()};
-            // Color detection of sample
-            if (sampleRGB[0] > ConstantValues.COLOR_RED_THRESHOLD && sampleRGB[1] > ConstantValues.COLOR_HIGH_BLUE_THRESHOLD) {
-                sampleColor = SampleColor.YELLOW;
-                gamepad1.setLedColor(200, 150, 0, -1);
-            } else if (sampleRGB[0] > ConstantValues.COLOR_RED_THRESHOLD && sampleRGB[1] < ConstantValues.COLOR_HIGH_BLUE_THRESHOLD) {
-                sampleColor = SampleColor.RED;
-                gamepad1.setLedColor(150, 0, 0, -1);
-            } else if (sampleRGB[1] > ConstantValues.COLOR_LOW_BLUE_THRESHOLD) {
-                sampleColor = SampleColor.BLUE;
-                gamepad1.setLedColor(0, 0, 150, -1);
-            }
-        } else {
-            sampleColor = SampleColor.NONE;
-            gamepad1.setLedColor(255, 255, 255, -1);
-        }
+//        if (colorRangeSensor.getDistance(DistanceUnit.CM) <= ConstantValues.COLOR_SENSOR_DISTANCE) {
+//            int[] sampleRGB = {colorRangeSensor.red(), colorRangeSensor.green(), colorRangeSensor.blue()};
+//            // Color detection of sample
+//            if (sampleRGB[0] > ConstantValues.COLOR_RED_THRESHOLD && sampleRGB[1] > ConstantValues.COLOR_HIGH_BLUE_THRESHOLD) {
+//                sampleColor = SampleColor.YELLOW;
+//                gamepad1.setLedColor(200, 150, 0, -1);
+//            } else if (sampleRGB[0] > ConstantValues.COLOR_RED_THRESHOLD && sampleRGB[1] < ConstantValues.COLOR_HIGH_BLUE_THRESHOLD) {
+//                sampleColor = SampleColor.RED;
+//                gamepad1.setLedColor(150, 0, 0, -1);
+//            } else if (sampleRGB[1] > ConstantValues.COLOR_LOW_BLUE_THRESHOLD) {
+//                sampleColor = SampleColor.BLUE;
+//                gamepad1.setLedColor(0, 0, 150, -1);
+//            }
+//        } else {
+//            sampleColor = SampleColor.NONE;
+//            gamepad1.setLedColor(255, 255, 255, -1);
+//        }
     }
 
     public void updateActions(TelemetryPacket packet) {
@@ -445,7 +443,7 @@ public class teleop extends OpMode {
 
         // Process detected samples
         for (double[] coords : detectedSamples) {
-            telemetry.addLine(String.format("Sample at (%f, %f)", coords[0], coords[2]));
+            telemetry.addLine(String.format("Sample at (%f, %f, %f)", coords[0], coords[1], coords[2]));
         }
 
         if (!detectedSamples.isEmpty()) {

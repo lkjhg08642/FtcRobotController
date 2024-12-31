@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.autos;
 
+import android.content.SharedPreferences;
+
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.ParallelAction;
@@ -8,98 +10,231 @@ import com.acmerobotics.roadrunner.Vector2d;
 import com.acmerobotics.roadrunner.ftc.Actions;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.hardware.DistanceSensor;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.MecanumDrive;
+import org.firstinspires.ftc.teamcode.CameraNav;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Outtake;
+
+import java.util.ArrayList;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Queue;
 
 @Config
 @Autonomous(name="blueSpecimen", group="autos")
 public class blueSpecimen extends LinearOpMode {
+
+    Queue<Double> distanceMeasurements;
+    DistanceSensor distance;
+    CameraNav camera;
     public static double robotWidth = 8.125;
     public static double robotHeight = 6.78125;
     public static double[] startingPos = {0 - robotWidth, 72 - robotHeight};
-    public static double[] preloadPos = {-17 + robotWidth, 35.65625};
-    public static double[] firstSamplePos1 = {-32, 35.65625};
-    public static double[] firstSamplePos2 = {-40, 15};
-    public static double[] secondSamplePos = {-54, 15};
-    public static double[] thirdSamplePos = {49.125, 39.71875};
-    public static double[] depositPos = {51, 59};
-    
+    public static double[] preloadPos = {-2 - robotWidth, 35.65625};
+    public static double[] firstSamplePos = {-34, 43};
+    public static double[] secondSamplePos = {-42.5, 48.5};
+    public static double[] thirdSamplePos = {-51.5, 48.5};
+    public static double[] specimenGrabPos = {-44.5, 60.5};
+    public static double[] depositPosOne = {4 - robotWidth, 35.65625};
+    public static double[] depositPosTwo = {8 - robotWidth, 35.65625};
+
+    double xDistanceToSpecimen = 0;
+
+    MecanumDrive drive;
 
     @Override
     public void runOpMode() throws InterruptedException {
-        MecanumDrive drive = new MecanumDrive(hardwareMap, new Pose2d(startingPos[0], startingPos[1], Math.toRadians(90)));
+        drive = new MecanumDrive(hardwareMap, new Pose2d(startingPos[0], startingPos[1], Math.toRadians(90)));
         Intake intake = new Intake(hardwareMap);
         Outtake outtake = new Outtake(hardwareMap);
 
-        Action trajectory = drive.actionBuilder(new Pose2d(startingPos[0], startingPos[1], Math.toRadians(90)))
+        distanceMeasurements = new LinkedList<>();
+
+        distance = hardwareMap.get(DistanceSensor.class, "distance");
+        ;
+        WebcamName webcam = hardwareMap.get(WebcamName.class, "Webcam 2");
+        camera = new CameraNav(webcam, true);
+
+        ElapsedTime distTimer = new ElapsedTime();
+
+
+        Action intakeTrajectory = drive.actionBuilder(new Pose2d(startingPos[0], startingPos[1], Math.toRadians(90)))
                 //Preload
                 .afterTime(0, new ParallelAction(outtake.slidesSetSpecimen(), outtake.specimenArm()))
                 .waitSeconds(0.35)
                 .strafeTo(new Vector2d(preloadPos[0], preloadPos[1]))
                 .afterTime(0, outtake.openClaw())
-                .waitSeconds(0.1)
-                .afterTime(0, intake.intakeSample())
+                .waitSeconds(0.05)
                 //First Sample
-                .lineToY(preloadPos[1] + 5)
-                .afterTime(0, new ParallelAction(outtake.initWrist(), outtake.initArm(), outtake.slidesSetBottom(),intake.lowerIntake()))
-                .afterTime(0.7, new ParallelAction(intake.extendIntake(), intake.lowerIntake(), intake.intakeSample()))
-                .splineTo(new Vector2d(firstSamplePos1[0], firstSamplePos1[1]), Math.toRadians(190))
-                .strafeTo(new Vector2d(firstSamplePos2[0], firstSamplePos2[1]))
-                .splineTo(new Vector2d(firstSamplePos2[0], firstSamplePos2[1]), Math.toRadians(90))
-                .afterTime(0, new ParallelAction(intake.outtakeSample()))
+                .lineToY(preloadPos[1] + 4)
+                .afterTime(0.5, new ParallelAction(outtake.initWrist(), outtake.initArm(), outtake.slidesSetBottom(), intake.intakeSample()))
+                .afterTime(0.9, new ParallelAction(intake.extendIntake(), intake.lowerIntake()))
+                .splineTo(new Vector2d(firstSamplePos[0], firstSamplePos[1]), Math.toRadians(227))
+                .waitSeconds(0.1)
+                .turnTo(Math.toRadians(130))
+                .afterTime(0, intake.outtakeSample())
+                .waitSeconds(0.4)
                 //Second Sample
-                .strafeTo(new Vector2d(secondSamplePos[0], secondSamplePos[1]))
-
-                /*.lineToY(firstSamplePos[1] - 10)
-                .waitSeconds(0.5)
-                .afterTime(0.75, intake.raiseIntake())
-                .setReversed(true)
-                .splineTo(new Vector2d(depositPos[0], depositPos[1]), Math.toRadians(45))
-                .afterTime(0, new ParallelAction(outtake.closeClaw(), intake.stopIntake()))
-                .afterTime(0.4, outtake.slidesSetTop())
-                .afterTime(0.5, new ParallelAction(outtake.highBasketArm(), outtake.depositWrist()))
-                .afterTime(1.45, outtake.openClaw())
-                .waitSeconds(2)
-                .afterTime(0, new ParallelAction(outtake.slidesSetBottom(), outtake.initArm(), outtake.initWrist()))
-                //Second Sample
-                .strafeToLinearHeading(new Vector2d(secondSamplePos[0], secondSamplePos[1]), Math.toRadians(270))
-                .afterTime(0, new ParallelAction(intake.extendIntake(), intake.lowerIntake(), intake.intakeSample()))
-                .waitSeconds(1)
-                .afterTime(0,  new ParallelAction(intake.retractIntake(), intake.raiseIntake()))
-                .waitSeconds(0.65)
-                .setReversed(true)
-                .splineTo(new Vector2d(depositPos[0], depositPos[1]), Math.toRadians(45))
-                .afterTime(0, new ParallelAction(outtake.closeClaw(), intake.stopIntake()))
-                .afterTime(0.4, outtake.slidesSetTop())
-                .afterTime(0.5, new ParallelAction(outtake.highBasketArm(), outtake.depositWrist()))
-                .afterTime(1.45, outtake.openClaw())
-                .waitSeconds(2)
-                .afterTime(0, new ParallelAction(outtake.slidesSetBottom(), outtake.initArm(), outtake.initWrist()))
+                .afterTime(0, intake.intakeSample())
+                .strafeToLinearHeading(new Vector2d(secondSamplePos[0], secondSamplePos[1]), Math.toRadians(225))
+                .waitSeconds(0.3)
+                .afterTime(0.8, intake.outtakeSample())
+                .strafeToLinearHeading(new Vector2d(specimenGrabPos[0], secondSamplePos[1]), Math.toRadians(115))
+                .waitSeconds(0.4)
                 //Third Sample
-                .strafeToLinearHeading(new Vector2d(thirdSamplePos[0], thirdSamplePos[1]), Math.toRadians(330))
-                .afterTime(0, new ParallelAction(intake.extendIntake(), intake.lowerIntake(), intake.intakeSample()))
+//                .afterTime(0, intake.intakeSample())
+//                .strafeToLinearHeading(new Vector2d(thirdSamplePos[0], thirdSamplePos[1]), Math.toRadians(225))
+//                .waitSeconds(0.3)
+//                .afterTime(0, intake.retractIntake())
+//                .strafeToLinearHeading(new Vector2d(thirdSamplePos[0], thirdSamplePos[1] + 5), Math.toRadians(115))
+//                .afterTime(0, intake.outtakeSample())
+//                .waitSeconds(0.3)
+                .afterTime(0, new ParallelAction(intake.retractIntake(), intake.raiseIntake(), intake.stopIntake(), outtake.wallArm(), outtake.specimenWristIntake(), outtake.specimenClaw()))
+//                .strafeToLinearHeading(new Vector2d(specimenGrabPos[0], secondSamplePos[1] + 5), Math.toRadians(270))
+                .turnTo(Math.toRadians(270))
                 .waitSeconds(1)
-                .afterTime(0,  new ParallelAction(intake.retractIntake(), intake.raiseIntake()))
-                .waitSeconds(1)
-                .setReversed(true)
-                .splineTo(new Vector2d(depositPos[0], depositPos[1]), Math.toRadians(45))
-                .afterTime(0, new ParallelAction(outtake.closeClaw(), intake.stopIntake()))
-                .afterTime(0.6, outtake.slidesSetTop())
-                .afterTime(0.7, new ParallelAction(outtake.highBasketArm(), outtake.depositWrist()))
-                .afterTime(1.65, outtake.openClaw())
-                .waitSeconds(2.2)
-                .afterTime(0, new ParallelAction(outtake.slidesSetBottom(), outtake.initArm(), outtake.initWrist()))
-                 */
+                .afterTime(0, outtake.stopSlides())
                 .build();
+
+//        TrajectoryActionBuilder depositTrajectoryOne =
 
         waitForStart();
 
         if (opModeIsActive()) {
             Actions.runBlocking(new ParallelAction(
-                    trajectory, outtake.updateSlides()
+                    intakeTrajectory, outtake.updateSlides()
             ));
+            Actions.runBlocking(outtake.startSlides());
+            //GetFirstSpecimen
+            distTimer.reset();
+            double currentDistance = 0;
+            telemetry.addData("Wall Dist:", currentDistance);
+            while (distTimer.milliseconds() < 100 && distanceMeasurements.size() < 5) {
+                currentDistance = distance.getDistance(DistanceUnit.INCH);
+                if (currentDistance == 0) currentDistance = 20.75;
+                distanceMeasurements.add(currentDistance);
+                if (distanceMeasurements.size() > 5) {
+                    distanceMeasurements.poll();
+                }
+                telemetry.update();
+            }
+            getSpecimenLocations();
+            if (Math.abs(xDistanceToSpecimen) <= 2) specimenGrabPos[0] += xDistanceToSpecimen;
+            telemetry.addData("Wall Dist:", currentDistance);
+            telemetry.addData("Determined X Offset:", xDistanceToSpecimen);
+            telemetry.update();
+//            sleep(10000);
+            Actions.runBlocking(new ParallelAction(
+                    drive.actionBuilder(drive.pose)
+                            .strafeTo(new Vector2d(specimenGrabPos[0], specimenGrabPos[1]))
+                            .afterTime(0, outtake.closeClaw())
+                            .afterTime(0.3, new ParallelAction(outtake.slidesSetSpecimen(), outtake.specimenArm(), outtake.specimenWristDeposit()))
+                            .waitSeconds(0.4)
+//                            .setTangent(Math.toRadians(270))
+                            .strafeToLinearHeading(new Vector2d(depositPosOne[0], depositPosOne[1] + 15), Math.toRadians(90))
+                            .strafeTo(new Vector2d(depositPosOne[0], depositPosOne[1]))
+                            .waitSeconds(0.05)
+                            //First Sample
+                            .lineToY(preloadPos[1] + 4)
+                            .afterTime(0, new ParallelAction(outtake.slidesSetBottom(), outtake.wallArm(), outtake.specimenWristIntake(), outtake.specimenClaw()))
+                            .strafeToLinearHeading(new Vector2d(specimenGrabPos[0], secondSamplePos[1]), Math.toRadians(270))
+                            .waitSeconds(0.3)
+                            .afterTime(0, outtake.stopSlides())
+                            .build(),
+                    outtake.updateSlides()
+            ));
+            Actions.runBlocking(outtake.startSlides());
+            //GetFirstSpecimen
+            distTimer.reset();
+            currentDistance = 0;
+            telemetry.addData("Wall Dist:", currentDistance);
+            while (distTimer.milliseconds() < 100 && distanceMeasurements.size() < 5) {
+                currentDistance = distance.getDistance(DistanceUnit.INCH);
+                if (currentDistance == 0) currentDistance = 20.75;
+                distanceMeasurements.add(currentDistance);
+                if (distanceMeasurements.size() > 5) {
+                    distanceMeasurements.poll();
+                }
+                telemetry.addData("Wall Dist:", currentDistance);
+                telemetry.update();
+            }
+            getSpecimenLocations();
+            if (Math.abs(xDistanceToSpecimen) <= 2) specimenGrabPos[0] += xDistanceToSpecimen;
+            telemetry.addData("Wall Dist:", currentDistance);
+            telemetry.addData("Determined X Offset:", xDistanceToSpecimen);
+            telemetry.update();
+            Actions.runBlocking(new ParallelAction(
+                    drive.actionBuilder(drive.pose)
+                            .strafeTo(new Vector2d(specimenGrabPos[0], specimenGrabPos[1]))
+                            .afterTime(0, outtake.closeClaw())
+                            .afterTime(0.3, new ParallelAction(outtake.slidesSetSpecimen(), outtake.specimenArm(), outtake.specimenWristDeposit()))
+                            .waitSeconds(0.4)
+//                            .setTangent(Math.toRadians(270))
+                            .strafeToLinearHeading(new Vector2d(depositPosTwo[0], depositPosTwo[1] + 15), Math.toRadians(90))
+                            .strafeTo(new Vector2d(depositPosTwo[0], depositPosTwo[1]))
+                            .afterTime(0, outtake.openClaw())
+                            .waitSeconds(0.05)
+                            .lineToY(preloadPos[1] + 15)
+                            .afterTime(0, new ParallelAction(outtake.initWrist(), outtake.initArm(), outtake.slidesSetBottom(),intake.lowerIntake()))
+//                            .strafeToLinearHeading(new Vector2d(specimenGrabPos[0], secondSamplePos[1]), Math.toRadians(270))
+                            .waitSeconds(1.5)
+                            .afterTime(0, outtake.stopSlides())
+                            .build(),
+                    outtake.updateSlides()
+            ));
+//
+            saveRobotPos(drive.pose.position.x, drive.pose.position.y, drive.pose.heading.toDouble());
+//            sleep(1000);
         }
+    }
+
+    public void saveRobotPos(double x, double y, double heading) {
+        SharedPreferences prefs = hardwareMap.appContext.getSharedPreferences("Robot_Pos", 0);
+        SharedPreferences.Editor editor = prefs.edit();
+        editor.putFloat("heading", (float) heading);
+        editor.putFloat("x", (float) x);
+        editor.putFloat("y", (float) y);
+        editor.apply();
+    }
+
+    public void getSpecimenLocations() {
+        // Add the current measurement to the queue
+
+        // Remove the oldest measurement if the queue exceeds the limit
+
+        // Calculate the average distance
+        double averageDistance = calculateAverage(distanceMeasurements);
+
+        // Get real-world sample locations from the camera
+        List<double[]> detectedSamples = camera.getRealWorldSampleLocations(
+                averageDistance,
+                Math.toRadians(90) - Math.abs(drive.pose.heading.toDouble())
+        );
+
+        List<double[]> filtedSamples = new ArrayList<>();
+        for (double[] coord : detectedSamples) {
+            if (coord[1] > -1.5) {
+                filtedSamples.add(coord);
+            }
+
+            if (!detectedSamples.isEmpty()) {
+                double[] closestSample = detectedSamples.get(0);
+                xDistanceToSpecimen = closestSample[0]; // Save x-distance
+            } else {
+                xDistanceToSpecimen = 0; // No specimen detected, reset to 0
+            }
+        }
+    }
+    private double calculateAverage(Queue<Double> measurements) {
+        double sum = 0;
+        for (double measurement : measurements) {
+            sum += measurement;
+        }
+        return measurements.isEmpty() ? 0 : sum / measurements.size();
     }
 }

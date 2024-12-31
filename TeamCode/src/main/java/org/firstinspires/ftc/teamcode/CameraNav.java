@@ -24,19 +24,19 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Disabled
-public class cameraNav extends LinearOpMode {
+public class CameraNav extends LinearOpMode {
     private final boolean USE_WEBCAM = true;  // true for webcam, false for phone camera
     private RealWorldCoordinates converter;
     private SampleDetector detector;
     private AprilTagProcessor aprilTag;
     private VisionPortal visionPortal;
 
-    public cameraNav(WebcamName webcam) {
+    public CameraNav(WebcamName webcam) {
 
         initCamera(webcam, true);
     }
 
-    public cameraNav(WebcamName webcam, boolean useDetector){
+    public CameraNav(WebcamName webcam, boolean useDetector){
         initCamera(webcam, useDetector);
         converter = new RealWorldCoordinates();
     }

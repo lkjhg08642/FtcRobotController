@@ -81,6 +81,13 @@ public class Outtake {
             return false;
         }
     }
+    public class specimenClaw implements Action {
+        @Override
+        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+            claw.turnToAngle(ConstantValues.CLAW_SPECIMEN);
+            return false;
+        }
+    }
 
     public class initArm implements Action {
         @Override
@@ -101,20 +108,20 @@ public class Outtake {
     public class specimenArm implements Action {
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-            rightArm.turnToAngle(ConstantValues.OUTTAKE_SPECIMEN);
-            leftArm.turnToAngle(ConstantValues.OUTTAKE_SPECIMEN);
+            rightArm.turnToAngle(ConstantValues.OUTTAKE_SPECIMEN_DEPOSIT);
+            leftArm.turnToAngle(ConstantValues.OUTTAKE_SPECIMEN_DEPOSIT);
             return false;
         }
     }
     //TODO: IMPLEMENT GRAB SPECIMIN FROM WALL
-//    public class wallArm implements Action {
-//        @Override
-//        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-//            rightArm.turnToAngle(ConstantValues.OUTTAKE_FIRST_SPECIMIN);
-//            leftArm.turnToAngle(ConstantValues.OUTTAKE_FIRST_SPECIMIN);
-//            return true;
-//        }
-//    }
+    public class wallArm implements Action {
+        @Override
+        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+            rightArm.turnToAngle(ConstantValues.OUTTAKE_SPECIMEN_INTAKE);
+            leftArm.turnToAngle(ConstantValues.OUTTAKE_SPECIMEN_INTAKE);
+            return true;
+        }
+    }
 
 
     public class initWrist implements Action {
@@ -127,7 +134,21 @@ public class Outtake {
     public class depositWrist implements Action {
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+            wrist.turnToAngle(ConstantValues.WRIST_ANGLE_DEPOSIT);
+            return false;
+        }
+    }
+    public class specimenWristIntake implements Action {
+        @Override
+        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
             wrist.turnToAngle(ConstantValues.WRIST_ANGLE_STRAIGHT);
+            return false;
+        }
+    }
+    public class specimenWristDeposit implements Action {
+        @Override
+        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+            wrist.turnToAngle(ConstantValues.WRIST_ANGLE_SPECIMEN);
             return false;
         }
     }
@@ -181,19 +202,30 @@ public class Outtake {
             return false;
         }
     }
+    public class startSlides implements Action {
+        @Override
+        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+            run = true;
+            return false;
+        }
+    }
 
     public Action openClaw() {return new openClaw();}
     public Action closeClaw() {return new closeClaw();}
+    public Action specimenClaw() {return new specimenClaw();}
     public Action initWrist() {return new initWrist();}
     public Action depositWrist() {return new depositWrist();}
+    public Action specimenWristIntake() {return new specimenWristIntake();}
+    public Action specimenWristDeposit() {return new specimenWristDeposit();}
     public Action updateSlides() {return new updateSlides();}
     public Action slidesSetBottom() {return new slidesSetBottom();}
     public Action slidesSetTop() {return new slidesSetTop();}
     public Action slidesSetSpecimen() {return new slidesSetSpecimen();}
-
+    public Action startSlides() {return new startSlides();}
     public Action stopSlides() {return new stopSlides();}
     public Action highBasketArm() {return new highBasketArm();}
     public Action specimenArm() {return new specimenArm();}
+    public Action wallArm() {return new specimenArm();}
     public Action initArm() {return new initArm();}
 
 }

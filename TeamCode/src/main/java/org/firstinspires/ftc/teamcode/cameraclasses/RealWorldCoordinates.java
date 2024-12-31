@@ -22,6 +22,7 @@ public class RealWorldCoordinates {
 
     public double[] convertToRealWorldCoordinates(double x, double y, double depth, double yaw) {
         // Step 1: Calculate wall coordinates (projection on the wall plane)
+        depth += 0.375;
         double wallX = depth * Math.tan((x - cx) / fx);
         double wallY = depth * Math.tan((y - cy) / fy);
 
