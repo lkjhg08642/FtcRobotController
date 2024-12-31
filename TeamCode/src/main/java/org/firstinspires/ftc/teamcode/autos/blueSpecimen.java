@@ -37,11 +37,11 @@ public class blueSpecimen extends LinearOpMode {
     public static double[] startingPos = {0 - robotWidth, 72 - robotHeight};
     public static double[] preloadPos = {-2 - robotWidth, 35.65625};
     public static double[] firstSamplePos = {-34, 43};
-    public static double[] secondSamplePos = {-42.5, 48.5};
+    public static double[] secondSamplePos = {-43, 47};
     public static double[] thirdSamplePos = {-51.5, 48.5};
-    public static double[] specimenGrabPos = {-44.5, 60.5};
-    public static double[] depositPosOne = {4 - robotWidth, 35.65625};
-    public static double[] depositPosTwo = {8 - robotWidth, 35.65625};
+    public static double[] specimenGrabPos = {-44.5, 60};
+    public static double[] depositPosOne = {4 - robotWidth, 35.95625};
+    public static double[] depositPosTwo = {8 - robotWidth, 35.95625};
 
     double xDistanceToSpecimen = 0;
 
@@ -56,7 +56,7 @@ public class blueSpecimen extends LinearOpMode {
         distanceMeasurements = new LinkedList<>();
 
         distance = hardwareMap.get(DistanceSensor.class, "distance");
-        ;
+
         WebcamName webcam = hardwareMap.get(WebcamName.class, "Webcam 2");
         camera = new CameraNav(webcam, true);
 
@@ -83,9 +83,9 @@ public class blueSpecimen extends LinearOpMode {
                 .afterTime(0, intake.intakeSample())
                 .strafeToLinearHeading(new Vector2d(secondSamplePos[0], secondSamplePos[1]), Math.toRadians(225))
                 .waitSeconds(0.3)
-                .afterTime(0.8, intake.outtakeSample())
-                .strafeToLinearHeading(new Vector2d(specimenGrabPos[0], secondSamplePos[1]), Math.toRadians(115))
-                .waitSeconds(0.4)
+                .afterTime(0.7, intake.outtakeSample())
+                .strafeToLinearHeading(new Vector2d(specimenGrabPos[0], secondSamplePos[1]), Math.toRadians(130))
+                .waitSeconds(0.5)
                 //Third Sample
 //                .afterTime(0, intake.intakeSample())
 //                .strafeToLinearHeading(new Vector2d(thirdSamplePos[0], thirdSamplePos[1]), Math.toRadians(225))
@@ -111,10 +111,9 @@ public class blueSpecimen extends LinearOpMode {
             ));
             Actions.runBlocking(outtake.startSlides());
             //GetFirstSpecimen
-            distTimer.reset();
             double currentDistance = 0;
             telemetry.addData("Wall Dist:", currentDistance);
-            while (distTimer.milliseconds() < 100 && distanceMeasurements.size() < 5) {
+            while (distanceMeasurements.size() < 5) {
                 currentDistance = distance.getDistance(DistanceUnit.INCH);
                 if (currentDistance == 0) currentDistance = 20.75;
                 distanceMeasurements.add(currentDistance);
@@ -123,8 +122,11 @@ public class blueSpecimen extends LinearOpMode {
                 }
                 telemetry.update();
             }
-            getSpecimenLocations();
-            if (Math.abs(xDistanceToSpecimen) <= 2) specimenGrabPos[0] += xDistanceToSpecimen;
+            distTimer.reset();
+            while (distTimer.milliseconds() < 100)
+                getSpecimenLocations();
+
+            if (Math.abs(xDistanceToSpecimen) <= 10) specimenGrabPos[0] = drive.pose.position.x + xDistanceToSpecimen;
             telemetry.addData("Wall Dist:", currentDistance);
             telemetry.addData("Determined X Offset:", xDistanceToSpecimen);
             telemetry.update();
@@ -149,11 +151,10 @@ public class blueSpecimen extends LinearOpMode {
                     outtake.updateSlides()
             ));
             Actions.runBlocking(outtake.startSlides());
-            //GetFirstSpecimen
-            distTimer.reset();
+            //Get Second specimen
             currentDistance = 0;
             telemetry.addData("Wall Dist:", currentDistance);
-            while (distTimer.milliseconds() < 100 && distanceMeasurements.size() < 5) {
+            while (distanceMeasurements.size() < 5) {
                 currentDistance = distance.getDistance(DistanceUnit.INCH);
                 if (currentDistance == 0) currentDistance = 20.75;
                 distanceMeasurements.add(currentDistance);
@@ -163,8 +164,10 @@ public class blueSpecimen extends LinearOpMode {
                 telemetry.addData("Wall Dist:", currentDistance);
                 telemetry.update();
             }
-            getSpecimenLocations();
-            if (Math.abs(xDistanceToSpecimen) <= 2) specimenGrabPos[0] += xDistanceToSpecimen;
+            distTimer.reset();
+            while (distTimer.milliseconds() < 100)
+                getSpecimenLocations();
+            if (Math.abs(xDistanceToSpecimen) <= 10) specimenGrabPos[0] = drive.pose.position.x + xDistanceToSpecimen;
             telemetry.addData("Wall Dist:", currentDistance);
             telemetry.addData("Determined X Offset:", xDistanceToSpecimen);
             telemetry.update();
@@ -203,11 +206,6 @@ public class blueSpecimen extends LinearOpMode {
     }
 
     public void getSpecimenLocations() {
-        // Add the current measurement to the queue
-
-        // Remove the oldest measurement if the queue exceeds the limit
-
-        // Calculate the average distance
         double averageDistance = calculateAverage(distanceMeasurements);
 
         // Get real-world sample locations from the camera
@@ -218,16 +216,17 @@ public class blueSpecimen extends LinearOpMode {
 
         List<double[]> filtedSamples = new ArrayList<>();
         for (double[] coord : detectedSamples) {
-            if (coord[1] > -1.5) {
+            if (coord[1] < 0) {
                 filtedSamples.add(coord);
+//                telemetry.addLine(String.format("Sample at (%f, %f, %f)", coord[0], coord[1], coord[2]));
             }
+        }
 
-            if (!detectedSamples.isEmpty()) {
-                double[] closestSample = detectedSamples.get(0);
-                xDistanceToSpecimen = closestSample[0]; // Save x-distance
-            } else {
-                xDistanceToSpecimen = 0; // No specimen detected, reset to 0
-            }
+        if (!filtedSamples.isEmpty()) {
+            double[] closestSample = filtedSamples.get(0);
+            xDistanceToSpecimen = closestSample[0]; // Save x-distance
+        } else {
+            xDistanceToSpecimen = 0; // No specimen detected, reset to 0
         }
     }
     private double calculateAverage(Queue<Double> measurements) {
