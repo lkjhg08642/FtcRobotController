@@ -32,8 +32,8 @@ public class ConstantValues {
     public static int SECOND_SPECIMIN_POS = 910; //ticks
     public static int HIGH_BASKET_POS = 2635; //ticks
     public static int LOW_BASKET_POS = 1125; //ticks
-    public static int UP_HANG_POS = 535; //ticks
-    public static int LOW_HANG_POS = 0; //ticks
+    public static int UP_HANG_POS = 1200; //ticks
+    public static int LOW_HANG_POS = 670; //ticks
     public static int ARM_SLIDE_HEIGHT_THRESHOLD = 305; //ticks
 
     //DT
