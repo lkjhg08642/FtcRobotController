@@ -1,12 +1,19 @@
 package org.firstinspires.ftc.teamcode;
 
+import static org.firstinspires.ftc.teamcode.autos.blueSample.preloadPos;
+import static org.firstinspires.ftc.teamcode.autos.blueSample.secondSamplePos;
+import static org.firstinspires.ftc.teamcode.autos.blueSpecimen.depositPosTwo;
+import static org.firstinspires.ftc.teamcode.autos.blueSpecimen.specimenGrabPos;
+
 import android.content.SharedPreferences;
 
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.acmerobotics.roadrunner.Action;
+import com.acmerobotics.roadrunner.ParallelAction;
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.SequentialAction;
+import com.acmerobotics.roadrunner.Vector2d;
 import com.acmerobotics.roadrunner.ftc.Actions;
 import com.arcrobotics.ftclib.controller.PIDController;
 import com.arcrobotics.ftclib.hardware.SimpleServo;
@@ -21,6 +28,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.teamcode.subsystems.Outtake;
 
 import java.util.ArrayList;
 import java.util.LinkedList;
@@ -41,6 +49,8 @@ public class teleop extends OpMode {
     CameraNav camera;
 
     MecanumDrive drive;
+
+    Outtake outtake;
 
     SimpleServo intakeAngle;
     SimpleServo claw;
@@ -75,6 +85,7 @@ public class teleop extends OpMode {
     double powerOutput;
     double currentBatteryVoltage;
     boolean isHigh = false;
+    boolean gotLastSample = false;
 
     enum SampleColor {
         RED, BLUE, YELLOW, NONE
@@ -95,8 +106,9 @@ public class teleop extends OpMode {
 
     @Override
     public void init() {
-        float[] robotPos = {0, 0, (float) Math.toRadians(90)};//getRobotPos();
+        float[] robotPos = getRobotPos();//{0, 0, (float) Math.toRadians(90)};
         drive = new MecanumDrive(hardwareMap, new Pose2d(robotPos[0], robotPos[1], robotPos[2]));
+        outtake = new Outtake(hardwareMap);
         webcam = hardwareMap.get(WebcamName.class, "Webcam 2");
         camera = new CameraNav(webcam, true);
 
@@ -158,8 +170,9 @@ public class teleop extends OpMode {
         rightArm.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT);
 
         leftHook.setInverted(true);
-        leftHook.turnToAngle(0);
-        rightHook.turnToAngle(0);
+        rightHook.setInverted(true);
+        leftHook.turnToAngle(ConstantValues.HOOK_INIT_POS);
+        rightHook.turnToAngle(ConstantValues.HOOK_INIT_POS /*+ ConstantValues.RIGHT_HOOK_OFFSET*/);
 
         wrist.setInverted(true);
         wrist.turnToAngle(ConstantValues.WRIST_ANGLE_INIT);
@@ -173,9 +186,8 @@ public class teleop extends OpMode {
     public void loop() {
         loopTime.reset();
         drive.updatePoseEstimate();
-        getSpecimenLocations();
-        TelemetryPacket packet = new TelemetryPacket();
-//        telemetry.addData("Slide Power:", powerOutput);
+//        getSpecimenLocations();
+        telemetry.addData("Slide Power:", powerOutput);
 //        telemetry.addData("Current State:", currState);
         telemetry.addData("x", drive.pose.position.x);
         telemetry.addData("y", drive.pose.position.y);
@@ -183,8 +195,8 @@ public class teleop extends OpMode {
 //        telemetry.addData("Loop Time:", loopTime.milliseconds());
 //        telemetry.addData("arm angle:", leftArm.getAngle());
 //        telemetry.addData("SAMPLE COLOR:", sampleColor);
-        telemetry.addData("Sample Distance (CM):", colorRangeSensor.getDistance(DistanceUnit.CM));
-        telemetry.addData("Sample Distance (MM):", colorRangeSensor.getDistance(DistanceUnit.MM));
+//        telemetry.addData("Sample Distance (CM):", colorRangeSensor.getDistance(DistanceUnit.CM));
+//        telemetry.addData("Sample Distance (MM):", colorRangeSensor.getDistance(DistanceUnit.MM));
 
 //        telemetry.addData("slide position:", topSlide.getCurrentPosition());
 
@@ -204,7 +216,24 @@ public class teleop extends OpMode {
                 targetPos = ConstantValues.UP_HANG_POS;
             else if (gamepad1.right_bumper)
                 targetPos = ConstantValues.LOW_HANG_POS;
+            else if (gamepad1.dpad_up)
+                targetPos = ConstantValues.HIGH_BASKET_POS;
+            else if (gamepad1.dpad_down) {
+                targetPos = ConstantValues.BOTTOM_POS;
+//                leftHook.turnToAngle(ConstantValues.HOOK_INIT_POS);
+//                rightHook.turnToAngle(ConstantValues.HOOK_INIT_POS);
+            }
+
+            if (gamepad1.start) {
+                leftHook.turnToAngle(ConstantValues.LEFT_HOOK_UP_POS);
+                rightHook.turnToAngle(ConstantValues.RIGHT_HOOK_UP_POS);
+            }
+            else if (gamepad1.back) {
+                leftHook.turnToAngle(ConstantValues.HOOK_INIT_POS);
+                rightHook.turnToAngle(ConstantValues.HOOK_INIT_POS);
+            }
         }
+
 
         if (gamepad1.a) {
             double disFrom90 = Math.abs(drive.pose.heading.toDouble() - 90);
@@ -213,16 +242,54 @@ public class teleop extends OpMode {
             if (disFrom90 > disFromNeg90)
                 angle = -90;
             Actions.runBlocking(new SequentialAction(drive.actionBuilder(drive.pose).turnTo(Math.toRadians(angle)).build()));
-//            getSpecimenLocations();
-//            Actions.runBlocking((new SequentialAction(drive.actionBuilder(drive.pose)
-//                                                           .strafeTo(new Vector2d(
-//                                                                 drive.pose.position.x + xDistanceToSpecimen,
-//                                                                 drive.pose.position.y))
-//                                                         .build()
-//            )));
+        } else if (gamepad1.x && !gotLastSample) { //Only run if we have extra specimen
+            gotLastSample = true;
+            Actions.runBlocking(new ParallelAction(
+                    drive.actionBuilder(drive.pose)
+                            .strafeToLinearHeading(new Vector2d(specimenGrabPos[0], secondSamplePos[1]), Math.toRadians(270))
+                            .waitSeconds(0.3)
+                            .afterTime(0, outtake.stopSlides())
+                            .build(),
+                    outtake.updateSlides()
+            ));
+            Actions.runBlocking(outtake.startSlides());
+            double currentDistance = 0;
+            telemetry.addData("Wall Dist:", currentDistance);
+            while (distanceMeasurements.size() < 5) {
+                currentDistance = distance.getDistance(DistanceUnit.INCH);
+                if (currentDistance == 0) currentDistance = 20.75;
+                distanceMeasurements.add(currentDistance);
+                if (distanceMeasurements.size() > 5) {
+                    distanceMeasurements.poll();
+                }
+                telemetry.addData("Wall Dist:", currentDistance);
+                telemetry.update();
+            }
+            getSpecimenLocations();
+            if (Math.abs(xDistanceToSpecimen) <= 10) specimenGrabPos[0] = drive.pose.position.x + xDistanceToSpecimen;
+            telemetry.addData("Wall Dist:", currentDistance);
+            telemetry.addData("Determined X Offset:", xDistanceToSpecimen);
+            telemetry.update();
+            Actions.runBlocking(new ParallelAction(
+                    drive.actionBuilder(drive.pose)
+                            .strafeTo(new Vector2d(specimenGrabPos[0], specimenGrabPos[1]))
+                            .afterTime(0, outtake.closeClaw())
+                            .afterTime(0.3, new ParallelAction(outtake.slidesSetSpecimen(), outtake.specimenArm(), outtake.specimenWristDeposit()))
+                            .waitSeconds(0.4)
+//                            .setTangent(Math.toRadians(270))
+                            .strafeToLinearHeading(new Vector2d(depositPosTwo[0], depositPosTwo[1] + 15), Math.toRadians(90))
+                            .strafeTo(new Vector2d(depositPosTwo[0], depositPosTwo[1]))
+                            .afterTime(0, outtake.openClaw())
+                            .waitSeconds(0.05)
+                            .lineToY(preloadPos[1] + 15)
+                            .afterTime(0, new ParallelAction(outtake.initWrist(), outtake.initArm(), outtake.slidesSetBottom()))
+//                            .strafeToLinearHeading(new Vector2d(specimenGrabPos[0], secondSamplePos[1]), Math.toRadians(270))
+                            .waitSeconds(1.5)
+                            .afterTime(0, outtake.stopSlides())
+                            .build(),
+                    outtake.updateSlides()
+            ));
         }
-
-//        updateActions(packet);
 
         //Intake Stuff
         moveSlides();
@@ -242,28 +309,11 @@ public class teleop extends OpMode {
         switch (currState) {
             case DRIVING:
                 //default driving states
-                /*if (gamepad2.dpad_down) {
-                    intakeExtension.turnToAngle(ConstantValues.EXTENDED_ANGLE);
-                    timer.reset();
-                    currState = RobotState.INTAKE_OUT_DOWN;
-                } else */
                 if (gamepad2.left_bumper || gamepad2.right_bumper) {
                     isHigh = gamepad2.left_bumper;
                     currState = RobotState.ARMS_DOWN_CLAW_OPEN;
                 }
                 break;
-
-//            case INTAKE_OUT_DOWN:
-//                if (!gamepad2.dpad_down) {
-//                    intakeAngle.turnToAngle(ConstantValues.INTAKE_ANGLE_UP);
-//                    currState = RobotState.INTAKE_OUT_UP;
-//                }
-//                break;
-//
-//            case INTAKE_OUT_UP:
-//                intakeExtension.turnToAngle(ConstantValues.EXTENDED_ANGLE_INIT);
-//                currState = RobotState.DRIVING;
-//                break;
 
             case ARMS_DOWN_CLAW_OPEN:
                 claw.turnToAngle(ConstantValues.CLAW_CLOSED);
@@ -359,46 +409,34 @@ public class teleop extends OpMode {
 
     public void moveSlides() {
         currentPos = (topSlide.getCurrentPosition() + bottomSlide.getCurrentPosition()) / 2.0;
-        if (Math.abs(currentPos - targetPos) > 5) {
+//        if (Math.abs(currentPos - targetPos) > 5) {
             currentBatteryVoltage = batteryVoltage.getVoltage();
-            double voltageScale = ConstantValues.BASE_BATTERY_POWER / currentBatteryVoltage;
+            double voltageScale = 1; //ConstantValues.BASE_BATTERY_POWER / currentBatteryVoltage;
             powerOutput = slidePID.calculate(currentPos, targetPos);
             powerOutput = Math.max(-1, Math.min(1, powerOutput));
             topSlide.setPower(powerOutput * voltageScale);
             bottomSlide.setPower(powerOutput * voltageScale);
-        }
-    }
-
-    public void checkForSample() {
-//        if (colorRangeSensor.getDistance(DistanceUnit.CM) <= ConstantValues.COLOR_SENSOR_DISTANCE) {
-//            int[] sampleRGB = {colorRangeSensor.red(), colorRangeSensor.green(), colorRangeSensor.blue()};
-//            // Color detection of sample
-//            if (sampleRGB[0] > ConstantValues.COLOR_RED_THRESHOLD && sampleRGB[1] > ConstantValues.COLOR_HIGH_BLUE_THRESHOLD) {
-//                sampleColor = SampleColor.YELLOW;
-//                gamepad1.setLedColor(200, 150, 0, -1);
-//            } else if (sampleRGB[0] > ConstantValues.COLOR_RED_THRESHOLD && sampleRGB[1] < ConstantValues.COLOR_HIGH_BLUE_THRESHOLD) {
-//                sampleColor = SampleColor.RED;
-//                gamepad1.setLedColor(150, 0, 0, -1);
-//            } else if (sampleRGB[1] > ConstantValues.COLOR_LOW_BLUE_THRESHOLD) {
-//                sampleColor = SampleColor.BLUE;
-//                gamepad1.setLedColor(0, 0, 150, -1);
-//            }
-//        } else {
-//            sampleColor = SampleColor.NONE;
-//            gamepad1.setLedColor(255, 255, 255, -1);
 //        }
     }
 
-    public void updateActions(TelemetryPacket packet) {
-
-        List<Action> newActions = new ArrayList<>();
-        for (Action action : runningActions) {
-            action.preview(packet.fieldOverlay());
-            if (action.run(packet))
-                newActions.add(action);
+    public void checkForSample() {
+        if (colorRangeSensor.getDistance(DistanceUnit.CM) < ConstantValues.COLOR_SENSOR_DISTANCE) {
+            int[] sampleRGB = {colorRangeSensor.red(), colorRangeSensor.green(), colorRangeSensor.blue()};
+            // Color detection of sample
+            if (sampleRGB[0] > ConstantValues.COLOR_RED_THRESHOLD_FOR_YELLOW) {
+                sampleColor = SampleColor.YELLOW;
+                gamepad1.setLedColor(200, 190, 0, -1);
+            } else if (sampleRGB[0] > ConstantValues.COLOR_RED_THRESHOLD_FOR_RED) {
+                sampleColor = SampleColor.RED;
+                gamepad1.setLedColor(150, 0, 0, -1);
+            } else {
+                sampleColor = SampleColor.BLUE;
+                gamepad1.setLedColor(0, 0, 150, -1);
+            }
+        } else {
+            sampleColor = SampleColor.NONE;
+            gamepad1.setLedColor(255, 255, 255, -1);
         }
-        runningActions = newActions;
-        dash.sendTelemetryPacket(packet);
     }
 
     public float[] getRobotPos() {
@@ -419,18 +457,18 @@ public class teleop extends OpMode {
     }
 
     public void getSpecimenLocations() {
-        double currentDistance = distance.getDistance(DistanceUnit.INCH);
-
-        // Add the current measurement to the queue
-        if (distanceTimer.milliseconds() > 50) {
-            distanceMeasurements.add(currentDistance);
-            distanceTimer.reset();
-        }
-
-        // Remove the oldest measurement if the queue exceeds the limit
-        if (distanceMeasurements.size() > 5) {
-            distanceMeasurements.poll();
-        }
+//        double currentDistance = distance.getDistance(DistanceUnit.INCH);
+//
+//        // Add the current measurement to the queue
+//        if (distanceTimer.milliseconds() > 50) {
+//            distanceMeasurements.add(currentDistance);
+//            distanceTimer.reset();
+//        }
+//
+//        // Remove the oldest measurement if the queue exceeds the limit
+//        if (distanceMeasurements.size() > 5) {
+//            distanceMeasurements.poll();
+//        }
 
         // Calculate the average distance
         averageDistance = calculateAverage(distanceMeasurements);
@@ -442,12 +480,19 @@ public class teleop extends OpMode {
         );
 
         // Process detected samples
-        for (double[] coords : detectedSamples) {
-            telemetry.addLine(String.format("Sample at (%f, %f, %f)", coords[0], coords[1], coords[2]));
+//        for (double[] coords : detectedSamples) {
+//            telemetry.addLine(String.format("Sample at (%f, %f, %f)", coords[0], coords[1], coords[2]));
+//        }
+        List<double[]> filtedSamples = new ArrayList<>();
+        for (double[] coord : detectedSamples) {
+            if (coord[1] < 0) {
+                filtedSamples.add(coord);
+//                telemetry.addLine(String.format("Sample at (%f, %f, %f)", coord[0], coord[1], coord[2]));
+            }
         }
 
-        if (!detectedSamples.isEmpty()) {
-            double[] closestSample = detectedSamples.get(0);
+        if (!filtedSamples.isEmpty()) {
+            double[] closestSample = filtedSamples.get(0);
             xDistanceToSpecimen = closestSample[0]; // Save x-distance
         } else {
             xDistanceToSpecimen = 0; // No specimen detected, reset to 0

@@ -5,7 +5,7 @@ import com.acmerobotics.dashboard.config.Config;
 @Config
 public class ConstantValues {
     //Intake
-    public static int INTAKE_ANGLE_DOWN = 3; //angle
+    public static int INTAKE_ANGLE_DOWN = 2; //angle
     public static int INTAKE_ANGLE_UP = 157; //angle
     public static int EXTENDED_ANGLE_INIT = 355; //angle
     public static int EXTENDED_ANGLE = 285; //angle
@@ -32,9 +32,15 @@ public class ConstantValues {
     public static int SECOND_SPECIMIN_POS = 910; //ticks
     public static int HIGH_BASKET_POS = 2635; //ticks
     public static int LOW_BASKET_POS = 1125; //ticks
-    public static int UP_HANG_POS = 535; //ticks
-    public static int LOW_HANG_POS = 0; //ticks
+    public static int UP_HANG_POS = 1220; //ticks 1220
+    public static int HIGHEST_HANG_POS = 2640; // ticks
+    public static int LOW_HANG_POS = 820; //ticks 720
     public static int ARM_SLIDE_HEIGHT_THRESHOLD = 305; //ticks
+
+    //Hang
+    public static int HOOK_INIT_POS = 0; //angle
+    public static int RIGHT_HOOK_UP_POS = 230; //angle
+    public static int LEFT_HOOK_UP_POS = 115; //angle
 
     //DT
     public static double SLOWMODE = 0.5;
@@ -44,6 +50,6 @@ public class ConstantValues {
     public static double TIME_CLAW_CLOSE = 0.75; //seconds
     public static double TIME_OUTTAKE_FOLD = 1; //seconds
 
-    public static double P = 0.005, I = 0.0, D = 0.0;
+    public static double P = 0.0045, I = 0.0, D = 0.0;
     public static double BASE_BATTERY_POWER = 14;
 }

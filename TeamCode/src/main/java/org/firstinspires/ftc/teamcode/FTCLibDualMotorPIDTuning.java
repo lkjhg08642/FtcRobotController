@@ -12,7 +12,7 @@ public class FTCLibDualMotorPIDTuning extends LinearOpMode {
     private PIDController pidController;
 
     private double targetPosition = 1000; // Target position in encoder ticks
-    private double p = 0.0005, i = 0.0, d = 0.0; // Initial PID coefficients
+    private double p = 0.005, i = 0.0, d = 0.0; // Initial PID coefficients
 
     @Override
     public void runOpMode() {
