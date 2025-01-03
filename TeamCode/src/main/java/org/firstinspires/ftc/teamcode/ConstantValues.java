@@ -6,7 +6,7 @@ import com.acmerobotics.dashboard.config.Config;
 public class ConstantValues {
     //Intake
     public static int INTAKE_ANGLE_DOWN = 2; //angle
-    public static int INTAKE_ANGLE_UP = 157; //angle
+    public static int INTAKE_ANGLE_UP = 150; //angle
     public static int EXTENDED_ANGLE_INIT = 355; //angle
     public static int EXTENDED_ANGLE = 285; //angle
     public static double INTAKE_POWER = 0.8; //power
@@ -16,11 +16,11 @@ public class ConstantValues {
 
 
     //OUTTAKE
-    public static int OUTTAKE_ANGLE_INIT = 281; //angle        MAKE THIS ANGLE BIGGER AGAIN AFTER BLOCKER REPRINT
+    public static int OUTTAKE_ANGLE_INIT = 275; //angle        MAKE THIS ANGLE BIGGER AGAIN AFTER BLOCKER REPRINT
     public static int OUTTAKE_HIGH_BASKET = 94; //old angle: 118 angle
     public static int OUTTAKE_LOW_BASKET = 116; //angle
-    public static int OUTTAKE_SPECIMEN_DEPOSIT = 9; //angle
-    public static int OUTTAKE_SPECIMEN_INTAKE = 5; //angle
+    public static int OUTTAKE_SPECIMEN_DEPOSIT = 4; //angle
+    public static int OUTTAKE_SPECIMEN_INTAKE = 0; //angle
     public static int WRIST_ANGLE_INIT = 15; //angle
     public static int WRIST_ANGLE_DEPOSIT = 295; //angle
     public static int WRIST_ANGLE_SPECIMEN = 245; //angle

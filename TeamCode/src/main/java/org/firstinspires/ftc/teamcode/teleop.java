@@ -189,8 +189,8 @@ public class teleop extends OpMode {
 //        getSpecimenLocations();
         telemetry.addData("Slide Power:", powerOutput);
 //        telemetry.addData("Current State:", currState);
-        telemetry.addData("x", drive.pose.position.x);
-        telemetry.addData("y", drive.pose.position.y);
+//        telemetry.addData("x", drive.pose.position.x);
+//        telemetry.addData("y", drive.pose.position.y);
         telemetry.addData("heading (deg)", Math.toDegrees(drive.pose.heading.toDouble()));
 //        telemetry.addData("Loop Time:", loopTime.milliseconds());
 //        telemetry.addData("arm angle:", leftArm.getAngle());
@@ -198,7 +198,7 @@ public class teleop extends OpMode {
 //        telemetry.addData("Sample Distance (CM):", colorRangeSensor.getDistance(DistanceUnit.CM));
 //        telemetry.addData("Sample Distance (MM):", colorRangeSensor.getDistance(DistanceUnit.MM));
 
-//        telemetry.addData("slide position:", topSlide.getCurrentPosition());
+        telemetry.addData("slide position:", topSlide.getCurrentPosition());
 
         //drivetrain stuff here
         if (gamepad1.left_bumper){
@@ -409,14 +409,18 @@ public class teleop extends OpMode {
 
     public void moveSlides() {
         currentPos = (topSlide.getCurrentPosition() + bottomSlide.getCurrentPosition()) / 2.0;
-//        if (Math.abs(currentPos - targetPos) > 5) {
+        if (Math.abs(currentPos - targetPos) > 10) {
             currentBatteryVoltage = batteryVoltage.getVoltage();
             double voltageScale = 1; //ConstantValues.BASE_BATTERY_POWER / currentBatteryVoltage;
             powerOutput = slidePID.calculate(currentPos, targetPos);
             powerOutput = Math.max(-1, Math.min(1, powerOutput));
             topSlide.setPower(powerOutput * voltageScale);
             bottomSlide.setPower(powerOutput * voltageScale);
-//        }
+        }
+        else {
+            topSlide.setPower(0);
+            bottomSlide.setPower(0);
+        }
     }
 
     public void checkForSample() {

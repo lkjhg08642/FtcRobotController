@@ -74,6 +74,8 @@ public class CameraNav extends LinearOpMode {
         initAprilTag();
         builder.addProcessor(aprilTag);
 
+        builder.setStreamFormat(VisionPortal.StreamFormat.YUY2);
+
         visionPortal = builder.build();
 
     }
