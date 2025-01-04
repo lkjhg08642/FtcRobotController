@@ -37,8 +37,8 @@ public class Outtake {
         topSlideMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         bottomSlideMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 
-        bottomSlideMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        topSlideMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        bottomSlideMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        topSlideMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
         bottomSlideMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         topSlideMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);

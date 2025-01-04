@@ -31,6 +31,13 @@ public class slideTesting extends OpMode {
         telemetry.addData("bottom motor power", bottomSlide.getPower());
         telemetry.addData("top motor power", topSlide.getPower());
         telemetry.update();
+
+        bottomSlide.setTargetPosition(2000);
+        topSlide.setTargetPosition(2000);
+        bottomSlide.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        topSlide.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        bottomSlide.setVelocity(4000);
+        topSlide.setVelocity(4000);
     }
 
 }

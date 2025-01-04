@@ -37,9 +37,9 @@ public class blueSpecimen extends LinearOpMode {
     public static double[] startingPos = {0 - robotWidth, 72 - robotHeight};
     public static double[] preloadPos = {-2 - robotWidth, 35.65625};
     public static double[] firstSamplePos = {-34, 43};
-    public static double[] secondSamplePos = {-43, 47};
+    public static double[] secondSamplePos = {-42.65, 47};
     public static double[] thirdSamplePos = {-51.5, 48.5};
-    public static double[] specimenGrabPos = {-44.5, 60};
+    public static double[] specimenGrabPos = {-44.5, 60.25};
     public static double[] depositPosOne = {4 - robotWidth, 35.95625};
     public static double[] depositPosTwo = {8 - robotWidth, 35.95625};
 
@@ -126,14 +126,15 @@ public class blueSpecimen extends LinearOpMode {
             while (distTimer.milliseconds() < 100)
                 getSpecimenLocations();
 
-            if (Math.abs(xDistanceToSpecimen) <= 10) specimenGrabPos[0] = drive.pose.position.x + xDistanceToSpecimen;
+            specimenGrabPos[0] = drive.pose.position.x + xDistanceToSpecimen;
             telemetry.addData("Wall Dist:", currentDistance);
             telemetry.addData("Determined X Offset:", xDistanceToSpecimen);
             telemetry.update();
 //            sleep(10000);
             Actions.runBlocking(new ParallelAction(
                     drive.actionBuilder(drive.pose)
-                            .strafeTo(new Vector2d(specimenGrabPos[0], specimenGrabPos[1]))
+                            .strafeTo(new Vector2d(specimenGrabPos[0], specimenGrabPos[1]-3))
+                            .lineToY(specimenGrabPos[1])
                             .afterTime(0, outtake.closeClaw())
                             .afterTime(0.3, new ParallelAction(outtake.slidesSetSpecimen(), outtake.specimenArm(), outtake.specimenWristDeposit()))
                             .waitSeconds(0.4)
@@ -167,13 +168,14 @@ public class blueSpecimen extends LinearOpMode {
             distTimer.reset();
             while (distTimer.milliseconds() < 100)
                 getSpecimenLocations();
-            if (Math.abs(xDistanceToSpecimen) <= 10) specimenGrabPos[0] = drive.pose.position.x + xDistanceToSpecimen;
+            specimenGrabPos[0] = drive.pose.position.x + xDistanceToSpecimen;
             telemetry.addData("Wall Dist:", currentDistance);
             telemetry.addData("Determined X Offset:", xDistanceToSpecimen);
             telemetry.update();
             Actions.runBlocking(new ParallelAction(
                     drive.actionBuilder(drive.pose)
-                            .strafeTo(new Vector2d(specimenGrabPos[0], specimenGrabPos[1]))
+                            .strafeTo(new Vector2d(specimenGrabPos[0], specimenGrabPos[1]-3))
+                            .lineToY(specimenGrabPos[1])
                             .afterTime(0, outtake.closeClaw())
                             .afterTime(0.3, new ParallelAction(outtake.slidesSetSpecimen(), outtake.specimenArm(), outtake.specimenWristDeposit()))
                             .waitSeconds(0.4)
@@ -182,7 +184,7 @@ public class blueSpecimen extends LinearOpMode {
                             .strafeTo(new Vector2d(depositPosTwo[0], depositPosTwo[1]))
                             .afterTime(0, outtake.openClaw())
                             .waitSeconds(0.05)
-                            .lineToY(preloadPos[1] + 15)
+                            .lineToY(preloadPos[1] + 20)
                             .afterTime(0, new ParallelAction(outtake.initWrist(), outtake.initArm(), outtake.slidesSetBottom(),intake.lowerIntake()))
 //                            .strafeToLinearHeading(new Vector2d(specimenGrabPos[0], secondSamplePos[1]), Math.toRadians(270))
                             .waitSeconds(1.5)

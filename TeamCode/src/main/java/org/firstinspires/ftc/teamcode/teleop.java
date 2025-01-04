@@ -140,8 +140,8 @@ public class teleop extends OpMode {
         topSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         bottomSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 
-        bottomSlide.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        topSlide.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        bottomSlide.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER/*DcMotor.RunMode.RUN_USING_ENCODER*/);
+        topSlide.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER/*DcMotor.RunMode.RUN_USING_ENCODER*/);
 
         bottomSlide.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         topSlide.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -194,7 +194,7 @@ public class teleop extends OpMode {
         telemetry.addData("heading (deg)", Math.toDegrees(drive.pose.heading.toDouble()));
 //        telemetry.addData("Loop Time:", loopTime.milliseconds());
 //        telemetry.addData("arm angle:", leftArm.getAngle());
-//        telemetry.addData("SAMPLE COLOR:", sampleColor);
+        telemetry.addData("Red value:", colorRangeSensor.red());
 //        telemetry.addData("Sample Distance (CM):", colorRangeSensor.getDistance(DistanceUnit.CM));
 //        telemetry.addData("Sample Distance (MM):", colorRangeSensor.getDistance(DistanceUnit.MM));
 
@@ -409,17 +409,13 @@ public class teleop extends OpMode {
 
     public void moveSlides() {
         currentPos = (topSlide.getCurrentPosition() + bottomSlide.getCurrentPosition()) / 2.0;
-        if (Math.abs(currentPos - targetPos) > 10) {
+        if (Math.abs(currentPos - targetPos) > 5) {
             currentBatteryVoltage = batteryVoltage.getVoltage();
             double voltageScale = 1; //ConstantValues.BASE_BATTERY_POWER / currentBatteryVoltage;
             powerOutput = slidePID.calculate(currentPos, targetPos);
             powerOutput = Math.max(-1, Math.min(1, powerOutput));
             topSlide.setPower(powerOutput * voltageScale);
             bottomSlide.setPower(powerOutput * voltageScale);
-        }
-        else {
-            topSlide.setPower(0);
-            bottomSlide.setPower(0);
         }
     }
 
@@ -429,17 +425,17 @@ public class teleop extends OpMode {
             // Color detection of sample
             if (sampleRGB[0] > ConstantValues.COLOR_RED_THRESHOLD_FOR_YELLOW) {
                 sampleColor = SampleColor.YELLOW;
-                gamepad1.setLedColor(200, 190, 0, -1);
+                gamepad2.setLedColor(200, 190, 0, -1);
             } else if (sampleRGB[0] > ConstantValues.COLOR_RED_THRESHOLD_FOR_RED) {
                 sampleColor = SampleColor.RED;
-                gamepad1.setLedColor(150, 0, 0, -1);
+                gamepad2.setLedColor(150, 0, 0, -1);
             } else {
                 sampleColor = SampleColor.BLUE;
-                gamepad1.setLedColor(0, 0, 150, -1);
+                gamepad2.setLedColor(0, 0, 150, -1);
             }
         } else {
             sampleColor = SampleColor.NONE;
-            gamepad1.setLedColor(255, 255, 255, -1);
+            gamepad2.setLedColor(255, 255, 255, -1);
         }
     }
 
@@ -449,8 +445,8 @@ public class teleop extends OpMode {
         try {
             SharedPreferences prefs = hardwareMap.appContext.getSharedPreferences("Robot_Pos", 0);
             robotPos[0] = prefs.getFloat("x", 0);
-            robotPos[1] = prefs.getFloat("y", 0);
-            robotPos[2] = prefs.getFloat("heading", 0);
+            robotPos[1] = prefs.getFloat("y", 1);
+            robotPos[2] = prefs.getFloat("heading", 2);
 
         } catch (Exception e) {
             telemetry.addData("Error", "Falied to get heading");

@@ -11,7 +11,7 @@ public class FTCLibDualMotorPIDTuning extends LinearOpMode {
     private DcMotorEx topSlide, bottomSlide; // Two identical motors
     private PIDController pidController;
 
-    private double targetPosition = 1000; // Target position in encoder ticks
+    private double targetPosition = 1220; // Target position in encoder ticks
     private double p = 0.005, i = 0.0, d = 0.0; // Initial PID coefficients
 
     @Override
@@ -72,6 +72,11 @@ public class FTCLibDualMotorPIDTuning extends LinearOpMode {
                 targetPosition -= 50; // Decrease by 50 encoder ticks
                 sleep(200);
             }
+
+            if (gamepad1.left_bumper)
+                targetPosition = ConstantValues.LOW_HANG_POS;
+            else if (gamepad1.right_bumper)
+                targetPosition = 1220;
 
             // Get current position of the primary motor (left motor)
             double currentPosition = (double) (topSlide.getCurrentPosition() + bottomSlide.getCurrentPosition()) / 2.0;
