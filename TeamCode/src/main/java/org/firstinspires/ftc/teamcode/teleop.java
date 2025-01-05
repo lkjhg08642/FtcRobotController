@@ -304,6 +304,24 @@ public class teleop extends OpMode {
             intakeExtension.turnToAngle(ConstantValues.EXTENDED_ANGLE_INIT);
         }
 
+        // Testing rumble based on the color in the intake
+        SampleColor chosenColor = SampleColor.NONE;
+        checkForSample(); // updates sampleColor
+        if (gamepad2.dpad_left) { // red (this is super arbitrary)
+            chosenColor = SampleColor.RED;
+        } else if (gamepad2.dpad_up) { // yellow
+            chosenColor = SampleColor.YELLOW;
+        } else if (gamepad2.dpad_right) { // blue
+            chosenColor = SampleColor.BLUE;
+        } else if (gamepad2.dpad_down) { // none
+            chosenColor = SampleColor.NONE;
+        }
+
+        if (chosenColor != SampleColor.NONE && chosenColor != sampleColor) {
+            gamepad2.rumble(100);
+        }
+
+
         intakeMotor.setPower(gamepad2.right_stick_y);
 
         switch (currState) {
@@ -457,17 +475,17 @@ public class teleop extends OpMode {
             // Color detection of sample
             if (sampleRGB[0] > ConstantValues.COLOR_RED_THRESHOLD_FOR_YELLOW) {
                 sampleColor = SampleColor.YELLOW;
-                gamepad2.setLedColor(200, 190, 0, -1);
+//                gamepad2.setLedColor(200, 190, 0, -1);
             } else if (sampleRGB[0] > ConstantValues.COLOR_RED_THRESHOLD_FOR_RED) {
                 sampleColor = SampleColor.RED;
-                gamepad2.setLedColor(150, 0, 0, -1);
+//                gamepad2.setLedColor(150, 0, 0, -1);
             } else {
                 sampleColor = SampleColor.BLUE;
-                gamepad2.setLedColor(0, 0, 150, -1);
+//                gamepad2.setLedColor(0, 0, 150, -1);
             }
         } else {
             sampleColor = SampleColor.NONE;
-            gamepad2.setLedColor(255, 255, 255, -1);
+//            gamepad2.setLedColor(255, 255, 255, -1);
         }
     }
 
