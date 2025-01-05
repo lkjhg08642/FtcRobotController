@@ -402,6 +402,26 @@ public class teleop extends OpMode {
         telemetry.update();
     }
 
+    public void hang() {
+        // based on what I can tell of the constant values
+        leftHook.turnToAngle(ConstantValues.HOOK_INIT_POS);
+        rightHook.turnToAngle(ConstantValues.HOOK_INIT_POS);
+
+        targetPos = ConstantValues.UP_HANG_POS;
+        whileMoveSlides();
+        targetPos = ConstantValues.LOW_HANG_POS;
+        whileMoveSlides();
+
+        leftHook.turnToAngle(ConstantValues.LEFT_HOOK_UP_POS);
+        rightHook.turnToAngle(ConstantValues.RIGHT_HOOK_UP_POS);
+
+        targetPos = ConstantValues.UP_HANG_POS;
+        whileMoveSlides();
+        targetPos = ConstantValues.LOW_HANG_POS;
+        whileMoveSlides();
+
+    }
+
     public void turnArm(int angle) {
         leftArm.turnToAngle(angle);
         rightArm.turnToAngle(angle);
@@ -410,6 +430,18 @@ public class teleop extends OpMode {
     public void moveSlides() {
         currentPos = (topSlide.getCurrentPosition() + bottomSlide.getCurrentPosition()) / 2.0;
         if (Math.abs(currentPos - targetPos) > 5) {
+            currentBatteryVoltage = batteryVoltage.getVoltage();
+            double voltageScale = 1; //ConstantValues.BASE_BATTERY_POWER / currentBatteryVoltage;
+            powerOutput = slidePID.calculate(currentPos, targetPos);
+            powerOutput = Math.max(-1, Math.min(1, powerOutput));
+            topSlide.setPower(powerOutput * voltageScale);
+            bottomSlide.setPower(powerOutput * voltageScale);
+        }
+    }
+
+    public void whileMoveSlides() {
+        currentPos = (topSlide.getCurrentPosition() + bottomSlide.getCurrentPosition()) / 2.0;
+        while (Math.abs(currentPos - targetPos) > 5) {
             currentBatteryVoltage = batteryVoltage.getVoltage();
             double voltageScale = 1; //ConstantValues.BASE_BATTERY_POWER / currentBatteryVoltage;
             powerOutput = slidePID.calculate(currentPos, targetPos);
