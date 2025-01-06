@@ -307,6 +307,24 @@ public class teleop extends OpMode {
             intakeExtension.turnToAngle(ConstantValues.EXTENDED_ANGLE_INIT);
         }
 
+        // Testing rumble based on the color in the intake
+        SampleColor chosenColor = SampleColor.NONE;
+        checkForSample(); // updates sampleColor
+        if (gamepad2.dpad_left) { // red (this is super arbitrary)
+            chosenColor = SampleColor.RED;
+        } else if (gamepad2.dpad_up) { // yellow
+            chosenColor = SampleColor.YELLOW;
+        } else if (gamepad2.dpad_right) { // blue
+            chosenColor = SampleColor.BLUE;
+        } else if (gamepad2.dpad_down) { // none
+            chosenColor = SampleColor.NONE;
+        }
+
+        if (chosenColor != SampleColor.NONE && chosenColor != sampleColor) {
+            gamepad2.rumble(100);
+        }
+
+
         intakeMotor.setPower(gamepad2.right_stick_y);
 
         switch (currState) {
@@ -405,6 +423,26 @@ public class teleop extends OpMode {
         telemetry.update();
     }
 
+    public void hang() {
+        // based on what I can tell of the constant values
+        leftHook.turnToAngle(ConstantValues.HOOK_INIT_POS);
+        rightHook.turnToAngle(ConstantValues.HOOK_INIT_POS);
+
+        targetPos = ConstantValues.UP_HANG_POS;
+        whileMoveSlides();
+        targetPos = ConstantValues.LOW_HANG_POS;
+        whileMoveSlides();
+
+        leftHook.turnToAngle(ConstantValues.LEFT_HOOK_UP_POS);
+        rightHook.turnToAngle(ConstantValues.RIGHT_HOOK_UP_POS);
+
+        targetPos = ConstantValues.UP_HANG_POS;
+        whileMoveSlides();
+        targetPos = ConstantValues.LOW_HANG_POS;
+        whileMoveSlides();
+
+    }
+
     public void turnArm(int angle) {
         leftArm.turnToAngle(angle);
         rightArm.turnToAngle(angle);
@@ -422,23 +460,35 @@ public class teleop extends OpMode {
         }
     }
 
+    public void whileMoveSlides() {
+        currentPos = (topSlide.getCurrentPosition() + bottomSlide.getCurrentPosition()) / 2.0;
+        while (Math.abs(currentPos - targetPos) > 5) {
+            currentBatteryVoltage = batteryVoltage.getVoltage();
+            double voltageScale = 1; //ConstantValues.BASE_BATTERY_POWER / currentBatteryVoltage;
+            powerOutput = slidePID.calculate(currentPos, targetPos);
+            powerOutput = Math.max(-1, Math.min(1, powerOutput));
+            topSlide.setPower(powerOutput * voltageScale);
+            bottomSlide.setPower(powerOutput * voltageScale);
+        }
+    }
+
     public void checkForSample() {
         if (colorRangeSensor.getDistance(DistanceUnit.CM) < ConstantValues.COLOR_SENSOR_DISTANCE) {
             int[] sampleRGB = {colorRangeSensor.red(), colorRangeSensor.green(), colorRangeSensor.blue()};
             // Color detection of sample
             if (sampleRGB[0] > ConstantValues.COLOR_RED_THRESHOLD_FOR_YELLOW) {
                 sampleColor = SampleColor.YELLOW;
-                gamepad2.setLedColor(200, 190, 0, -1);
+//                gamepad2.setLedColor(200, 190, 0, -1);
             } else if (sampleRGB[0] > ConstantValues.COLOR_RED_THRESHOLD_FOR_RED) {
                 sampleColor = SampleColor.RED;
-                gamepad2.setLedColor(150, 0, 0, -1);
+//                gamepad2.setLedColor(150, 0, 0, -1);
             } else {
                 sampleColor = SampleColor.BLUE;
-                gamepad2.setLedColor(0, 0, 150, -1);
+//                gamepad2.setLedColor(0, 0, 150, -1);
             }
         } else {
             sampleColor = SampleColor.NONE;
-            gamepad2.setLedColor(255, 255, 255, -1);
+//            gamepad2.setLedColor(255, 255, 255, -1);
         }
     }
 
