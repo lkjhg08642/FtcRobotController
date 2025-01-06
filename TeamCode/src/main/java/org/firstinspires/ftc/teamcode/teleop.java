@@ -26,6 +26,7 @@ import com.qualcomm.robotcore.hardware.DistanceSensor;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.robotcore.external.Const;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.subsystems.Outtake;
@@ -187,18 +188,18 @@ public class teleop extends OpMode {
         loopTime.reset();
         drive.updatePoseEstimate();
 //        getSpecimenLocations();
-        telemetry.addData("Slide Power:", powerOutput);
-//        telemetry.addData("Current State:", currState);
+//        telemetry.addData("Slide Power:", powerOutput);
+        telemetry.addData("Current State:", currState);
 //        telemetry.addData("x", drive.pose.position.x);
 //        telemetry.addData("y", drive.pose.position.y);
         telemetry.addData("heading (deg)", Math.toDegrees(drive.pose.heading.toDouble()));
 //        telemetry.addData("Loop Time:", loopTime.milliseconds());
 //        telemetry.addData("arm angle:", leftArm.getAngle());
-        telemetry.addData("Color sensor dist:", colorRangeSensor.getDistance(DistanceUnit.CM));
+//        telemetry.addData("Color sensor dist:", colorRangeSensor.getDistance(DistanceUnit.CM));
 //        telemetry.addData("Sample Distance (CM):", colorRangeSensor.getDistance(DistanceUnit.CM));
 //        telemetry.addData("Sample Distance (MM):", colorRangeSensor.getDistance(DistanceUnit.MM));
 
-        telemetry.addData("slide position:", topSlide.getCurrentPosition());
+//        telemetry.addData("slide position:", topSlide.getCurrentPosition());
 
         //drivetrain stuff here
         if (gamepad1.left_bumper){
@@ -214,15 +215,17 @@ public class teleop extends OpMode {
         if (currState == RobotState.DRIVING && gamepad2.triangle) {
             if (gamepad1.left_bumper)
                 targetPos = ConstantValues.UP_HANG_POS;
-            else if (gamepad1.right_bumper)
-                targetPos = ConstantValues.LOW_HANG_POS;
-            else if (gamepad1.dpad_up)
-                targetPos = ConstantValues.HIGH_BASKET_POS;
-            else if (gamepad1.dpad_down) {
+            else if (gamepad1.right_bumper) {
+                ConstantValues.P = 0;
                 targetPos = ConstantValues.BOTTOM_POS;
+            }
+//            else if (gamepad1.dpad_up)
+//                targetPos = ConstantValues.HIGH_BASKET_POS;
+//            else if (gamepad1.dpad_down) {
+//                targetPos = ConstantValues.BOTTOM_POS;
 //                leftHook.turnToAngle(ConstantValues.HOOK_INIT_POS);
 //                rightHook.turnToAngle(ConstantValues.HOOK_INIT_POS);
-            }
+//            }
 
             if (gamepad1.start) {
                 leftHook.turnToAngle(ConstantValues.LEFT_HOOK_UP_POS);

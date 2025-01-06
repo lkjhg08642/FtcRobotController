@@ -25,6 +25,9 @@ public class Outtake {
     SimpleServo leftArm;
     SimpleServo rightArm;
 
+    SimpleServo leftHook;
+    SimpleServo rightHook;
+
     SimpleServo wrist;
     SimpleServo claw;
 
@@ -51,6 +54,9 @@ public class Outtake {
         rightArm = new SimpleServo(hardwareMap, "rightArm", 0, 355);
         leftArm = new SimpleServo(hardwareMap, "leftArm", 0, 355);
 
+        leftHook = new SimpleServo(hardwareMap, "leftHook", 0, 355);
+        rightHook = new SimpleServo(hardwareMap, "rightHook", 0, 355);
+
         claw = new SimpleServo(hardwareMap, "claw", 0, 100);
         wrist = new SimpleServo(hardwareMap, "wrist", 0, 355);
 
@@ -59,6 +65,11 @@ public class Outtake {
 
         leftArm.setInverted(true);
         rightArm.setInverted(true);
+
+        leftHook.setInverted(true);
+        rightHook.setInverted(true);
+        leftHook.turnToAngle(ConstantValues.HOOK_INIT_POS);
+        rightHook.turnToAngle(ConstantValues.HOOK_INIT_POS /*+ ConstantValues.RIGHT_HOOK_OFFSET*/);
 
 //        rightArm.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT);
 //        leftArm.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT);
@@ -89,6 +100,16 @@ public class Outtake {
         }
     }
 
+    public class raiseHooks implements Action {
+
+        @Override
+        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+            leftHook.turnToAngle(ConstantValues.LEFT_HOOK_UP_POS-5);
+            rightHook.turnToAngle(ConstantValues.RIGHT_HOOK_UP_POS-10);
+            return false;
+        }
+    }
+
     public class initArm implements Action {
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
@@ -113,13 +134,12 @@ public class Outtake {
             return false;
         }
     }
-    //TODO: IMPLEMENT GRAB SPECIMIN FROM WALL
     public class wallArm implements Action {
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
             rightArm.turnToAngle(ConstantValues.OUTTAKE_SPECIMEN_INTAKE);
             leftArm.turnToAngle(ConstantValues.OUTTAKE_SPECIMEN_INTAKE);
-            return true;
+            return false;
         }
     }
 
@@ -213,6 +233,7 @@ public class Outtake {
     public Action openClaw() {return new openClaw();}
     public Action closeClaw() {return new closeClaw();}
     public Action specimenClaw() {return new specimenClaw();}
+    public Action raiseHooks() {return new raiseHooks();}
     public Action initWrist() {return new initWrist();}
     public Action depositWrist() {return new depositWrist();}
     public Action specimenWristIntake() {return new specimenWristIntake();}
@@ -225,7 +246,7 @@ public class Outtake {
     public Action stopSlides() {return new stopSlides();}
     public Action highBasketArm() {return new highBasketArm();}
     public Action specimenArm() {return new specimenArm();}
-    public Action wallArm() {return new specimenArm();}
+    public Action wallArm() {return new wallArm();}
     public Action initArm() {return new initArm();}
 
 }

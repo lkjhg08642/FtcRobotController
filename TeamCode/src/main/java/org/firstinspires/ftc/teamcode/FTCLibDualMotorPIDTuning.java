@@ -74,7 +74,7 @@ public class FTCLibDualMotorPIDTuning extends LinearOpMode {
             }
 
             if (gamepad1.left_bumper)
-                targetPosition = ConstantValues.LOW_HANG_POS;
+                targetPosition = ConstantValues.BOTTOM_POS;
             else if (gamepad1.right_bumper)
                 targetPosition = 1220;
 

@@ -37,7 +37,7 @@ public class blueSpecimen extends LinearOpMode {
     public static double[] startingPos = {0 - robotWidth, 72 - robotHeight};
     public static double[] preloadPos = {-2 - robotWidth, 35.65625};
     public static double[] firstSamplePos = {-34, 43};
-    public static double[] secondSamplePos = {-42.65, 47};
+    public static double[] secondSamplePos = {-41.65, 47};
     public static double[] thirdSamplePos = {-51.5, 48.5};
     public static double[] specimenGrabPos = {-44.5, 60.25};
     public static double[] depositPosOne = {4 - robotWidth, 35.95625};
@@ -84,7 +84,8 @@ public class blueSpecimen extends LinearOpMode {
                 .strafeToLinearHeading(new Vector2d(secondSamplePos[0], secondSamplePos[1]), Math.toRadians(225))
                 .waitSeconds(0.3)
                 .afterTime(0.7, intake.outtakeSample())
-                .strafeToLinearHeading(new Vector2d(specimenGrabPos[0], secondSamplePos[1]), Math.toRadians(130))
+                .turnTo(Math.toRadians(130))
+//                .strafeToLinearHeading(new Vector2d(specimenGrabPos[0], secondSamplePos[1]), Math.toRadians(130))
                 .waitSeconds(0.5)
                 //Third Sample
 //                .afterTime(0, intake.intakeSample())
@@ -123,8 +124,8 @@ public class blueSpecimen extends LinearOpMode {
                 telemetry.update();
             }
             distTimer.reset();
-            while (distTimer.milliseconds() < 100)
-                getSpecimenLocations();
+//            while (distTimer.milliseconds() < 100)
+            getSpecimenLocations();
 
             specimenGrabPos[0] = drive.pose.position.x + xDistanceToSpecimen;
             telemetry.addData("Wall Dist:", currentDistance);
@@ -145,7 +146,7 @@ public class blueSpecimen extends LinearOpMode {
                             //First Sample
                             .lineToY(preloadPos[1] + 4)
                             .afterTime(0, new ParallelAction(outtake.slidesSetBottom(), outtake.wallArm(), outtake.specimenWristIntake(), outtake.specimenClaw()))
-                            .strafeToLinearHeading(new Vector2d(specimenGrabPos[0], secondSamplePos[1]), Math.toRadians(270))
+                            .strafeToLinearHeading(new Vector2d(specimenGrabPos[0] + 12, secondSamplePos[1]), Math.toRadians(270))
                             .waitSeconds(0.3)
                             .afterTime(0, outtake.stopSlides())
                             .build(),
@@ -166,8 +167,8 @@ public class blueSpecimen extends LinearOpMode {
                 telemetry.update();
             }
             distTimer.reset();
-            while (distTimer.milliseconds() < 100)
-                getSpecimenLocations();
+//            while (distTimer.milliseconds() < 100)
+            getSpecimenLocations();
             specimenGrabPos[0] = drive.pose.position.x + xDistanceToSpecimen;
             telemetry.addData("Wall Dist:", currentDistance);
             telemetry.addData("Determined X Offset:", xDistanceToSpecimen);
@@ -184,10 +185,10 @@ public class blueSpecimen extends LinearOpMode {
                             .strafeTo(new Vector2d(depositPosTwo[0], depositPosTwo[1]))
                             .afterTime(0, outtake.openClaw())
                             .waitSeconds(0.05)
-                            .lineToY(preloadPos[1] + 20)
-                            .afterTime(0, new ParallelAction(outtake.initWrist(), outtake.initArm(), outtake.slidesSetBottom(),intake.lowerIntake()))
+                            .afterDisp(15, new ParallelAction(outtake.initWrist(), outtake.initArm(), outtake.slidesSetBottom(),intake.lowerIntake()))
+                            .strafeTo(new Vector2d(specimenGrabPos[0], specimenGrabPos[1]))
 //                            .strafeToLinearHeading(new Vector2d(specimenGrabPos[0], secondSamplePos[1]), Math.toRadians(270))
-                            .waitSeconds(1.5)
+//                            .waitSeconds(1.5)
                             .afterTime(0, outtake.stopSlides())
                             .build(),
                     outtake.updateSlides()

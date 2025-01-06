@@ -29,8 +29,9 @@ public class blueSample extends LinearOpMode {
     public static double[] preloadPos = {3.25 + robotWidth, 35.65625};
     public static double[] firstSamplePos = {47.125, 43.21875};
     public static double[] secondSamplePos = {56.525, 48.21875};
-    public static double[] thirdSamplePos = {49.125, 39.71875};
-    public static double[] depositPos = {51, 59};
+    public static double[] thirdSamplePos = {48.625, 40.01875};
+    public static double[] depositPos = {51.45, 59.45};
+    public static double[] parkPos = {15, 17.8};
 
 
     @Override
@@ -87,10 +88,13 @@ public class blueSample extends LinearOpMode {
                 .afterTime(0, new ParallelAction(outtake.closeClaw(), intake.stopIntake()))
                 .afterTime(0.5, outtake.slidesSetTop())
                 .afterTime(0.6, new ParallelAction(outtake.highBasketArm(), outtake.depositWrist()))
-                .waitSeconds(2)
-                .afterTime(0, outtake.openClaw())
+                .afterTime(2, outtake.openClaw())
+                .waitSeconds(2.25)
                 .afterTime(0.15, new ParallelAction(outtake.slidesSetBottom(), outtake.initArm(), outtake.initWrist()))
-                .waitSeconds(4)
+                .splineToLinearHeading(new Pose2d(parkPos[0] + 10, parkPos[1], Math.toRadians(0)), Math.toRadians(180))
+                .afterTime(0, outtake.raiseHooks())
+                .lineToX(parkPos[0])
+//                .waitSeconds(4)
                 .afterTime(0, outtake.stopSlides())
                 .build();
 

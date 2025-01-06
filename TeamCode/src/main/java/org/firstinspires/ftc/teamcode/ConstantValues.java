@@ -9,7 +9,7 @@ public class ConstantValues {
     public static int INTAKE_ANGLE_UP = 150; //angle
     public static int EXTENDED_ANGLE_INIT = 355; //angle
     public static int EXTENDED_ANGLE = 285; //angle
-    public static double INTAKE_POWER = 0.8; //power
+    public static double INTAKE_POWER = 1; //power
     public static double COLOR_SENSOR_DISTANCE = 10; //CM
     public static double COLOR_RED_THRESHOLD_FOR_YELLOW = 800;
     public static double COLOR_RED_THRESHOLD_FOR_RED = 350;
@@ -19,7 +19,7 @@ public class ConstantValues {
     public static int OUTTAKE_ANGLE_INIT = 281; //angle        MAKE THIS ANGLE BIGGER AGAIN AFTER BLOCKER REPRINT
     public static int OUTTAKE_HIGH_BASKET = 94; //old angle: 118 angle
     public static int OUTTAKE_LOW_BASKET = 116; //angle
-    public static int OUTTAKE_SPECIMEN_DEPOSIT = 9; //11angle
+    public static int OUTTAKE_SPECIMEN_DEPOSIT = 6; //11angle
     public static int OUTTAKE_SPECIMEN_INTAKE = 0; //angle
     public static int WRIST_ANGLE_INIT = 15; //angle
     public static int WRIST_ANGLE_DEPOSIT = 295; //angle
@@ -34,13 +34,13 @@ public class ConstantValues {
     public static int LOW_BASKET_POS = 1125; //ticks
     public static int UP_HANG_POS = 1220; //ticks 1220
     public static int HIGHEST_HANG_POS = 2640; // ticks
-    public static int LOW_HANG_POS = 650; //ticks 720
+    public static int LOW_HANG_POS = 700; //ticks 720
     public static int ARM_SLIDE_HEIGHT_THRESHOLD = 305; //ticks
 
     //Hang
     public static int HOOK_INIT_POS = 0; //angle
     public static int RIGHT_HOOK_UP_POS = 240; //angle
-    public static int LEFT_HOOK_UP_POS = 165; //angle
+    public static int LEFT_HOOK_UP_POS = 250; //angle
 
     //DT
     public static double SLOWMODE = 0.5;
