@@ -388,9 +388,9 @@ public class teleop extends OpMode {
                     turnArm(ConstantValues.OUTTAKE_SPECIMEN_INTAKE);
                     claw.turnToAngle(ConstantValues.CLAW_SPECIMEN);
                 } else if (gamepad2.options) {
-                    targetPos = ConstantValues.SECOND_SPECIMIN_POS;
+                    targetPos = /*ConstantValues.SECOND_SPECIMIN_POS*/ 800;
                     wrist.turnToAngle(ConstantValues.WRIST_ANGLE_SPECIMEN);
-                    turnArm(ConstantValues.OUTTAKE_SPECIMEN_DEPOSIT);
+                    turnArm(/*ConstantValues.OUTTAKE_SPECIMEN_DEPOSIT*/ 12);
                     //claw.turnToAngle(ConstantValues.CLAW_SPECIMEN);
                 } else if (gamepad2.left_bumper) {
                         targetPos = ConstantValues.HIGH_BASKET_POS;
