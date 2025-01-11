@@ -199,7 +199,8 @@ public class teleop extends OpMode {
 //        telemetry.addData("Sample Distance (CM):", colorRangeSensor.getDistance(DistanceUnit.CM));
 //        telemetry.addData("Sample Distance (MM):", colorRangeSensor.getDistance(DistanceUnit.MM));
 
-//        telemetry.addData("slide position:", topSlide.getCurrentPosition());
+        telemetry.addData("slide position:", topSlide.getCurrentPosition());
+        telemetry.addData("Target position: ", targetPos);
 
         //drivetrain stuff here
         if (gamepad1.left_bumper){
@@ -245,7 +246,8 @@ public class teleop extends OpMode {
             if (disFrom90 > disFromNeg90)
                 angle = -90;
             Actions.runBlocking(new SequentialAction(drive.actionBuilder(drive.pose).turnTo(Math.toRadians(angle)).build()));
-        } else if (gamepad1.x && !gotLastSample) { //Only run if we have extra specimen
+        }
+        else if (gamepad1.x && !gotLastSample) { //Only run if we have extra specimen
             gotLastSample = true;
             Actions.runBlocking(new ParallelAction(
                     drive.actionBuilder(drive.pose)
@@ -310,13 +312,13 @@ public class teleop extends OpMode {
         // Testing rumble based on the color in the intake
         SampleColor chosenColor = SampleColor.NONE;
         checkForSample(); // updates sampleColor
-        if (gamepad2.dpad_left) { // red (this is super arbitrary)
+        if (gamepad1.dpad_left) { // red (this is super arbitrary)
             chosenColor = SampleColor.RED;
-        } else if (gamepad2.dpad_up) { // yellow
+        } else if (gamepad1.dpad_up) { // yellow
             chosenColor = SampleColor.YELLOW;
-        } else if (gamepad2.dpad_right) { // blue
+        } else if (gamepad1.dpad_right) { // blue
             chosenColor = SampleColor.BLUE;
-        } else if (gamepad2.dpad_down) { // none
+        } else if (gamepad1.dpad_down) { // none
             chosenColor = SampleColor.NONE;
         }
 

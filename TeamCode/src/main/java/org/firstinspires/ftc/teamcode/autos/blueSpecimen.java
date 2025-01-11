@@ -123,18 +123,18 @@ public class blueSpecimen extends LinearOpMode {
                 }
                 telemetry.update();
             }
-            distTimer.reset();
-//            while (distTimer.milliseconds() < 100)
+            Actions.runBlocking(outtake.raiseHooks());
             getSpecimenLocations();
 
-            specimenGrabPos[0] = drive.pose.position.x + xDistanceToSpecimen;
+            if (xDistanceToSpecimen < 40) specimenGrabPos[0] = drive.pose.position.x + xDistanceToSpecimen;
             telemetry.addData("Wall Dist:", currentDistance);
             telemetry.addData("Determined X Offset:", xDistanceToSpecimen);
             telemetry.update();
 //            sleep(10000);
             Actions.runBlocking(new ParallelAction(
                     drive.actionBuilder(drive.pose)
-                            .strafeTo(new Vector2d(specimenGrabPos[0], specimenGrabPos[1]-3))
+                            .afterTime(0, outtake.lowerHooks())
+                            .strafeTo(new Vector2d(specimenGrabPos[0], specimenGrabPos[1]-7))
                             .lineToY(specimenGrabPos[1])
                             .afterTime(0, outtake.closeClaw())
                             .afterTime(0.3, new ParallelAction(outtake.slidesSetSpecimen(), outtake.specimenArm(), outtake.specimenWristDeposit()))
@@ -166,16 +166,16 @@ public class blueSpecimen extends LinearOpMode {
                 telemetry.addData("Wall Dist:", currentDistance);
                 telemetry.update();
             }
-            distTimer.reset();
-//            while (distTimer.milliseconds() < 100)
+            Actions.runBlocking(outtake.raiseHooks());
             getSpecimenLocations();
-            specimenGrabPos[0] = drive.pose.position.x + xDistanceToSpecimen;
+            if (xDistanceToSpecimen < 40) specimenGrabPos[0] = drive.pose.position.x + xDistanceToSpecimen;
             telemetry.addData("Wall Dist:", currentDistance);
             telemetry.addData("Determined X Offset:", xDistanceToSpecimen);
             telemetry.update();
             Actions.runBlocking(new ParallelAction(
                     drive.actionBuilder(drive.pose)
-                            .strafeTo(new Vector2d(specimenGrabPos[0], specimenGrabPos[1]-3))
+                            .afterTime(0, outtake.lowerHooks())
+                            .strafeTo(new Vector2d(specimenGrabPos[0], specimenGrabPos[1]-7))
                             .lineToY(specimenGrabPos[1])
                             .afterTime(0, outtake.closeClaw())
                             .afterTime(0.3, new ParallelAction(outtake.slidesSetSpecimen(), outtake.specimenArm(), outtake.specimenWristDeposit()))
@@ -186,6 +186,7 @@ public class blueSpecimen extends LinearOpMode {
                             .afterTime(0, outtake.openClaw())
                             .waitSeconds(0.05)
                             .afterDisp(15, new ParallelAction(outtake.initWrist(), outtake.initArm(), outtake.slidesSetBottom(),intake.lowerIntake()))
+                            .lineToY(depositPosTwo[1] + 5)
                             .strafeTo(new Vector2d(specimenGrabPos[0], specimenGrabPos[1]))
 //                            .strafeToLinearHeading(new Vector2d(specimenGrabPos[0], secondSamplePos[1]), Math.toRadians(270))
 //                            .waitSeconds(1.5)

@@ -71,8 +71,8 @@ public class Outtake {
         leftHook.turnToAngle(ConstantValues.HOOK_INIT_POS);
         rightHook.turnToAngle(ConstantValues.HOOK_INIT_POS /*+ ConstantValues.RIGHT_HOOK_OFFSET*/);
 
-//        rightArm.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT);
-//        leftArm.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT);
+        rightArm.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT - 10);
+        leftArm.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT - 10);
 
         claw.turnToAngle(ConstantValues.CLAW_CLOSED);
         wrist.turnToAngle(ConstantValues.WRIST_ANGLE_SPECIMEN);
@@ -106,6 +106,15 @@ public class Outtake {
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
             leftHook.turnToAngle(ConstantValues.LEFT_HOOK_UP_POS-5);
             rightHook.turnToAngle(ConstantValues.RIGHT_HOOK_UP_POS-10);
+            return false;
+        }
+    }
+    public class lowerHooks implements Action {
+
+        @Override
+        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+            leftHook.turnToAngle(ConstantValues.HOOK_INIT_POS);
+            rightHook.turnToAngle(ConstantValues.HOOK_INIT_POS);
             return false;
         }
     }
@@ -234,6 +243,7 @@ public class Outtake {
     public Action closeClaw() {return new closeClaw();}
     public Action specimenClaw() {return new specimenClaw();}
     public Action raiseHooks() {return new raiseHooks();}
+    public Action lowerHooks() {return new lowerHooks();}
     public Action initWrist() {return new initWrist();}
     public Action depositWrist() {return new depositWrist();}
     public Action specimenWristIntake() {return new specimenWristIntake();}

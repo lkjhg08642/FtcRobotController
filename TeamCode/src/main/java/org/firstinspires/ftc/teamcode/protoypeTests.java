@@ -9,6 +9,8 @@ import com.qualcomm.robotcore.hardware.ColorSensor;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DistanceSensor;
+import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.ServoImplEx;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
@@ -28,6 +30,9 @@ public class protoypeTests extends OpMode {
     double angle = ConstantValues.OUTTAKE_ANGLE_INIT;
     double wristangle = ConstantValues.WRIST_ANGLE_INIT;
 
+    SimpleServo blocker;
+    ServoImplEx newBlocker;
+
     SimpleServo leftArm;
     SimpleServo rightArm;
     SimpleServo wrist;
@@ -40,6 +45,7 @@ public class protoypeTests extends OpMode {
     ElapsedTime distanceTimer = new ElapsedTime();
 
     AnalogInput ultra;
+    int targetAngle = 0;
 
     @Override
     public void init() {
@@ -60,12 +66,19 @@ public class protoypeTests extends OpMode {
 
         //colorSensor = hardwareMap.get(ColorSensor.class, "Color Sensor");
         //colorRangeSensor = hardwareMap.get(ColorRangeSensor.class, "Color Sensor");
+//        blocker = new SimpleServo(hardwareMap, "blocker", 0, 355);
+//        blocker.setInverted(true);
+//        blocker.turnToAngle(0);
+        newBlocker = hardwareMap.get(ServoImplEx.class, "blocker");
+        newBlocker.setDirection(Servo.Direction.REVERSE);
+        newBlocker.setPosition(0);
 
 //        intakeExtension = new SimpleServo(hardwareMap, "intakeExtension", 20, 355);
-//        wrist = new SimpleServo(hardwareMap, "wrist", 0, 355);
+        wrist = new SimpleServo(hardwareMap, "wrist", 0, 355);
 ////        outtakeClaw.setDirection(Servo.Direction.REVERSE);
 //        intakeExtension.setInverted(true);
-//        wrist.setInverted(true);
+        wrist.setInverted(true);
+        wrist.turnToAngle(ConstantValues.WRIST_ANGLE_INIT);
 //        intakeExtension.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT);
         //leftArm.setInverted(true);
         //colorSensor.enableLed(false);
@@ -75,6 +88,22 @@ public class protoypeTests extends OpMode {
     public void loop() {
         telemetry.addData("top motor pos:", rightMotor.getCurrentPosition());
         telemetry.addData("bottom motor pos:", leftMotor.getCurrentPosition());
+        telemetry.addData("blocker pos:", newBlocker.getPosition());
+        telemetry.addData("target pos", targetAngle);
+
+        if (gamepad1.left_bumper)
+            targetAngle += 0.01;
+        else if (gamepad1.right_bumper)
+            targetAngle -= 0.01;
+
+        if (gamepad1.a)
+            newBlocker.setPwmDisable();
+        else if (gamepad1.b)
+            newBlocker.setPwmEnable();
+
+//        if (gamepad1.x)
+        newBlocker.setPosition(targetAngle);
+        telemetry.update();
     }
 
 }
