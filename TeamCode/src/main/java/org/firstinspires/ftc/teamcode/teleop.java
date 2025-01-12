@@ -213,7 +213,7 @@ public class teleop extends OpMode {
         topRightMotor.setPower((gamepad1.right_stick_y + gamepad1.right_stick_x + gamepad1.left_stick_x)*mult);
         bottomRightMotor.setPower((gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x)*mult);
 
-        if (currState == RobotState.DRIVING && gamepad2.triangle) {
+        if (currState == RobotState.DRIVING && gamepad2.share) {
             if (gamepad1.left_bumper)
                 targetPos = ConstantValues.UP_HANG_POS;
             else if (gamepad1.right_bumper) {
@@ -247,54 +247,54 @@ public class teleop extends OpMode {
                 angle = -90;
             Actions.runBlocking(new SequentialAction(drive.actionBuilder(drive.pose).turnTo(Math.toRadians(angle)).build()));
         }
-        else if (gamepad1.x && !gotLastSample) { //Only run if we have extra specimen
-            gotLastSample = true;
-            Actions.runBlocking(new ParallelAction(
-                    drive.actionBuilder(drive.pose)
-                            .strafeToLinearHeading(new Vector2d(specimenGrabPos[0], secondSamplePos[1]), Math.toRadians(270))
-                            .waitSeconds(0.3)
-                            .afterTime(0, outtake.stopSlides())
-                            .build(),
-                    outtake.updateSlides()
-            ));
-            Actions.runBlocking(outtake.startSlides());
-            double currentDistance = 0;
-            telemetry.addData("Wall Dist:", currentDistance);
-            while (distanceMeasurements.size() < 5) {
-                currentDistance = distance.getDistance(DistanceUnit.INCH);
-                if (currentDistance == 0) currentDistance = 20.75;
-                distanceMeasurements.add(currentDistance);
-                if (distanceMeasurements.size() > 5) {
-                    distanceMeasurements.poll();
-                }
-                telemetry.addData("Wall Dist:", currentDistance);
-                telemetry.update();
-            }
-            getSpecimenLocations();
-            if (Math.abs(xDistanceToSpecimen) <= 10) specimenGrabPos[0] = drive.pose.position.x + xDistanceToSpecimen;
-            telemetry.addData("Wall Dist:", currentDistance);
-            telemetry.addData("Determined X Offset:", xDistanceToSpecimen);
-            telemetry.update();
-            Actions.runBlocking(new ParallelAction(
-                    drive.actionBuilder(drive.pose)
-                            .strafeTo(new Vector2d(specimenGrabPos[0], specimenGrabPos[1]))
-                            .afterTime(0, outtake.closeClaw())
-                            .afterTime(0.3, new ParallelAction(outtake.slidesSetSpecimen(), outtake.specimenArm(), outtake.specimenWristDeposit()))
-                            .waitSeconds(0.4)
-//                            .setTangent(Math.toRadians(270))
-                            .strafeToLinearHeading(new Vector2d(depositPosTwo[0], depositPosTwo[1] + 15), Math.toRadians(90))
-                            .strafeTo(new Vector2d(depositPosTwo[0], depositPosTwo[1]))
-                            .afterTime(0, outtake.openClaw())
-                            .waitSeconds(0.05)
-                            .lineToY(preloadPos[1] + 15)
-                            .afterTime(0, new ParallelAction(outtake.initWrist(), outtake.initArm(), outtake.slidesSetBottom()))
+//        else if (gamepad1.x && !gotLastSample) { //Only run if we have extra specimen
+//            gotLastSample = true;
+//            Actions.runBlocking(new ParallelAction(
+//                    drive.actionBuilder(drive.pose)
 //                            .strafeToLinearHeading(new Vector2d(specimenGrabPos[0], secondSamplePos[1]), Math.toRadians(270))
-                            .waitSeconds(1.5)
-                            .afterTime(0, outtake.stopSlides())
-                            .build(),
-                    outtake.updateSlides()
-            ));
-        }
+//                            .waitSeconds(0.3)
+//                            .afterTime(0, outtake.stopSlides())
+//                            .build(),
+//                    outtake.updateSlides()
+//            ));
+//            Actions.runBlocking(outtake.startSlides());
+//            double currentDistance = 0;
+//            telemetry.addData("Wall Dist:", currentDistance);
+//            while (distanceMeasurements.size() < 5) {
+//                currentDistance = distance.getDistance(DistanceUnit.INCH);
+//                if (currentDistance == 0) currentDistance = 20.75;
+//                distanceMeasurements.add(currentDistance);
+//                if (distanceMeasurements.size() > 5) {
+//                    distanceMeasurements.poll();
+//                }
+//                telemetry.addData("Wall Dist:", currentDistance);
+//                telemetry.update();
+//            }
+//            getSpecimenLocations();
+//            if (Math.abs(xDistanceToSpecimen) <= 10) specimenGrabPos[0] = drive.pose.position.x + xDistanceToSpecimen;
+//            telemetry.addData("Wall Dist:", currentDistance);
+//            telemetry.addData("Determined X Offset:", xDistanceToSpecimen);
+//            telemetry.update();
+//            Actions.runBlocking(new ParallelAction(
+//                    drive.actionBuilder(drive.pose)
+//                            .strafeTo(new Vector2d(specimenGrabPos[0], specimenGrabPos[1]))
+//                            .afterTime(0, outtake.closeClaw())
+//                            .afterTime(0.3, new ParallelAction(outtake.slidesSetSpecimen(), outtake.specimenArm(), outtake.specimenWristDeposit()))
+//                            .waitSeconds(0.4)
+////                            .setTangent(Math.toRadians(270))
+//                            .strafeToLinearHeading(new Vector2d(depositPosTwo[0], depositPosTwo[1] + 15), Math.toRadians(90))
+//                            .strafeTo(new Vector2d(depositPosTwo[0], depositPosTwo[1]))
+//                            .afterTime(0, outtake.openClaw())
+//                            .waitSeconds(0.05)
+//                            .lineToY(preloadPos[1] + 15)
+//                            .afterTime(0, new ParallelAction(outtake.initWrist(), outtake.initArm(), outtake.slidesSetBottom()))
+////                            .strafeToLinearHeading(new Vector2d(specimenGrabPos[0], secondSamplePos[1]), Math.toRadians(270))
+//                            .waitSeconds(1.5)
+//                            .afterTime(0, outtake.stopSlides())
+//                            .build(),
+//                    outtake.updateSlides()
+//            ));
+//        }
 
         //Intake Stuff
         moveSlides();
