@@ -19,7 +19,7 @@ public class ConstantValues {
     public static int OUTTAKE_ANGLE_INIT = 281; //angle        MAKE THIS ANGLE BIGGER AGAIN AFTER BLOCKER REPRINT
     public static int OUTTAKE_HIGH_BASKET = 94; //old angle: 118 angle
     public static int OUTTAKE_LOW_BASKET = 116; //angle
-    public static int OUTTAKE_SPECIMEN_DEPOSIT = 9; //11angle
+    public static int OUTTAKE_SPECIMEN_DEPOSIT = 13; //11angle
     public static int OUTTAKE_SPECIMEN_INTAKE = 0; //angle
     public static int WRIST_ANGLE_INIT = 15; //angle
     public static int WRIST_ANGLE_DEPOSIT = 295; //angle
@@ -34,7 +34,7 @@ public class ConstantValues {
     public static int LOW_BASKET_POS = 1125; //ticks
     public static int UP_HANG_POS = 1220; //ticks 1220
     public static int HIGHEST_HANG_POS = 2640; // ticks
-    public static int LOW_HANG_POS = 500; //ticks 720
+    public static int LOW_HANG_POS = 730; //ticks 720
     public static int ARM_SLIDE_HEIGHT_THRESHOLD = 305; //ticks
 
     //Hang
@@ -43,7 +43,7 @@ public class ConstantValues {
     public static int LEFT_HOOK_UP_POS = 250; //angle
 
     //DT
-    public static double SLOWMODE = 0.5;
+    public static double SLOWMODE = 0.2;
 
     //Timers
     public static double TIME_INTAKE_OUT = 0.5; //seconds

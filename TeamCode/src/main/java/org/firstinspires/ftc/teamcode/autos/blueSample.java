@@ -25,13 +25,13 @@ import java.io.IOException;
 public class blueSample extends LinearOpMode {
     public static double robotWidth = 8.125;
     public static double robotHeight = 6.78125;
-    public static double[] startingPos = {0 + robotWidth, 72 - robotHeight};
+    public static double[] startingPos = {24 - robotWidth, 72 - robotHeight};
     public static double[] preloadPos = {3.25 + robotWidth, 35.65625};
-    public static double[] firstSamplePos = {47.125, 43.21875};
-    public static double[] secondSamplePos = {56.525, 48.21875};
+    public static double[] firstSamplePos = {45.725, 43.21875};
+    public static double[] secondSamplePos = {56.825, 48.21875};
     public static double[] thirdSamplePos = {48.625, 40.01875};
     public static double[] depositPos = {51.45, 59.45};
-    public static double[] parkPos = {15, 17.8};
+    public static double[] parkPos = {15, 17.3};
 
 
     @Override
@@ -41,6 +41,7 @@ public class blueSample extends LinearOpMode {
         Outtake outtake = new Outtake(hardwareMap);
 
         Action trajectory = drive.actionBuilder(new Pose2d(startingPos[0], startingPos[1], Math.toRadians(90)))
+                .waitSeconds(2.5)
                 //Preload
                 .afterTime(0, new ParallelAction(outtake.slidesSetSpecimen(), outtake.specimenArm()))
                 .waitSeconds(0.35)
@@ -80,17 +81,17 @@ public class blueSample extends LinearOpMode {
                 //Third Sample
                 .strafeToLinearHeading(new Vector2d(thirdSamplePos[0], thirdSamplePos[1]), Math.toRadians(330))
                 .afterTime(0, new ParallelAction(intake.extendIntake(), intake.lowerIntake(), intake.intakeSample()))
-                .waitSeconds(1)
+                .waitSeconds(1.4)
                 .afterTime(0,  new ParallelAction(intake.retractIntake(), intake.raiseIntake()))
                 .waitSeconds(1.5)
                 .setReversed(true)
-                .splineTo(new Vector2d(depositPos[0] - 1.5, depositPos[1] + 1), Math.toRadians(45))
+                .splineTo(new Vector2d(depositPos[0] - 1.85, depositPos[1] + 0.7), Math.toRadians(45))
                 .afterTime(0, new ParallelAction(outtake.closeClaw(), intake.stopIntake()))
                 .afterTime(0.5, outtake.slidesSetTop())
                 .afterTime(0.6, new ParallelAction(outtake.highBasketArm(), outtake.depositWrist()))
-                .afterTime(2, outtake.openClaw())
-                .waitSeconds(2.25)
-                .afterTime(0.15, new ParallelAction(outtake.slidesSetBottom(), outtake.initArm(), outtake.initWrist()))
+                .afterTime(1.75, outtake.openClaw())
+                .waitSeconds(2)
+                .afterTime(0, new ParallelAction(outtake.slidesSetBottom(), outtake.initArm(), outtake.initWrist()))
                 .splineToLinearHeading(new Pose2d(parkPos[0] + 10, parkPos[1], Math.toRadians(0)), Math.toRadians(180))
                 .afterTime(0, outtake.raiseHooks())
                 .lineToX(parkPos[0])

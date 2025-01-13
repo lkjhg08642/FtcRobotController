@@ -217,16 +217,16 @@ public class teleop extends OpMode {
             if (gamepad1.left_bumper)
                 targetPos = ConstantValues.UP_HANG_POS;
             else if (gamepad1.right_bumper) {
-                ConstantValues.P = 0;
-                targetPos = ConstantValues.BOTTOM_POS;
+//                ConstantValues.P = 0;
+                targetPos = ConstantValues.LOW_HANG_POS;
             }
-//            else if (gamepad1.dpad_up)
-//                targetPos = ConstantValues.HIGH_BASKET_POS;
-//            else if (gamepad1.dpad_down) {
-//                targetPos = ConstantValues.BOTTOM_POS;
-//                leftHook.turnToAngle(ConstantValues.HOOK_INIT_POS);
-//                rightHook.turnToAngle(ConstantValues.HOOK_INIT_POS);
-//            }
+            else if (gamepad1.dpad_up)
+                targetPos = ConstantValues.HIGH_BASKET_POS;
+            else if (gamepad1.dpad_down) {
+                targetPos = ConstantValues.BOTTOM_POS;
+                leftHook.turnToAngle(ConstantValues.HOOK_INIT_POS);
+                rightHook.turnToAngle(ConstantValues.HOOK_INIT_POS);
+            }
 
             if (gamepad1.start) {
                 leftHook.turnToAngle(ConstantValues.LEFT_HOOK_UP_POS);
@@ -390,10 +390,12 @@ public class teleop extends OpMode {
                     turnArm(ConstantValues.OUTTAKE_SPECIMEN_INTAKE);
                     claw.turnToAngle(ConstantValues.CLAW_SPECIMEN);
                 } else if (gamepad2.options) {
-                    targetPos = /*ConstantValues.SECOND_SPECIMIN_POS*/ 800;
+                    targetPos = ConstantValues.SECOND_SPECIMIN_POS;
                     wrist.turnToAngle(ConstantValues.WRIST_ANGLE_SPECIMEN);
-                    turnArm(/*ConstantValues.OUTTAKE_SPECIMEN_DEPOSIT*/ 12);
+                    turnArm(ConstantValues.OUTTAKE_SPECIMEN_DEPOSIT); //12);
                     //claw.turnToAngle(ConstantValues.CLAW_SPECIMEN);
+                } else if (gamepad2.triangle){
+                    targetPos = ConstantValues.SECOND_SPECIMIN_POS - 50;
                 } else if (gamepad2.left_bumper) {
                         targetPos = ConstantValues.HIGH_BASKET_POS;
                         wrist.turnToAngle(ConstantValues.WRIST_ANGLE_DEPOSIT);

@@ -104,8 +104,8 @@ public class Outtake {
 
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-            leftHook.turnToAngle(ConstantValues.LEFT_HOOK_UP_POS-5);
-            rightHook.turnToAngle(ConstantValues.RIGHT_HOOK_UP_POS-10);
+            leftHook.turnToAngle(ConstantValues.LEFT_HOOK_UP_POS-50);
+            rightHook.turnToAngle(ConstantValues.RIGHT_HOOK_UP_POS-12);
             return false;
         }
     }
