@@ -7,8 +7,8 @@ public class ConstantValues {
     //Intake
     public static int INTAKE_ANGLE_DOWN = 2; //angle
     public static int INTAKE_ANGLE_UP = 150; //angle
-    public static int EXTENDED_ANGLE_INIT = 355; //angle
-    public static int EXTENDED_ANGLE = 280; //angle
+    public static int INTAKE_INIT_POS = 0; //Ticks
+    public static int INTAKE_EXTENDED_POS = 1420; //Ticks
     public static double INTAKE_POWER = 1; //power
     public static double COLOR_SENSOR_DISTANCE = 10; //CM
     public static double COLOR_RED_THRESHOLD_FOR_YELLOW = 800;
@@ -43,13 +43,14 @@ public class ConstantValues {
     public static int LEFT_HOOK_UP_POS = 250; //angle
 
     //DT
-    public static double SLOWMODE = 0.2;
+    public static double SLOWMODE = 0.4;
 
     //Timers
     public static double TIME_INTAKE_OUT = 0.5; //seconds
     public static double TIME_CLAW_CLOSE = 0.75; //seconds
     public static double TIME_OUTTAKE_FOLD = 1; //seconds
 
-    public static double P = 0.005, I = 0.0, D = 0.0;
+    public static double OUTTAKE_P = 0.005, OUTTAKE_I = 0.0, OUTTAKE_D = 0.0;
+    public static double INTAKE_P = 0.005, INTAKE_I = 0.0, INTAKE_D = 0.0;
     public static double BASE_BATTERY_POWER = 14;
 }

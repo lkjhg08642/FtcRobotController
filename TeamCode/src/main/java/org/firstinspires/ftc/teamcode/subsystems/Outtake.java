@@ -46,7 +46,7 @@ public class Outtake {
         bottomSlideMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         topSlideMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
-        pidController = new PIDController(ConstantValues.P, ConstantValues.I, ConstantValues.D);
+        pidController = new PIDController(ConstantValues.OUTTAKE_P, ConstantValues.OUTTAKE_I, ConstantValues.OUTTAKE_D);
 
         targetPos = ConstantValues.BOTTOM_POS;
         currentPos = (topSlideMotor.getCurrentPosition() + bottomSlideMotor.getCurrentPosition()) / 2;

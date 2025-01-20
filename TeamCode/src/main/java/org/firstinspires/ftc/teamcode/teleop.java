@@ -1,19 +1,11 @@
 package org.firstinspires.ftc.teamcode;
 
-import static org.firstinspires.ftc.teamcode.autos.blueSample.preloadPos;
-import static org.firstinspires.ftc.teamcode.autos.blueSample.secondSamplePos;
-import static org.firstinspires.ftc.teamcode.autos.blueSpecimen.depositPosTwo;
-import static org.firstinspires.ftc.teamcode.autos.blueSpecimen.specimenGrabPos;
-
 import android.content.SharedPreferences;
 
 import com.acmerobotics.dashboard.FtcDashboard;
-import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.acmerobotics.roadrunner.Action;
-import com.acmerobotics.roadrunner.ParallelAction;
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.SequentialAction;
-import com.acmerobotics.roadrunner.Vector2d;
 import com.acmerobotics.roadrunner.ftc.Actions;
 import com.arcrobotics.ftclib.controller.PIDController;
 import com.arcrobotics.ftclib.hardware.SimpleServo;
@@ -22,11 +14,11 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.ColorRangeSensor;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.DistanceSensor;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.firstinspires.ftc.robotcore.external.Const;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.subsystems.Outtake;
@@ -55,7 +47,6 @@ public class teleop extends OpMode {
 
     SimpleServo intakeAngle;
     SimpleServo claw;
-    SimpleServo intakeExtension;
     SimpleServo leftArm;
     SimpleServo rightArm;
     SimpleServo wrist;
@@ -68,6 +59,7 @@ public class teleop extends OpMode {
     DcMotorEx intakeMotor;
     DcMotorEx bottomSlide;
     DcMotorEx topSlide;
+    DcMotorEx intakeExtension;
 
     double averageDistance;
     double mult = 1;
@@ -79,10 +71,12 @@ public class teleop extends OpMode {
 
     ElapsedTime distanceTimer = new ElapsedTime();
 
-    PIDController slidePID = new PIDController(ConstantValues.P, ConstantValues.I, ConstantValues.D);
+    PIDController slidePID = new PIDController(ConstantValues.OUTTAKE_P, ConstantValues.OUTTAKE_I, ConstantValues.OUTTAKE_D);
 
-    int targetPos = 0;
-    double currentPos;
+    int outtakeTargetPos = 0;
+    int intakeTargetPos = 0;
+    double outtakeCurrentPos;
+    double intakeCurrentPos;
     double powerOutput;
     double currentBatteryVoltage;
     boolean isHigh = false;
@@ -137,22 +131,28 @@ public class teleop extends OpMode {
         intakeMotor = hardwareMap.get(DcMotorEx.class, "intakeMotor");
         bottomSlide = hardwareMap.get(DcMotorEx.class, "bottomSlideMotor");
         topSlide = hardwareMap.get(DcMotorEx.class, "topSlideMotor");
+        intakeExtension = hardwareMap.get(DcMotorEx.class, "intakeExtensionMotor");
+
+        intakeExtension.setDirection(DcMotorSimple.Direction.REVERSE);
 
         topSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         bottomSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        intakeExtension.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 
         bottomSlide.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER/*DcMotor.RunMode.RUN_USING_ENCODER*/);
         topSlide.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER/*DcMotor.RunMode.RUN_USING_ENCODER*/);
+        intakeExtension.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
         bottomSlide.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         topSlide.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        intakeExtension.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
-        currentPos = topSlide.getCurrentPosition();
+        outtakeCurrentPos = topSlide.getCurrentPosition();
+        intakeCurrentPos = intakeExtension.getCurrentPosition();
 
         intakeAngle = new SimpleServo(hardwareMap, "intakeAngle", 0, 355);
         claw = new SimpleServo(hardwareMap, "claw", 0, 100);
         wrist = new SimpleServo(hardwareMap, "wrist", 0, 355);
-        intakeExtension = new SimpleServo(hardwareMap, "intakeExtension", 20, 355);
         leftArm = new SimpleServo(hardwareMap, "leftArm", 0, 355);
         rightArm = new SimpleServo(hardwareMap, "rightArm", 0, 355);
         rightHook = new SimpleServo(hardwareMap, "rightHook", 0, 355);
@@ -162,8 +162,6 @@ public class teleop extends OpMode {
         intakeAngle.turnToAngle(ConstantValues.INTAKE_ANGLE_UP);
         claw.setInverted(true);
         claw.turnToAngle(ConstantValues.CLAW_OPEN);
-        intakeExtension.setInverted(true);
-        intakeExtension.turnToAngle(ConstantValues.EXTENDED_ANGLE_INIT);
 
         leftArm.setInverted(true);
         rightArm.setInverted(true);
@@ -200,7 +198,7 @@ public class teleop extends OpMode {
 //        telemetry.addData("Sample Distance (MM):", colorRangeSensor.getDistance(DistanceUnit.MM));
 
         telemetry.addData("slide position:", topSlide.getCurrentPosition());
-        telemetry.addData("Target position: ", targetPos);
+        telemetry.addData("Target position: ", outtakeTargetPos);
 
         //drivetrain stuff here
         if (gamepad1.left_bumper){
@@ -215,15 +213,15 @@ public class teleop extends OpMode {
 
         if (currState == RobotState.DRIVING && gamepad2.share) {
             if (gamepad1.left_bumper)
-                targetPos = ConstantValues.UP_HANG_POS;
+                outtakeTargetPos = ConstantValues.UP_HANG_POS;
             else if (gamepad1.right_bumper) {
 //                ConstantValues.P = 0;
-                targetPos = ConstantValues.LOW_HANG_POS;
+                outtakeTargetPos = ConstantValues.LOW_HANG_POS;
             }
             else if (gamepad1.dpad_up)
-                targetPos = ConstantValues.HIGH_BASKET_POS;
+                outtakeTargetPos = ConstantValues.HIGH_BASKET_POS;
             else if (gamepad1.dpad_down) {
-                targetPos = ConstantValues.BOTTOM_POS;
+                outtakeTargetPos = ConstantValues.BOTTOM_POS;
                 leftHook.turnToAngle(ConstantValues.HOOK_INIT_POS);
                 rightHook.turnToAngle(ConstantValues.HOOK_INIT_POS);
             }
@@ -247,67 +245,17 @@ public class teleop extends OpMode {
                 angle = -90;
             Actions.runBlocking(new SequentialAction(drive.actionBuilder(drive.pose).turnTo(Math.toRadians(angle)).build()));
         }
-//        else if (gamepad1.x && !gotLastSample) { //Only run if we have extra specimen
-//            gotLastSample = true;
-//            Actions.runBlocking(new ParallelAction(
-//                    drive.actionBuilder(drive.pose)
-//                            .strafeToLinearHeading(new Vector2d(specimenGrabPos[0], secondSamplePos[1]), Math.toRadians(270))
-//                            .waitSeconds(0.3)
-//                            .afterTime(0, outtake.stopSlides())
-//                            .build(),
-//                    outtake.updateSlides()
-//            ));
-//            Actions.runBlocking(outtake.startSlides());
-//            double currentDistance = 0;
-//            telemetry.addData("Wall Dist:", currentDistance);
-//            while (distanceMeasurements.size() < 5) {
-//                currentDistance = distance.getDistance(DistanceUnit.INCH);
-//                if (currentDistance == 0) currentDistance = 20.75;
-//                distanceMeasurements.add(currentDistance);
-//                if (distanceMeasurements.size() > 5) {
-//                    distanceMeasurements.poll();
-//                }
-//                telemetry.addData("Wall Dist:", currentDistance);
-//                telemetry.update();
-//            }
-//            getSpecimenLocations();
-//            if (Math.abs(xDistanceToSpecimen) <= 10) specimenGrabPos[0] = drive.pose.position.x + xDistanceToSpecimen;
-//            telemetry.addData("Wall Dist:", currentDistance);
-//            telemetry.addData("Determined X Offset:", xDistanceToSpecimen);
-//            telemetry.update();
-//            Actions.runBlocking(new ParallelAction(
-//                    drive.actionBuilder(drive.pose)
-//                            .strafeTo(new Vector2d(specimenGrabPos[0], specimenGrabPos[1]))
-//                            .afterTime(0, outtake.closeClaw())
-//                            .afterTime(0.3, new ParallelAction(outtake.slidesSetSpecimen(), outtake.specimenArm(), outtake.specimenWristDeposit()))
-//                            .waitSeconds(0.4)
-////                            .setTangent(Math.toRadians(270))
-//                            .strafeToLinearHeading(new Vector2d(depositPosTwo[0], depositPosTwo[1] + 15), Math.toRadians(90))
-//                            .strafeTo(new Vector2d(depositPosTwo[0], depositPosTwo[1]))
-//                            .afterTime(0, outtake.openClaw())
-//                            .waitSeconds(0.05)
-//                            .lineToY(preloadPos[1] + 15)
-//                            .afterTime(0, new ParallelAction(outtake.initWrist(), outtake.initArm(), outtake.slidesSetBottom()))
-////                            .strafeToLinearHeading(new Vector2d(specimenGrabPos[0], secondSamplePos[1]), Math.toRadians(270))
-//                            .waitSeconds(1.5)
-//                            .afterTime(0, outtake.stopSlides())
-//                            .build(),
-//                    outtake.updateSlides()
-//            ));
-//        }
 
         //Intake Stuff
-        moveSlides();
+        moveOuttake();
+        moveIntake();
         if (!gamepad2.square) {
             intakeAngle.turnToAngle(ConstantValues.INTAKE_ANGLE_UP);
         } else {
             intakeAngle.turnToAngle(ConstantValues.INTAKE_ANGLE_DOWN);
         }
-        if (gamepad2.left_trigger > 0) {
-            intakeExtension.turnToAngle(ConstantValues.EXTENDED_ANGLE);
-        } else {
-            intakeExtension.turnToAngle(ConstantValues.EXTENDED_ANGLE_INIT);
-        }
+        intakeTargetPos = (int) gamepad2.left_trigger * ConstantValues.INTAKE_EXTENDED_POS;
+
 
         // Testing rumble based on the color in the intake
         SampleColor chosenColor = SampleColor.NONE;
@@ -348,9 +296,9 @@ public class teleop extends OpMode {
                 //TODO: ADD slides and arm logic
                 if (timer.seconds() > ConstantValues.TIME_CLAW_CLOSE) {
                     if (isHigh)
-                        targetPos = ConstantValues.HIGH_BASKET_POS;
+                        outtakeTargetPos = ConstantValues.HIGH_BASKET_POS;
                     else
-                        targetPos = ConstantValues.BOTTOM_POS;
+                        outtakeTargetPos = ConstantValues.BOTTOM_POS;
                     timer.reset();
                     currState = RobotState.ARMS_OUT_CLAW_CLOSED;
                 }
@@ -358,14 +306,14 @@ public class teleop extends OpMode {
 
             case ARMS_OUT_CLAW_CLOSED:
                 if (isHigh) {
-                    if (currentPos >= ConstantValues.ARM_SLIDE_HEIGHT_THRESHOLD) {
+                    if (outtakeCurrentPos >= ConstantValues.ARM_SLIDE_HEIGHT_THRESHOLD) {
                         turnArm(ConstantValues.OUTTAKE_HIGH_BASKET);
                         wrist.turnToAngle(ConstantValues.WRIST_ANGLE_DEPOSIT);
                         currState = RobotState.DEPOSIT;
                     }
                 }
                 else {
-                    turnArm(ConstantValues.OUTTAKE_SPECIMEN_DEPOSIT);
+                    turnArm(ConstantValues.OUTTAKE_SPECIMEN_INTAKE);
                     wrist.turnToAngle(ConstantValues.WRIST_ANGLE_STRAIGHT);
                     claw.turnToAngle(ConstantValues.CLAW_SPECIMEN);
                     currState = RobotState.DEPOSIT;
@@ -385,19 +333,19 @@ public class teleop extends OpMode {
                 }
 
                 if (gamepad2.right_bumper) {
-                    targetPos = ConstantValues.BOTTOM_POS;
+                    outtakeTargetPos = ConstantValues.BOTTOM_POS;
                     wrist.turnToAngle(ConstantValues.WRIST_ANGLE_STRAIGHT);
                     turnArm(ConstantValues.OUTTAKE_SPECIMEN_INTAKE);
                     claw.turnToAngle(ConstantValues.CLAW_SPECIMEN);
                 } else if (gamepad2.options) {
-                    targetPos = ConstantValues.SECOND_SPECIMIN_POS;
+                    outtakeTargetPos = ConstantValues.SECOND_SPECIMIN_POS;
                     wrist.turnToAngle(ConstantValues.WRIST_ANGLE_SPECIMEN);
                     turnArm(ConstantValues.OUTTAKE_SPECIMEN_DEPOSIT); //12);
                     //claw.turnToAngle(ConstantValues.CLAW_SPECIMEN);
                 } else if (gamepad2.triangle){
-                    targetPos = ConstantValues.SECOND_SPECIMIN_POS - 50;
+                    outtakeTargetPos = ConstantValues.SECOND_SPECIMIN_POS - 50;
                 } else if (gamepad2.left_bumper) {
-                        targetPos = ConstantValues.HIGH_BASKET_POS;
+                        outtakeTargetPos = ConstantValues.HIGH_BASKET_POS;
                         wrist.turnToAngle(ConstantValues.WRIST_ANGLE_DEPOSIT);
                         turnArm(ConstantValues.OUTTAKE_HIGH_BASKET);
                 }
@@ -414,7 +362,7 @@ public class teleop extends OpMode {
 
             case SLIDES_DOWN:
                 if (timer.seconds() >= ConstantValues.TIME_OUTTAKE_FOLD) {
-                    targetPos = ConstantValues.BOTTOM_POS;
+                    outtakeTargetPos = ConstantValues.BOTTOM_POS;
                     claw.turnToAngle(ConstantValues.CLAW_OPEN);
                     currState = RobotState.DRIVING;
                 }
@@ -427,49 +375,59 @@ public class teleop extends OpMode {
         telemetry.update();
     }
 
-    public void hang() {
-        // based on what I can tell of the constant values
-        leftHook.turnToAngle(ConstantValues.HOOK_INIT_POS);
-        rightHook.turnToAngle(ConstantValues.HOOK_INIT_POS);
-
-        targetPos = ConstantValues.UP_HANG_POS;
-        whileMoveSlides();
-        targetPos = ConstantValues.LOW_HANG_POS;
-        whileMoveSlides();
-
-        leftHook.turnToAngle(ConstantValues.LEFT_HOOK_UP_POS);
-        rightHook.turnToAngle(ConstantValues.RIGHT_HOOK_UP_POS);
-
-        targetPos = ConstantValues.UP_HANG_POS;
-        whileMoveSlides();
-        targetPos = ConstantValues.LOW_HANG_POS;
-        whileMoveSlides();
-
-    }
+//    public void hang() { //USE Roadrunner instead
+//        // based on what I can tell of the constant values
+//        leftHook.turnToAngle(ConstantValues.HOOK_INIT_POS);
+//        rightHook.turnToAngle(ConstantValues.HOOK_INIT_POS);
+//
+//        outtakeTargetPos = ConstantValues.UP_HANG_POS;
+//        whileMoveSlides();
+//        outtakeTargetPos = ConstantValues.LOW_HANG_POS;
+//        whileMoveSlides();
+//
+//        leftHook.turnToAngle(ConstantValues.LEFT_HOOK_UP_POS);
+//        rightHook.turnToAngle(ConstantValues.RIGHT_HOOK_UP_POS);
+//
+//        outtakeTargetPos = ConstantValues.UP_HANG_POS;
+//        whileMoveSlides();
+//        outtakeTargetPos = ConstantValues.LOW_HANG_POS;
+//
+//    }
 
     public void turnArm(int angle) {
         leftArm.turnToAngle(angle);
         rightArm.turnToAngle(angle);
     }
 
-    public void moveSlides() {
-        currentPos = (topSlide.getCurrentPosition() + bottomSlide.getCurrentPosition()) / 2.0;
-        if (Math.abs(currentPos - targetPos) > 5) {
+    public void moveOuttake() {
+        outtakeCurrentPos = (topSlide.getCurrentPosition() + bottomSlide.getCurrentPosition()) / 2.0;
+        if (Math.abs(outtakeCurrentPos - outtakeTargetPos) > 5) {
             currentBatteryVoltage = batteryVoltage.getVoltage();
             double voltageScale = 1; //ConstantValues.BASE_BATTERY_POWER / currentBatteryVoltage;
-            powerOutput = slidePID.calculate(currentPos, targetPos);
+            powerOutput = slidePID.calculate(outtakeCurrentPos, outtakeTargetPos);
             powerOutput = Math.max(-1, Math.min(1, powerOutput));
             topSlide.setPower(powerOutput * voltageScale);
             bottomSlide.setPower(powerOutput * voltageScale);
         }
     }
 
-    public void whileMoveSlides() {
-        currentPos = (topSlide.getCurrentPosition() + bottomSlide.getCurrentPosition()) / 2.0;
-        while (Math.abs(currentPos - targetPos) > 5) {
+    public void moveIntake() {
+        intakeCurrentPos = (topSlide.getCurrentPosition() + bottomSlide.getCurrentPosition()) / 2.0;
+        if (Math.abs(intakeCurrentPos - intakeTargetPos) > 5) {
             currentBatteryVoltage = batteryVoltage.getVoltage();
             double voltageScale = 1; //ConstantValues.BASE_BATTERY_POWER / currentBatteryVoltage;
-            powerOutput = slidePID.calculate(currentPos, targetPos);
+            powerOutput = slidePID.calculate(intakeCurrentPos, intakeTargetPos);
+            powerOutput = Math.max(-1, Math.min(1, powerOutput));
+            intakeExtension.setPower(powerOutput * voltageScale);
+        }
+    }
+
+    public void whileMoveSlides() {
+        outtakeCurrentPos = (topSlide.getCurrentPosition() + bottomSlide.getCurrentPosition()) / 2.0;
+        while (Math.abs(outtakeCurrentPos - outtakeTargetPos) > 5) {
+            currentBatteryVoltage = batteryVoltage.getVoltage();
+            double voltageScale = 1; //ConstantValues.BASE_BATTERY_POWER / currentBatteryVoltage;
+            powerOutput = slidePID.calculate(outtakeCurrentPos, outtakeTargetPos);
             powerOutput = Math.max(-1, Math.min(1, powerOutput));
             topSlide.setPower(powerOutput * voltageScale);
             bottomSlide.setPower(powerOutput * voltageScale);

@@ -26,7 +26,7 @@ import java.util.Queue;
 public class protoypeTests extends OpMode {
     private DcMotorEx leftMotor, rightMotor;
     // Servos
-    SimpleServo intakeExtension;
+    private DcMotorEx intakeExtension;
     double angle = ConstantValues.OUTTAKE_ANGLE_INIT;
     double wristangle = ConstantValues.WRIST_ANGLE_INIT;
 
@@ -52,11 +52,15 @@ public class protoypeTests extends OpMode {
         // Init'
         leftMotor = hardwareMap.get(DcMotorEx.class, "topSlideMotor");
         rightMotor = hardwareMap.get(DcMotorEx.class, "bottomSlideMotor");
+        intakeExtension = hardwareMap.get(DcMotorEx.class, "intakeExtensionMotor");
 //
 //        leftArm = new SimpleServo(hardwareMap, "leftArm", 0, 355);
 //        rightArm = new SimpleServo(hardwareMap, "rightArm", 0, 355);
 //
-//        //rightMotor.setDirection(DcMotor.Direction.REVERSE);
+        intakeExtension.setDirection(DcMotor.Direction.REVERSE);
+        intakeExtension.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+
+        intakeExtension.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         leftMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         rightMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 //        leftMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
@@ -88,6 +92,7 @@ public class protoypeTests extends OpMode {
     public void loop() {
         telemetry.addData("top motor pos:", rightMotor.getCurrentPosition());
         telemetry.addData("bottom motor pos:", leftMotor.getCurrentPosition());
+        telemetry.addData("intake extension motor pos:", intakeExtension.getCurrentPosition());
         telemetry.addData("blocker pos:", newBlocker.getPosition());
         telemetry.addData("target pos", targetAngle);
 
