@@ -412,7 +412,7 @@ public class teleop extends OpMode {
     }
 
     public void moveIntake() {
-        intakeCurrentPos = (topSlide.getCurrentPosition() + bottomSlide.getCurrentPosition()) / 2.0;
+        intakeCurrentPos = intakeExtension.getCurrentPosition();
         if (Math.abs(intakeCurrentPos - intakeTargetPos) > 5) {
             currentBatteryVoltage = batteryVoltage.getVoltage();
             double voltageScale = 1; //ConstantValues.BASE_BATTERY_POWER / currentBatteryVoltage;
