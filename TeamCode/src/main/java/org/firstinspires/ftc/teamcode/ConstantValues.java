@@ -5,9 +5,11 @@ import com.acmerobotics.dashboard.config.Config;
 @Config
 public class ConstantValues {
     //Intake
-    public static int INTAKE_ANGLE_DOWN = 2; //angle
+    public static int INTAKE_ANGLE_DOWN = 1; //angle
+    public static int INTAKE_ANGLE_PUSH = 5; //angle
     public static int INTAKE_ANGLE_UP = 150; //angle
     public static int INTAKE_INIT_POS = 0; //Ticks
+    public static int INTAKE_EXTENDED_HALF_POS = 570; //Ticks
     public static int INTAKE_EXTENDED_POS = 1420; //Ticks
     public static double INTAKE_POWER = 1; //power
     public static double COLOR_SENSOR_DISTANCE = 10; //CM
@@ -29,7 +31,7 @@ public class ConstantValues {
     public static int CLAW_SPECIMEN = 0;
     public static int CLAW_CLOSED = 19; //angle
     public static int BOTTOM_POS = 3; //ticks
-    public static int SECOND_SPECIMIN_POS = 910; //ticks
+    public static int SECOND_SPECIMIN_POS = 902; //ticks
     public static int HIGH_BASKET_POS = 2635; //ticks
     public static int LOW_BASKET_POS = 1125; //ticks
     public static int UP_HANG_POS = 1220; //ticks 1220

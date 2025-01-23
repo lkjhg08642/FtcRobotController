@@ -26,9 +26,9 @@ public class blueSample extends LinearOpMode {
     public static double robotWidth = 8.125;
     public static double robotHeight = 6.78125;
     public static double[] startingPos = {24 - robotWidth, 72 - robotHeight};
-    public static double[] preloadPos = {3.25 + robotWidth, 35.65625};
-    public static double[] firstSamplePos = {45.725, 43.21875};
-    public static double[] secondSamplePos = {56.825, 48.21875};
+    public static double[] preloadPos = {10.775, 35.65625};
+    public static double[] firstSamplePos = {47.725, 43.21875};
+    public static double[] secondSamplePos = {58.725, 48.21875};
     public static double[] thirdSamplePos = {48.625, 40.01875};
     public static double[] depositPos = {51.45, 59.45};
     public static double[] parkPos = {15, 17.3};
@@ -41,11 +41,11 @@ public class blueSample extends LinearOpMode {
         Outtake outtake = new Outtake(hardwareMap);
 
         Action trajectory = drive.actionBuilder(new Pose2d(startingPos[0], startingPos[1], Math.toRadians(90)))
-                .waitSeconds(2.5)
                 //Preload
                 .afterTime(0, new ParallelAction(outtake.slidesSetSpecimen(), outtake.specimenArm()))
                 .waitSeconds(0.35)
-                .strafeTo(new Vector2d(preloadPos[0], preloadPos[1]))
+                .strafeTo(new Vector2d(preloadPos[0], preloadPos[1] + 5))
+                .lineToY(preloadPos[1])
                 .afterTime(0, outtake.openClaw())
                 .waitSeconds(0.1)
                 .afterTime(0, intake.intakeSample())
@@ -80,7 +80,7 @@ public class blueSample extends LinearOpMode {
                 .afterTime(0, new ParallelAction(outtake.slidesSetBottom(), outtake.initArm(), outtake.initWrist()))
                 //Third Sample
                 .strafeToLinearHeading(new Vector2d(thirdSamplePos[0], thirdSamplePos[1]), Math.toRadians(330))
-                .afterTime(0, new ParallelAction(intake.extendIntake(), intake.lowerIntake(), intake.intakeSample()))
+                .afterTime(0, new ParallelAction(intake.extendIntakeHalf(), intake.lowerIntake(), intake.intakeSample()))
                 .waitSeconds(1.4)
                 .afterTime(0,  new ParallelAction(intake.retractIntake(), intake.raiseIntake()))
                 .waitSeconds(1.5)
@@ -96,14 +96,14 @@ public class blueSample extends LinearOpMode {
                 .afterTime(0, outtake.raiseHooks())
                 .lineToX(parkPos[0])
 //                .waitSeconds(4)
-                .afterTime(0, outtake.stopSlides())
+                .afterTime(0, new ParallelAction(outtake.stopSlides(), intake.stopSlides()))
                 .build();
 
         waitForStart();
 
         if (opModeIsActive()) {
             Actions.runBlocking(new ParallelAction(
-                    trajectory, outtake.updateSlides()
+                    trajectory, outtake.updateSlides(), intake.updateSlides()
             ));
             saveRobotPos(drive.pose.position.x, drive.pose.position.y, drive.pose.heading.toDouble());
             sleep(1000);

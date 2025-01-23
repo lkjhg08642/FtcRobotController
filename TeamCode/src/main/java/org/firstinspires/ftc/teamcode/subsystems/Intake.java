@@ -17,6 +17,7 @@ import org.firstinspires.ftc.teamcode.ConstantValues;
 public class Intake {
 
     private int currentPos, targetPos;
+    private boolean runSlides = true;
     private PIDController pidController;
 
     private SimpleServo intakeAngle;
@@ -26,7 +27,6 @@ public class Intake {
 
     public Intake(HardwareMap hardwareMap) {
         intakeAngle = new SimpleServo(hardwareMap, "intakeAngle", 0, 355);
-//        intakeExtension = new SimpleServo(hardwareMap, "intakeExtension", 20, 355);
         intakeMotor = new Motor(hardwareMap, "intakeMotor");
         intakeExtension = hardwareMap.get(DcMotorEx.class, "intakeExtensionMotor");
 
@@ -45,7 +45,7 @@ public class Intake {
         intakeExtension.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         pidController = new PIDController(ConstantValues.OUTTAKE_P, ConstantValues.OUTTAKE_I, ConstantValues.OUTTAKE_D);
 
-        targetPos = ConstantValues.BOTTOM_POS;
+        targetPos = ConstantValues.INTAKE_INIT_POS;
         currentPos = intakeExtension.getCurrentPosition();
 
     }
@@ -77,6 +77,13 @@ public class Intake {
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
             targetPos = ConstantValues.INTAKE_EXTENDED_POS;
+            return false;
+        }
+    }
+    public class extendIntakeHalf implements Action {
+        @Override
+        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+            targetPos = ConstantValues.INTAKE_EXTENDED_HALF_POS;
             return false;
         }
     }
@@ -121,7 +128,24 @@ public class Intake {
             double powerOutput = pidController.calculate(currentPos, targetPos);
             powerOutput = Math.max(-1, Math.min(1, powerOutput));
             intakeExtension.setPower(powerOutput * voltageScale);
-            return true;
+            return runSlides;
+        }
+    }
+
+    public class stopSlides implements Action {
+
+        @Override
+        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+            runSlides = false;
+            return false;
+        }
+    }
+    public class startSlides implements Action {
+
+        @Override
+        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+            runSlides = true;
+            return false;
         }
     }
 
@@ -129,9 +153,12 @@ public class Intake {
     public Action lowerIntake() {return new lowerIntake();}
     public Action outtakeIntake() {return new outtakeIntake();}
     public Action extendIntake() {return new extendIntake();}
+    public Action extendIntakeHalf(){return new extendIntakeHalf();}
     public Action retractIntake() {return new retractIntake();}
     public Action intakeSample() {return new intakeSample();}
     public Action outtakeSample() {return new outtakeSample();}
     public Action stopIntake() {return new stopIntake();}
     public Action updateSlides() {return new updateSlides();}
+    public Action stopSlides() {return new stopSlides();}
+    public Action startSlides() {return new startSlides();}
 }
