@@ -8,7 +8,7 @@ public class ConstantValues {
     public static int INTAKE_ANGLE_DOWN = 1; //angle
     public static int INTAKE_ANGLE_PUSH = 5; //angle
     public static int INTAKE_ANGLE_UP = 150; //angle
-    public static int INTAKE_INIT_POS = 0; //Ticks
+    public static int INTAKE_INIT_POS = 3; //Ticks
     public static int INTAKE_EXTENDED_HALF_POS = 570; //Ticks
     public static int INTAKE_EXTENDED_POS = 1420; //Ticks
     public static double INTAKE_POWER = 1; //power
@@ -49,8 +49,8 @@ public class ConstantValues {
 
     //Timers
     public static double TIME_INTAKE_OUT = 0.5; //seconds
-    public static double TIME_CLAW_CLOSE = 0.75; //seconds
-    public static double TIME_OUTTAKE_FOLD = 1; //seconds
+    public static double TIME_CLAW_CLOSE = 1; //seconds
+    public static double TIME_OUTTAKE_FOLD = 0.6; //seconds
 
     public static double OUTTAKE_P = 0.005, OUTTAKE_I = 0.0, OUTTAKE_D = 0.0;
     public static double INTAKE_P = 0.005, INTAKE_I = 0.0, INTAKE_D = 0.0;

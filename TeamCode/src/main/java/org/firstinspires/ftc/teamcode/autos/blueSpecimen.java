@@ -38,12 +38,16 @@ public class blueSpecimen extends LinearOpMode {
     public static double[] preloadPos = {-robotWidth, 35.65625};
 
     public static double[] getSamplePos = {-40, 12};
-    public static double[] firstSamplePos = {-47, 21};
-    public static double[] secondSamplePos = {-57, 21};
-    public static double[] thirdSamplePos = {-59.25, 21};
-    public static double[] specimenGrabPos = {-41.45, 60.25};
-    public static double[] depositPosOne = {4 - robotWidth, 35.95625};
-    public static double[] depositPosTwo = {8 - robotWidth, 35.95625};
+    public static double[] firstSamplePos = {-33, 43.25};
+    public static double[] secondSamplePos = {-41.45, 43.25};
+    public static double[] thirdSamplePos = {-51.5, 48.5};
+//    public static double[] firstSamplePos = {-45, 21};
+//    public static double[] secondSamplePos = {-56, 21};
+//    public static double[] thirdSamplePos = {-60.75, 21};
+    public static double[] specimenGrabPos = {-42.25, 60.25};
+    public static double[] depositPosOne = {8 - robotWidth, 35.95625};
+    public static double[] depositPosTwo = {10 - robotWidth, 35.95625};
+    public static double[] depositPosThree = {12 - robotWidth, 35.95625};
 
     double xDistanceToSpecimen = 0;
 
@@ -68,66 +72,71 @@ public class blueSpecimen extends LinearOpMode {
         Action intakeTrajectory = drive.actionBuilder(new Pose2d(startingPos[0], startingPos[1], Math.toRadians(90)))
                 //Preload
                 .afterTime(0, new ParallelAction(outtake.slidesSetSpecimen(), outtake.specimenArm()))
-                .waitSeconds(0.35)
-                .strafeTo(new Vector2d(preloadPos[0], preloadPos[1]))
-                .afterTime(0, new ParallelAction(outtake.openClaw(), outtake.wallArm()))
                 .waitSeconds(0.05)
+//                .splineToConstantHeading(new Vector2d(preloadPos[0], preloadPos[1]), Math.toRadians(90))
+//                .strafeTo(new Vector2d(preloadPos[0], preloadPos[1]))
+                .lineToY(preloadPos[1])
+                .afterTime(0, new ParallelAction(outtake.openClaw(), outtake.wallArm()))
                 //First Sample
-                .afterTime(0.5, new ParallelAction(outtake.initWrist(), outtake.initArm(), outtake.slidesSetBottom(), intake.lowerIntake()))
-                .strafeTo(new Vector2d(preloadPos[0] - 10, preloadPos[1] + 17))
+                .afterDisp(5, new ParallelAction(outtake.slidesSetBottom(), intake.lowerIntake(), outtake.initArm()))
+                .lineToY(preloadPos[1] + 6)
                 .setTangent(Math.toRadians(90))
+                .splineTo(new Vector2d(preloadPos[0] - 10, preloadPos[1] + 10), Math.toRadians(180))
 //                .splineToSplineHeading(new Pose2d(firstSamplePos[0]+8, firstSamplePos[1]+20, Math.toRadians(90)), Math.toRadians(90))
-                .splineTo(new Vector2d(firstSamplePos[0], firstSamplePos[1]), Math.toRadians(90))
-                .afterTime(0.1, new ParallelAction(intake.extendIntake()))
-                .lineToY(firstSamplePos[1] + 12)/*specimenGrabPos[1] - 10)*/
-                .afterTime(0, new ParallelAction(intake.retractIntake()))
-                .lineToY(firstSamplePos[1] - 4)
-                .setTangent(Math.toRadians(180))
-                .lineToX(secondSamplePos[0])
-                .afterTime(0.1, new ParallelAction(intake.extendIntake()))
-                .setTangent(Math.toRadians(90))
-                .lineToY(firstSamplePos[1] + 12)/*specimenGrabPos[1] - 10)*/
-                .afterTime(0, new ParallelAction(intake.retractIntake()))
-                .lineToY(firstSamplePos[1] - 4)
-                .setTangent(Math.toRadians(180))
-                .lineToX(thirdSamplePos[0])
-                .setTangent(Math.toRadians(90))
-                .lineToY(specimenGrabPos[1] - 10)
+                .afterDisp(10, new ParallelAction(intake.extendIntakeSecondSample(), intake.intakeSample()))
+                .splineTo(new Vector2d(firstSamplePos[0], firstSamplePos[1]), Math.toRadians(225))
+                .afterTime(0.75, intake.outtakeSample())
+                .turnTo(Math.toRadians(140))
+                .afterTime(0, intake.intakeSample())
+                .afterTime(0.55, intake.extendIntake())
+                .turnTo(Math.toRadians(215))
+                .afterTime(0.65, intake.outtakeSample())
+                .turnTo(Math.toRadians(150))
+                .afterTime(0.25, new ParallelAction(intake.extendIntake(), intake.intakeSample()))
+                .strafeToLinearHeading(new Vector2d(secondSamplePos[0], secondSamplePos[1]), Math.toRadians(210))
+                .afterTime(0.25, intake.extendIntakeHalf())
+                .afterTime(0.75, intake.outtakeSample())
+                .turnTo(Math.toRadians(150))
+                .afterDisp(0, new ParallelAction(intake.retractIntake(), outtake.wallArm(), outtake.specimenWristIntake()))
                 .setTangent(Math.toRadians(270))
-//                .setReversed(true)
-                .splineToLinearHeading(new Pose2d(specimenGrabPos[0], specimenGrabPos[1] - 10, Math.toRadians(270)), Math.toRadians(270))
-
-//                .waitSeconds(0.3)
-//                .splineTo(new Vector2d(firstSamplePos[0], firstSamplePos[1]), Math.toRadians(227))
-//                .waitSeconds(0.1)
-//                .afterTime(0.15, intake.outtakeIntake())
-//                .turnTo(Math.toRadians(130))
-//                .afterTime(0, intake.outtakeSample())
-//                .waitSeconds(0.4)
-//                //Second Sample
-//                .afterTime(0, new ParallelAction(intake.intakeSample(), intake.lowerIntake()))
-//                .strafeToLinearHeading(new Vector2d(secondSamplePos[0], secondSamplePos[1]), Math.toRadians(225))
-//                .afterTime(0, intake.outtakeIntake())
-//                .waitSeconds(0.3)
-//                .afterTime(0.7, intake.outtakeSample())
-//                .turnTo(Math.toRadians(130))
-//                .strafeToLinearHeading(new Vector2d(specimenGrabPos[0], secondSamplePos[1]), Math.toRadians(130))
-                //Third Sample
-//                .afterTime(0, intake.intakeSample())
-//                .strafeToLinearHeading(new Vector2d(thirdSamplePos[0], thirdSamplePos[1]), Math.toRadians(225))
-//                .waitSeconds(0.3)
-//                .afterTime(0, intake.retractIntake())
-//                .strafeToLinearHeading(new Vector2d(thirdSamplePos[0], thirdSamplePos[1] + 5), Math.toRadians(115))
-//                .afterTime(0, intake.outtakeSample())
-//                .waitSeconds(0.3)
-//                .afterTime(0, new ParallelAction(intake.retractIntake(), intake.raiseIntake(), intake.stopIntake(), outtake.wallArm(), outtake.specimenWristIntake(), outtake.specimenClaw()))
-////                .strafeToLinearHeading(new Vector2d(specimenGrabPos[0], secondSamplePos[1] + 5), Math.toRadians(270))
-//                .turnTo(Math.toRadians(270))
-//                .waitSeconds(1)
+                .splineToLinearHeading(new Pose2d(firstSamplePos[0], specimenGrabPos[1] - 10, Math.toRadians(270)), Math.toRadians(270))
+                .lineToY(specimenGrabPos[1])
+                .afterTime(0, outtake.closeClaw())
+                .afterTime(0.15, new ParallelAction(outtake.slidesSetSpecimen(), outtake.specimenArm(), outtake.specimenWristDeposit()))
+                .waitSeconds(0.075)
+                .setTangent(Math.toRadians(0))
+                .splineToLinearHeading(new Pose2d(depositPosOne[0], depositPosOne[1] + 15, Math.toRadians(90)), Math.toRadians(90))
+                .lineToY(depositPosOne[1])
+                .afterTime(0, outtake.openClaw())
+                //First Sample
+                .lineToY(preloadPos[1] + 10)
+                .afterTime(1, new ParallelAction(outtake.slidesSetBottom(), outtake.wallArm(), outtake.specimenWristIntake(), outtake.specimenClaw()))
+                .strafeToLinearHeading(new Vector2d(firstSamplePos[0], specimenGrabPos[1] - 10), Math.toRadians(270))
+                .lineToY(specimenGrabPos[1])
+                .afterTime(0, outtake.closeClaw())
+                .afterTime(0.15, new ParallelAction(outtake.slidesSetSpecimen(), outtake.specimenArm(), outtake.specimenWristDeposit()))
+                .waitSeconds(0.075)
+                .setTangent(Math.toRadians(0))
+                .splineToLinearHeading(new Pose2d(depositPosOne[0], depositPosTwo[1] + 15, Math.toRadians(90)), Math.toRadians(90))
+                .lineToY(depositPosTwo[1])
+                .afterTime(0, outtake.openClaw())
+                .lineToY(preloadPos[1] + 10)
+                .afterTime(1, new ParallelAction(outtake.slidesSetBottom(), outtake.wallArm(), outtake.specimenWristIntake(), outtake.specimenClaw()))
+                .strafeToLinearHeading(new Vector2d(firstSamplePos[0], specimenGrabPos[1] - 10), Math.toRadians(270))
+                .strafeTo(new Vector2d(firstSamplePos[0], specimenGrabPos[1]))
+                .afterTime(0, outtake.closeClaw())
+                .afterTime(0.15, new ParallelAction(outtake.slidesSetSpecimen(), outtake.specimenArm(), outtake.specimenWristDeposit()))
+                .waitSeconds(0.075)
+                .setTangent(Math.toRadians(0))
+                .splineToLinearHeading(new Pose2d(depositPosOne[0], depositPosThree[1] + 15, Math.toRadians(90)), Math.toRadians(90))
+                .lineToY(depositPosThree[1])
+                .afterTime(0, outtake.openClaw())
+                .waitSeconds(0.05)
+                .afterDisp(15, new ParallelAction(outtake.initWrist(), outtake.initArm(), outtake.slidesSetBottom(),intake.lowerIntake()))
+                .lineToY(depositPosTwo[1] + 5)
+                .strafeTo(new Vector2d(specimenGrabPos[0], specimenGrabPos[1]))
                 .afterTime(0, new ParallelAction(outtake.stopSlides(), intake.stopSlides()))
                 .build();
-
-//        TrajectoryActionBuilder depositTrajectoryOne =
 
         waitForStart();
 
@@ -135,7 +144,7 @@ public class blueSpecimen extends LinearOpMode {
             Actions.runBlocking(new ParallelAction(
                     intakeTrajectory, outtake.updateSlides(), intake.updateSlides()
             ));
-            Actions.runBlocking(outtake.startSlides());
+//            Actions.runBlocking(outtake.startSlides());
             //GetFirstSpecimen
 //            double currentDistance = 0;
 //            telemetry.addData("Wall Dist:", currentDistance);

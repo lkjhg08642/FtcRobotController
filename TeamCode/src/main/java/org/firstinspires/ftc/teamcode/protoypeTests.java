@@ -57,7 +57,7 @@ public class protoypeTests extends OpMode {
 //        leftArm = new SimpleServo(hardwareMap, "leftArm", 0, 355);
 //        rightArm = new SimpleServo(hardwareMap, "rightArm", 0, 355);
 //
-        intakeExtension.setDirection(DcMotor.Direction.REVERSE);
+//        intakeExtension.setDirection(DcMotor.Direction.REVERSE);
         intakeExtension.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 
         intakeExtension.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);

@@ -133,7 +133,7 @@ public class teleop extends OpMode {
         topSlide = hardwareMap.get(DcMotorEx.class, "topSlideMotor");
         intakeExtension = hardwareMap.get(DcMotorEx.class, "intakeExtensionMotor");
 
-        intakeExtension.setDirection(DcMotorSimple.Direction.REVERSE);
+//        intakeExtension.setDirection(DcMotorSimple.Direction.REVERSE);
 
         topSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         bottomSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
@@ -196,9 +196,6 @@ public class teleop extends OpMode {
 //        telemetry.addData("Color sensor dist:", colorRangeSensor.getDistance(DistanceUnit.CM));
 //        telemetry.addData("Sample Distance (CM):", colorRangeSensor.getDistance(DistanceUnit.CM));
 //        telemetry.addData("Sample Distance (MM):", colorRangeSensor.getDistance(DistanceUnit.MM));
-
-        telemetry.addData("slide position:", topSlide.getCurrentPosition());
-        telemetry.addData("Target position: ", outtakeTargetPos);
 
         //drivetrain stuff here
         if (gamepad1.left_bumper){

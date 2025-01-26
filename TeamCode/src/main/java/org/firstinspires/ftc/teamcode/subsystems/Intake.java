@@ -30,7 +30,7 @@ public class Intake {
         intakeMotor = new Motor(hardwareMap, "intakeMotor");
         intakeExtension = hardwareMap.get(DcMotorEx.class, "intakeExtensionMotor");
 
-        intakeExtension.setDirection(DcMotorSimple.Direction.REVERSE);
+//        intakeExtension.setDirection(DcMotorSimple.Direction.REVERSE);
 
         sampleDetector = hardwareMap.get(ColorRangeSensor.class, "ColorSensor");
 
@@ -84,6 +84,20 @@ public class Intake {
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
             targetPos = ConstantValues.INTAKE_EXTENDED_HALF_POS;
+            return false;
+        }
+    }
+    public class extendIntakeSecondSample implements Action {
+        @Override
+        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+            targetPos = 960;
+            return false;
+        }
+    }
+    public class extendIntakeThirdSample implements Action {
+        @Override
+        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+            targetPos = 1200;
             return false;
         }
     }
@@ -153,7 +167,9 @@ public class Intake {
     public Action lowerIntake() {return new lowerIntake();}
     public Action outtakeIntake() {return new outtakeIntake();}
     public Action extendIntake() {return new extendIntake();}
-    public Action extendIntakeHalf(){return new extendIntakeHalf();}
+    public Action extendIntakeHalf() {return new extendIntakeHalf();}
+    public Action extendIntakeSecondSample() {return new extendIntakeSecondSample();}
+    public Action extendIntakeThirdSample() {return new extendIntakeThirdSample();}
     public Action retractIntake() {return new retractIntake();}
     public Action intakeSample() {return new intakeSample();}
     public Action outtakeSample() {return new outtakeSample();}
