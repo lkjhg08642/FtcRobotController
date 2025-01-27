@@ -251,7 +251,7 @@ public class teleop extends OpMode {
         } else {
             intakeAngle.turnToAngle(ConstantValues.INTAKE_ANGLE_DOWN);
         }
-        intakeTargetPos = (int) gamepad2.left_trigger * ConstantValues.INTAKE_EXTENDED_POS;
+        intakeTargetPos = (int) (gamepad2.left_trigger * ConstantValues.INTAKE_EXTENDED_POS);
 
 
         // Testing rumble based on the color in the intake
@@ -416,6 +416,8 @@ public class teleop extends OpMode {
             powerOutput = slidePID.calculate(intakeCurrentPos, intakeTargetPos);
             powerOutput = Math.max(-1, Math.min(1, powerOutput));
             intakeExtension.setPower(powerOutput * voltageScale);
+        } else {
+            intakeExtension.setPower(0);
         }
     }
 
