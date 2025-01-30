@@ -337,8 +337,7 @@ public class teleop extends OpMode {
                 } else if (gamepad2.options) {
                     outtakeTargetPos = ConstantValues.SECOND_SPECIMIN_POS;
                     wrist.turnToAngle(ConstantValues.WRIST_ANGLE_SPECIMEN);
-                    turnArm(ConstantValues.OUTTAKE_SPECIMEN_DEPOSIT); //12);
-                    //claw.turnToAngle(ConstantValues.CLAW_SPECIMEN);
+                    turnArm(ConstantValues.OUTTAKE_SPECIMEN_DEPOSIT);
                 } else if (gamepad2.triangle){
                     outtakeTargetPos = ConstantValues.SECOND_SPECIMIN_POS - 50;
                 } else if (gamepad2.left_bumper) {
@@ -352,19 +351,11 @@ public class teleop extends OpMode {
                 if (timer.seconds() > ConstantValues.TIME_CLAW_CLOSE) {
                     wrist.turnToAngle(ConstantValues.WRIST_ANGLE_INIT);
                     turnArm(ConstantValues.OUTTAKE_ANGLE_INIT);
-                    timer.reset();
-                    currState = RobotState.SLIDES_DOWN;
-                }
-                break;
-
-            case SLIDES_DOWN:
-                if (timer.seconds() >= ConstantValues.TIME_OUTTAKE_FOLD) {
                     outtakeTargetPos = ConstantValues.BOTTOM_POS;
                     claw.turnToAngle(ConstantValues.CLAW_OPEN);
                     currState = RobotState.DRIVING;
                 }
                 break;
-
         }
 
         checkForSample();
