@@ -5,13 +5,13 @@ import com.acmerobotics.dashboard.config.Config;
 @Config
 public class ConstantValues {
     //Intake
-    public static int INTAKE_ANGLE_DOWN = 1; //angle
+    public static int INTAKE_ANGLE_DOWN = 0; //angle
     public static int INTAKE_ANGLE_PUSH = 5; //angle
-    public static int INTAKE_ANGLE_UP = 151; //angle
+    public static int INTAKE_ANGLE_UP = 152; //angle
     public static int INTAKE_INIT_POS = 3; //Ticks
     public static int INTAKE_EXTENDED_HALF_POS = 570; //Ticks
     public static int INTAKE_EXTENDED_POS = 1420; //Ticks
-    public static double INTAKE_POWER = 1; //power
+    public static double INTAKE_POWER = 0.8; //power
     public static double COLOR_SENSOR_DISTANCE = 10; //CM
     public static double COLOR_RED_THRESHOLD_FOR_YELLOW = 800;
     public static double COLOR_RED_THRESHOLD_FOR_RED = 350;
