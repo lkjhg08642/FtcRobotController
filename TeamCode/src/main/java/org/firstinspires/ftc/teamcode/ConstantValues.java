@@ -7,7 +7,7 @@ public class ConstantValues {
     //Intake
     public static int INTAKE_ANGLE_DOWN = 0; //angle
     public static int INTAKE_ANGLE_PUSH = 5; //angle
-    public static int INTAKE_ANGLE_UP = 152; //angle
+    public static int INTAKE_ANGLE_UP = 149; //angle
     public static int INTAKE_INIT_POS = 3; //Ticks
     public static int INTAKE_EXTENDED_HALF_POS = 570; //Ticks
     public static int INTAKE_EXTENDED_POS = 1420; //Ticks
@@ -18,7 +18,7 @@ public class ConstantValues {
 
 
     //OUTTAKE
-    public static int OUTTAKE_ANGLE_INIT = 281; //angle        MAKE THIS ANGLE BIGGER AGAIN AFTER BLOCKER REPRINT
+    public static int OUTTAKE_ANGLE_INIT = 285; //angle        MAKE THIS ANGLE BIGGER AGAIN AFTER BLOCKER REPRINT
     public static int OUTTAKE_HIGH_BASKET = 94; //old angle: 118 angle
     public static int OUTTAKE_LOW_BASKET = 116; //angle
     public static int OUTTAKE_SPECIMEN_DEPOSIT = 13; //11angle

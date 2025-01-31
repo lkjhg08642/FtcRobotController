@@ -408,8 +408,6 @@ public class teleop extends OpMode {
             powerOutput = slidePID.calculate(intakeCurrentPos, intakeTargetPos);
             powerOutput = Math.max(-1, Math.min(1, powerOutput));
             intakeExtension.setPower(powerOutput * voltageScale);
-        } else {
-            intakeExtension.setPower(0);
         }
     }
 
