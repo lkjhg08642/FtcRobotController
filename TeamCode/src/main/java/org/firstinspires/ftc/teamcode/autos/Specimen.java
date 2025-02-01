@@ -57,7 +57,7 @@ public class Specimen extends LinearOpMode {
     @Override
     public void runOpMode() throws InterruptedException {
         drive = new MecanumDrive(hardwareMap, new Pose2d(startingPos[0], startingPos[1], Math.toRadians(90)));
-        ConstantValues.INTAKE_POWER = 0.9;
+//        ConstantValues.INTAKE_POWER = 0.9;
         Intake intake = new Intake(hardwareMap);
         Outtake outtake = new Outtake(hardwareMap);
 
@@ -110,7 +110,7 @@ public class Specimen extends LinearOpMode {
                 .afterTime(0.15, new ParallelAction(outtake.slidesSetSpecimen(), outtake.specimenArm(), outtake.specimenWristDeposit()))
                 .waitSeconds(0.075)
                 .setTangent(Math.toRadians(0))
-                .splineToLinearHeading(new Pose2d(depositPosOne[0], depositPosOne[1], Math.toRadians(90)), Math.toRadians(90))
+                .splineToLinearHeading(new Pose2d(depositPosOne[0], depositPosOne[1] - 0.15, Math.toRadians(90)), Math.toRadians(90))
                 .afterDisp(0, outtake.openClaw())
 //                .lineToY(depositPosOne[1])
                 //Second Specimen

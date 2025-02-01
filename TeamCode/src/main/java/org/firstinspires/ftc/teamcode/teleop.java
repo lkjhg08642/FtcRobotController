@@ -217,13 +217,13 @@ public class teleop extends OpMode {
         bottomRightMotor.setPower((gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x)*mult);
 
         if (currState == RobotState.DRIVING && gamepad2.share) {
-            if (gamepad1.left_bumper)
+            /*if (gamepad1.left_bumper)
                 outtakeTargetPos = ConstantValues.UP_HANG_POS;
             else if (gamepad1.right_bumper) {
 //                ConstantValues.P = 0;
                 outtakeTargetPos = ConstantValues.LOW_HANG_POS;
             }
-            else if (gamepad1.dpad_up)
+            else*/ if (gamepad1.dpad_up)
                 outtakeTargetPos = ConstantValues.HIGH_BASKET_POS;
             else if (gamepad1.dpad_down) {
                 outtakeTargetPos = ConstantValues.BOTTOM_POS;
@@ -261,20 +261,18 @@ public class teleop extends OpMode {
 //                    .afterTime(0, new ParallelAction(outtake.slidesSetBottom(), outtake.wallArm(), outtake.specimenWristIntake(), outtake.specimenClaw()))
 //                    .strafeToSplineHeading(new Vector2d(specimenGrabPos[0], specimenGrabPos[1] - 8), Math.toRadians(270))
 //                    .strafeTo(new Vector2d(specimenGrabPos[0], specimenGrabPos[1] + 4))
-                    .afterTime(0, outtake.closeClaw())
-                    .afterTime(0.15, new ParallelAction(outtake.slidesSetSpecimen(), outtake.specimenArm(), outtake.specimenWristDeposit()))
-                    .waitSeconds(0.15)
+//                    .afterTime(0, outtake.closeClaw())
+//                    .afterTime(0.25, new ParallelAction(outtake.slidesSetSpecimen(), outtake.specimenArm(), outtake.specimenWristDeposit()))
+//                    .waitSeconds(0.25)
                     .setTangent(Math.toRadians(0))
-                    .splineToLinearHeading(new Pose2d(depositPosThree[0], depositPosThree[1] + 15, Math.toRadians(90)), Math.toRadians(90))
-                    .afterTime(0, outtake.stopSlides())
+                    .strafeToLinearHeading(new Vector2d(depositPosThree[0], depositPosThree[1] + 12), Math.toRadians(90))
+//                    .afterTime(0, outtake.stopSlides())
 //                    .afterDisp(14, outtake.openClaw())
 //                    .lineToY(depositPosThree[1])
 //                    .afterTime(0, new ParallelAction(outtake.slidesSetBottom(), outtake.initArm(), outtake.initWrist()))
                     .build();
 
-            Actions.runBlocking(new ParallelAction(
-                    new SequentialAction(thingy), outtake.updateSlides()
-            ));
+            Actions.runBlocking(thingy);
             outtakeTargetPos = ConstantValues.SECOND_SPECIMIN_POS;
 
         }
