@@ -4,8 +4,10 @@ import android.content.SharedPreferences;
 
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.roadrunner.Action;
+import com.acmerobotics.roadrunner.ParallelAction;
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.SequentialAction;
+import com.acmerobotics.roadrunner.Vector2d;
 import com.acmerobotics.roadrunner.ftc.Actions;
 import com.arcrobotics.ftclib.controller.PIDController;
 import com.arcrobotics.ftclib.hardware.SimpleServo;
@@ -21,6 +23,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Outtake;
 
 import java.util.ArrayList;
@@ -58,6 +61,7 @@ public class teleop extends OpMode {
     DcMotor bottomRightMotor;
     DcMotorEx intakeMotor;
     DcMotorEx bottomSlide;
+
     DcMotorEx topSlide;
     DcMotorEx intakeExtension;
 
@@ -99,8 +103,12 @@ public class teleop extends OpMode {
 
     RobotState currState = RobotState.DRIVING;
 
+    Intake intake;
+
     @Override
     public void init() {
+        intake = new Intake(hardwareMap);
+
         float[] robotPos = getRobotPos();//{0, 0, (float) Math.toRadians(90)};
         drive = new MecanumDrive(hardwareMap, new Pose2d(robotPos[0], robotPos[1], robotPos[2]));
         outtake = new Outtake(hardwareMap);
@@ -188,8 +196,8 @@ public class teleop extends OpMode {
 //        getSpecimenLocations();
 //        telemetry.addData("Slide Power:", powerOutput);
         telemetry.addData("Current State:", currState);
-//        telemetry.addData("x", drive.pose.position.x);
-//        telemetry.addData("y", drive.pose.position.y);
+        telemetry.addData("x", drive.pose.position.x);
+        telemetry.addData("y", drive.pose.position.y);
         telemetry.addData("heading (deg)", Math.toDegrees(drive.pose.heading.toDouble()));
 //        telemetry.addData("Loop Time:", loopTime.milliseconds());
 //        telemetry.addData("arm angle:", leftArm.getAngle());
@@ -241,6 +249,34 @@ public class teleop extends OpMode {
             if (disFrom90 > disFromNeg90)
                 angle = -90;
             Actions.runBlocking(new SequentialAction(drive.actionBuilder(drive.pose).turnTo(Math.toRadians(angle)).build()));
+        }
+
+        if (gamepad1.y) {
+
+            double[] specimenGrabPos = {-34, 59.25};
+            double robotWidth = 8.125;
+            double[] depositPosThree = {0, 40};
+
+            Action thingy = drive.actionBuilder(drive.pose)
+//                    .afterTime(0, new ParallelAction(outtake.slidesSetBottom(), outtake.wallArm(), outtake.specimenWristIntake(), outtake.specimenClaw()))
+//                    .strafeToSplineHeading(new Vector2d(specimenGrabPos[0], specimenGrabPos[1] - 8), Math.toRadians(270))
+//                    .strafeTo(new Vector2d(specimenGrabPos[0], specimenGrabPos[1] + 4))
+                    .afterTime(0, outtake.closeClaw())
+                    .afterTime(0.15, new ParallelAction(outtake.slidesSetSpecimen(), outtake.specimenArm(), outtake.specimenWristDeposit()))
+                    .waitSeconds(0.15)
+                    .setTangent(Math.toRadians(0))
+                    .splineToLinearHeading(new Pose2d(depositPosThree[0], depositPosThree[1] + 15, Math.toRadians(90)), Math.toRadians(90))
+                    .afterTime(0, outtake.stopSlides())
+//                    .afterDisp(14, outtake.openClaw())
+//                    .lineToY(depositPosThree[1])
+//                    .afterTime(0, new ParallelAction(outtake.slidesSetBottom(), outtake.initArm(), outtake.initWrist()))
+                    .build();
+
+            Actions.runBlocking(new ParallelAction(
+                    new SequentialAction(thingy), outtake.updateSlides()
+            ));
+            outtakeTargetPos = ConstantValues.SECOND_SPECIMIN_POS;
+
         }
 
         //Intake Stuff

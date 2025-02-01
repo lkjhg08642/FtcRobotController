@@ -21,10 +21,10 @@ public class SpecAndSample extends LinearOpMode {
     public static double robotWidth = 8.125;
     public static double robotHeight = 6.78125;
     public static double[] startingPos = {24 - robotWidth, 72 - robotHeight};
-    public static double[] preloadPos = {10.775, 35.65625};
+    public static double[] preloadPos = {9.775, 35.65625};
     public static double[] firstSamplePos = {47.725, 43.21875};
-    public static double[] secondSamplePos = {58.725, 48.21875};
-    public static double[] thirdSamplePos = {48.625, 40.01875};
+    public static double[] secondSamplePos = {59.725, 50.71875};
+    public static double[] thirdSamplePos = {50, 38.81875};
     public static double[] depositPos = {51.45, 59.45};
     public static double[] parkPos = {15, 17.3};
 
@@ -43,14 +43,15 @@ public class SpecAndSample extends LinearOpMode {
                 .lineToY(preloadPos[1])
                 .afterTime(0, outtake.openClaw())
                 .waitSeconds(0.1)
-                .afterTime(0, intake.intakeSample())
                 //First Specimen
                 .lineToY(preloadPos[1] + 5)
-                .afterTime(0, new ParallelAction(outtake.initWrist(), outtake.initArm(), outtake.slidesSetBottom(),intake.lowerIntake()))
-                .splineTo(new Vector2d(firstSamplePos[0], firstSamplePos[1]), Math.toRadians(270))
-                .lineToY(firstSamplePos[1] - 10)
-                .waitSeconds(0.5)
-                .afterTime(0.75, intake.raiseIntake())
+                .afterTime(0.5, new ParallelAction(outtake.initWrist(), outtake.initArm(), outtake.slidesSetBottom()))
+                .splineTo(new Vector2d(firstSamplePos[0], firstSamplePos[1] + 5), Math.toRadians(270))
+                .turnTo(Math.toRadians(270))
+                .waitSeconds(0.25)
+                .afterTime(0.2, new ParallelAction(intake.lowerIntake(), intake.intakeSample(), intake.extendIntake()))
+                .waitSeconds(0.75)
+                .afterTime(0.35, new ParallelAction(intake.raiseIntake(), intake.retractIntake()))
                 .setReversed(true)
                 .splineTo(new Vector2d(depositPos[0] + 1, depositPos[1] + 1), Math.toRadians(45))
                 .afterTime(0, new ParallelAction(outtake.closeClaw(), intake.stopIntake()))
