@@ -49,7 +49,7 @@ public class ConstantValues {
 
     //Timers
     public static double TIME_INTAKE_OUT = 0.5; //seconds
-    public static double TIME_CLAW_CLOSE = 1; //seconds
+    public static double TIME_CLAW_CLOSE = 0.25; //seconds
     public static double TIME_OUTTAKE_FOLD = 0.6; //seconds
 
     public static double OUTTAKE_P = 0.005, OUTTAKE_I = 0.0, OUTTAKE_D = 0.0;
