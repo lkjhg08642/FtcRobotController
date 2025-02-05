@@ -60,7 +60,7 @@ public class Intake {
     public class lowerIntake implements Action {
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-            intakeAngle.turnToAngle(ConstantValues.INTAKE_ANGLE_DOWN);
+            intakeAngle.turnToAngle(ConstantValues.INTAKE_ANGLE_DOWN + 4);
             return false;
         }
     }
@@ -111,7 +111,7 @@ public class Intake {
     public class intakeSample implements Action {
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-            intakeMotor.set(-ConstantValues.INTAKE_POWER);
+            intakeMotor.set(ConstantValues.INTAKE_POWER);
             return false;
         }
     }
@@ -127,7 +127,7 @@ public class Intake {
     public class outtakeSample implements Action {
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-            intakeMotor.set(1);
+            intakeMotor.set(-1);
             return false;
         }
     }

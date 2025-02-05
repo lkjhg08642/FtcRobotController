@@ -90,6 +90,7 @@ public class teleop extends OpMode {
         RED, BLUE, YELLOW, NONE
     }
     SampleColor sampleColor = SampleColor.NONE;
+    SampleColor chosenColor = sampleColor.NONE;
 
     public enum RobotState {
         DRIVING,
@@ -287,9 +288,6 @@ public class teleop extends OpMode {
         }
         intakeTargetPos = (int) (gamepad2.left_trigger * ConstantValues.INTAKE_EXTENDED_POS);
 
-
-        // Testing rumble based on the color in the intake
-        SampleColor chosenColor = SampleColor.NONE;
         checkForSample(); // updates sampleColor
         if (gamepad1.dpad_left) { // red (this is super arbitrary)
             chosenColor = SampleColor.RED;
@@ -306,7 +304,7 @@ public class teleop extends OpMode {
         }
 
 
-        intakeMotor.setPower(gamepad2.right_stick_y);
+        intakeMotor.setPower(-gamepad2.right_stick_y);
 
         switch (currState) {
             case DRIVING:
@@ -463,17 +461,17 @@ public class teleop extends OpMode {
             // Color detection of sample
             if (sampleRGB[0] > ConstantValues.COLOR_RED_THRESHOLD_FOR_YELLOW) {
                 sampleColor = SampleColor.YELLOW;
-//                gamepad2.setLedColor(200, 190, 0, -1);
+                gamepad2.setLedColor(200, 190, 0, -1);
             } else if (sampleRGB[0] > ConstantValues.COLOR_RED_THRESHOLD_FOR_RED) {
                 sampleColor = SampleColor.RED;
-//                gamepad2.setLedColor(150, 0, 0, -1);
+                gamepad2.setLedColor(150, 0, 0, -1);
             } else {
                 sampleColor = SampleColor.BLUE;
-//                gamepad2.setLedColor(0, 0, 150, -1);
+                gamepad2.setLedColor(0, 0, 150, -1);
             }
         } else {
             sampleColor = SampleColor.NONE;
-//            gamepad2.setLedColor(255, 255, 255, -1);
+            gamepad2.setLedColor(255, 255, 255, -1);
         }
     }
 
