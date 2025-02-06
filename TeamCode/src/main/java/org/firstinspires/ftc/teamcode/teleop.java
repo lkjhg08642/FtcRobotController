@@ -304,7 +304,7 @@ public class teleop extends OpMode {
         }
 
 
-        intakeMotor.setPower(-gamepad2.right_stick_y);
+        intakeMotor.setPower(gamepad2.right_stick_y);
 
         switch (currState) {
             case DRIVING:
