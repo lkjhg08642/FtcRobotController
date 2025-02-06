@@ -286,7 +286,10 @@ public class teleop extends OpMode {
         } else {
             intakeAngle.turnToAngle(ConstantValues.INTAKE_ANGLE_DOWN);
         }
-        intakeTargetPos = (int) (gamepad2.left_trigger * ConstantValues.INTAKE_EXTENDED_POS);
+        if (gamepad2.left_trigger > 0)
+            intakeTargetPos = ConstantValues.INTAKE_EXTENDED_POS;
+        else
+            intakeTargetPos = ConstantValues.INTAKE_INIT_POS;
 
         checkForSample(); // updates sampleColor
         if (gamepad1.dpad_left) { // red (this is super arbitrary)

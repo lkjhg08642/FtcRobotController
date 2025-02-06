@@ -64,13 +64,6 @@ public class Intake {
             return false;
         }
     }
-    public class outtakeIntake implements Action {
-        @Override
-        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-            intakeAngle.turnToAngle(ConstantValues.INTAKE_ANGLE_DOWN + 8);
-            return false;
-        }
-    }
 
     public class extendIntake implements Action {
         @Override
@@ -164,7 +157,6 @@ public class Intake {
 
     public Action raiseIntake() {return new raiseIntake();}
     public Action lowerIntake() {return new lowerIntake();}
-    public Action outtakeIntake() {return new outtakeIntake();}
     public Action extendIntake() {return new extendIntake();}
     public Action extendIntakeHalf() {return new extendIntakeHalf();}
     public Action extendIntakeSecondSample() {return new extendIntakeSecondSample();}
