@@ -6,7 +6,9 @@ import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.ParallelAction;
 import com.acmerobotics.roadrunner.Pose2d;
+import com.acmerobotics.roadrunner.ProfileAccelConstraint;
 import com.acmerobotics.roadrunner.SequentialAction;
+import com.acmerobotics.roadrunner.TranslationalVelConstraint;
 import com.acmerobotics.roadrunner.Vector2d;
 import com.acmerobotics.roadrunner.ftc.Actions;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
@@ -159,7 +161,8 @@ public class Specimen extends LinearOpMode {
 //                .lineToY(depositPosThree[1])
                 .strafeTo(new Vector2d(depositPosThree[0], depositPosThree[1]))
                 .afterTime(0.25, new ParallelAction(outtake.slidesSetBottom(), outtake.initArm(), outtake.initWrist()))
-                .lineToY(preloadPos[1] + 10)
+                .strafeTo(new Vector2d(specimenGrabPos[0] + 5, specimenGrabPos[1]), new TranslationalVelConstraint(100), new ProfileAccelConstraint(-50, 75))
+//                .lineToY(preloadPos[1] + 10)
                 .afterTime(0, new ParallelAction(outtake.stopSlides(), intake.stopSlides()))
                 .build();
 

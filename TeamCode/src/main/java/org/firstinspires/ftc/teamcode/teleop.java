@@ -447,18 +447,6 @@ public class teleop extends OpMode {
         }
     }
 
-    public void whileMoveSlides() {
-        outtakeCurrentPos = (topSlide.getCurrentPosition() + bottomSlide.getCurrentPosition()) / 2.0;
-        while (Math.abs(outtakeCurrentPos - outtakeTargetPos) > 5) {
-            currentBatteryVoltage = batteryVoltage.getVoltage();
-            double voltageScale = 1; //ConstantValues.BASE_BATTERY_POWER / currentBatteryVoltage;
-            powerOutput = slidePID.calculate(outtakeCurrentPos, outtakeTargetPos);
-            powerOutput = Math.max(-1, Math.min(1, powerOutput));
-            topSlide.setPower(powerOutput * voltageScale);
-            bottomSlide.setPower(powerOutput * voltageScale);
-        }
-    }
-
     public void checkForSample() {
 
         if (colorRangeSensor.getDistance(DistanceUnit.CM) < ConstantValues.COLOR_SENSOR_DISTANCE) {
