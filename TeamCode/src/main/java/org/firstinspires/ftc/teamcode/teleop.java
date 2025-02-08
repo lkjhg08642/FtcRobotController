@@ -200,6 +200,7 @@ public class teleop extends OpMode {
         telemetry.addData("x", drive.pose.position.x);
         telemetry.addData("y", drive.pose.position.y);
         telemetry.addData("heading (deg)", Math.toDegrees(drive.pose.heading.toDouble()));
+//        telemetry.addData("(r, g, b)", "("+colorRangeSensor.red() + ", " + colorRangeSensor.green() + ", "+colorRangeSensor.blue() + ")");
 //        telemetry.addData("Loop Time:", loopTime.milliseconds());
 //        telemetry.addData("arm angle:", leftArm.getAngle());
 //        telemetry.addData("Color sensor dist:", colorRangeSensor.getDistance(DistanceUnit.CM));
@@ -302,7 +303,7 @@ public class teleop extends OpMode {
             chosenColor = SampleColor.NONE;
         }
 
-        if (chosenColor != SampleColor.NONE && chosenColor != sampleColor) {
+        if (chosenColor != sampleColor && sampleColor != SampleColor.NONE && sampleColor != SampleColor.YELLOW) {
             gamepad2.rumble(100);
         }
 
@@ -375,7 +376,7 @@ public class teleop extends OpMode {
                     turnArm(ConstantValues.OUTTAKE_SPECIMEN_DEPOSIT);
                 } else if (gamepad2.triangle){
                     claw.turnToAngle(ConstantValues.CLAW_OPEN);
-                    outtakeTargetPos = ConstantValues.SECOND_SPECIMIN_POS - 100;
+                    outtakeTargetPos = ConstantValues.SECOND_SPECIMIN_POS - 250;
                 } else if (gamepad2.left_bumper) {
                         outtakeTargetPos = ConstantValues.HIGH_BASKET_POS;
                         wrist.turnToAngle(ConstantValues.WRIST_ANGLE_DEPOSIT);
@@ -459,6 +460,7 @@ public class teleop extends OpMode {
     }
 
     public void checkForSample() {
+
         if (colorRangeSensor.getDistance(DistanceUnit.CM) < ConstantValues.COLOR_SENSOR_DISTANCE) {
             int[] sampleRGB = {colorRangeSensor.red(), colorRangeSensor.green(), colorRangeSensor.blue()};
             // Color detection of sample

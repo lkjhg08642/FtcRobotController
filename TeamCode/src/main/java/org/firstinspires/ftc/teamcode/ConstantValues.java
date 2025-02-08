@@ -11,10 +11,10 @@ public class ConstantValues {
     public static int INTAKE_INIT_POS = 3; //Ticks
     public static int INTAKE_EXTENDED_HALF_POS = 580; //Ticks
     public static int INTAKE_EXTENDED_POS = 1420; //Ticks
-    public static double INTAKE_POWER = 0.8; //power
+    public static double INTAKE_POWER = 0.95; //power
     public static double COLOR_SENSOR_DISTANCE = 10; //CM
-    public static double COLOR_RED_THRESHOLD_FOR_YELLOW = 800;
-    public static double COLOR_RED_THRESHOLD_FOR_RED = 350;
+    public static double COLOR_RED_THRESHOLD_FOR_YELLOW = 350;
+    public static double COLOR_RED_THRESHOLD_FOR_RED = 200;
 
 
     //OUTTAKE
