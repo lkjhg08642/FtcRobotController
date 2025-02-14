@@ -289,6 +289,8 @@ public class teleop extends OpMode {
         }
         if (gamepad2.left_trigger > 0)
             intakeTargetPos = ConstantValues.INTAKE_EXTENDED_POS;
+        else if (gamepad2.right_trigger > 0)
+            intakeTargetPos = ConstantValues.INTAKE_EXTENDED_HALF_POS;
         else
             intakeTargetPos = ConstantValues.INTAKE_INIT_POS;
 
@@ -307,8 +309,7 @@ public class teleop extends OpMode {
             gamepad2.rumble(100);
         }
 
-
-        intakeMotor.setPower(gamepad2.right_stick_y);
+        intakeMotor.setPower(gamepad2.right_stick_y + gamepad2.left_stick_y);
 
         switch (currState) {
             case DRIVING:
