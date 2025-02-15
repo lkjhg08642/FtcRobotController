@@ -84,6 +84,7 @@ public class teleop extends OpMode {
     double powerOutput;
     double currentBatteryVoltage;
     boolean isHigh = false;
+    boolean isLow = false;
     boolean gotLastSample = false;
 
     enum SampleColor {
@@ -287,6 +288,7 @@ public class teleop extends OpMode {
         } else {
             intakeAngle.turnToAngle(ConstantValues.INTAKE_ANGLE_DOWN);
         }
+
         if (gamepad2.left_trigger > 0)
             intakeTargetPos = ConstantValues.INTAKE_EXTENDED_POS;
         else if (gamepad2.right_trigger > 0)
@@ -317,6 +319,9 @@ public class teleop extends OpMode {
                 if (gamepad2.left_bumper || gamepad2.right_bumper) {
                     isHigh = gamepad2.left_bumper;
                     currState = RobotState.ARMS_DOWN_CLAW_OPEN;
+                } else if (gamepad2.dpad_up) {
+                    isLow = gamepad2.dpad_up;
+                    currState = RobotState.ARMS_DOWN_CLAW_OPEN;
                 }
                 break;
 
@@ -331,8 +336,14 @@ public class teleop extends OpMode {
                 if (timer.seconds() > ConstantValues.TIME_CLAW_CLOSE) {
                     if (isHigh)
                         outtakeTargetPos = ConstantValues.HIGH_BASKET_POS;
+                    else if (isLow)
+                        outtakeTargetPos = ConstantValues.LOW_BASKET_POS;
                     else
                         outtakeTargetPos = ConstantValues.BOTTOM_POS;
+
+                    wrist.turnToAngle(ConstantValues.WRIST_ANGLE_DEPOSIT);
+                    turnArm(isHigh ? ConstantValues.OUTTAKE_HIGH_BASKET : ConstantValues.OUTTAKE_LOW_BASKET);
+
                     timer.reset();
                     currState = RobotState.ARMS_OUT_CLAW_CLOSED;
                 }
@@ -345,8 +356,13 @@ public class teleop extends OpMode {
                         wrist.turnToAngle(ConstantValues.WRIST_ANGLE_DEPOSIT);
                         currState = RobotState.DEPOSIT;
                     }
-                }
-                else {
+                } else if (isLow) {
+                    if (outtakeCurrentPos >= ConstantValues.ARM_SLIDE_HEIGHT_THRESHOLD) {
+                        turnArm(ConstantValues.OUTTAKE_LOW_BASKET);
+                        wrist.turnToAngle(ConstantValues.WRIST_ANGLE_DEPOSIT);
+                        currState = RobotState.DEPOSIT;
+                    }
+                } else {
                     turnArm(ConstantValues.OUTTAKE_SPECIMEN_INTAKE);
                     wrist.turnToAngle(ConstantValues.WRIST_ANGLE_STRAIGHT);
                     claw.turnToAngle(ConstantValues.CLAW_SPECIMEN);
@@ -379,9 +395,13 @@ public class teleop extends OpMode {
                     claw.turnToAngle(ConstantValues.CLAW_OPEN);
                     outtakeTargetPos = ConstantValues.SECOND_SPECIMIN_POS - 250;
                 } else if (gamepad2.left_bumper) {
-                        outtakeTargetPos = ConstantValues.HIGH_BASKET_POS;
-                        wrist.turnToAngle(ConstantValues.WRIST_ANGLE_DEPOSIT);
-                        turnArm(ConstantValues.OUTTAKE_HIGH_BASKET);
+                    outtakeTargetPos = ConstantValues.HIGH_BASKET_POS;
+                    wrist.turnToAngle(ConstantValues.WRIST_ANGLE_DEPOSIT);
+                    turnArm(ConstantValues.OUTTAKE_HIGH_BASKET);
+                } else if (gamepad2.dpad_up) {
+                    outtakeTargetPos = ConstantValues.LOW_BASKET_POS;
+                    wrist.turnToAngle(ConstantValues.WRIST_ANGLE_DEPOSIT);
+                    turnArm(ConstantValues.OUTTAKE_LOW_BASKET);
                 }
                 break;
 
