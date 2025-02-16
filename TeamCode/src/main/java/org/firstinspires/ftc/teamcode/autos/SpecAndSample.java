@@ -21,7 +21,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Outtake;
 public class SpecAndSample extends LinearOpMode {
     public static double robotWidth = 8.125;
     public static double robotHeight = 6.78125;
-    public static double[] startingPos = {24 - robotWidth, 72 - robotHeight};
+    public static double[] startingPos = {24 - robotWidth, 70.5 - robotHeight};
     public static double[] preloadPos = {9.775, 35.65625};
     public static double[] firstSamplePos = {47.725, 43.21875};
     public static double[] secondSamplePos = {58.725, 50.71875};
@@ -41,7 +41,8 @@ public class SpecAndSample extends LinearOpMode {
                 //Preload
                 .afterTime(0, new ParallelAction(outtake.slidesSetSpecimen(), outtake.specimenArm()))
                 .waitSeconds(0.35)
-                .strafeTo(new Vector2d(preloadPos[0], preloadPos[1] + 5))
+                .setTangent(Math.toRadians(180))
+                .splineToConstantHeading(new Vector2d(preloadPos[0], preloadPos[1] + 5), Math.toRadians(90))
                 .lineToY(preloadPos[1])
                 .afterTime(0, outtake.openClaw())
                 .waitSeconds(0.1)

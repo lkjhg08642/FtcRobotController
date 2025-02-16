@@ -16,8 +16,8 @@ import org.firstinspires.ftc.teamcode.ConstantValues;
 public class Outtake {
 
     private final PIDController pidController;
-    private int targetPos;
-    private int currentPos;
+    public int targetPos;
+    public int currentPos;
 
     private final DcMotorEx bottomSlideMotor;
     private final DcMotorEx topSlideMotor;

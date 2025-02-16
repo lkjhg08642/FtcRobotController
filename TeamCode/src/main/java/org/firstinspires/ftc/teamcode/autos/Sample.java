@@ -20,7 +20,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Outtake;
 public class Sample extends LinearOpMode {
     public static double robotWidth = 8.125;
     public static double robotHeight = 6.78125;
-    public static double[] startingPos = {24 - robotWidth, 72 - robotHeight};
+    public static double[] startingPos = {24 - robotWidth, 70.5 - robotHeight};
     public static double[] preloadPos = {10.775, 35.65625};
     public static double[] firstSamplePos = {48, 43.21875};
     public static double[] secondSamplePos = {58.525, 48.21875};

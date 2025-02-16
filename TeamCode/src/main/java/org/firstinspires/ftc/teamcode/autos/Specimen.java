@@ -37,17 +37,17 @@ public class Specimen extends LinearOpMode {
     CameraNav camera;
     public static double robotWidth = 8.125;
     public static double robotHeight = 6.78125;
-    public static double[] startingPos = {0 - robotWidth, 72 - robotHeight};
+    public static double[] startingPos = {0 - robotWidth, 70.5 - robotHeight};
     public static double[] preloadPos = {-robotWidth, 38};
 
     public static double[] getSamplePos = {-40, 12};
-    public static double[] firstSamplePos = {-34.85, 43.25};
-    public static double[] secondSamplePos = {-41.75, 44.25};
+    public static double[] firstSamplePos = {-36.15, 43.25};
+    public static double[] secondSamplePos = {-43, 44.5};
     public static double[] thirdSamplePos = {-51.5, 48.5};
 //    public static double[] firstSamplePos = {-45, 21};
 //    public static double[] secondSamplePos = {-56, 21};
 //    public static double[] thirdSamplePos = {-60.75, 21};
-    public static double[] specimenGrabPos = {-34, 60};
+    public static double[] specimenGrabPos = {-34, 60.5};
     public static double[] depositPosOne = {8 - robotWidth, 39.75};
     public static double[] depositPosTwo = {12 - robotWidth, 38.25};
     public static double[] depositPosThree = {14 - robotWidth, 39};
@@ -89,7 +89,7 @@ public class Specimen extends LinearOpMode {
 //                .splineToSplineHeading(new Pose2d(firstSamplePos[0]+8, firstSamplePos[1]+20, Math.toRadians(90)), Math.toRadians(90))
                 .afterDisp(14, new ParallelAction(intake.extendIntakeSecondSample(), intake.intakeSample()))
                 //First Sample
-                .splineTo(new Vector2d(firstSamplePos[0], firstSamplePos[1]), Math.toRadians(230))
+                .splineTo(new Vector2d(firstSamplePos[0], firstSamplePos[1]), Math.toRadians(233))
                 .afterTime(0.75, intake.outtakeSample())
                 .turnTo(Math.toRadians(140))
                 //Second Sample
@@ -162,7 +162,7 @@ public class Specimen extends LinearOpMode {
                 .strafeTo(new Vector2d(depositPosThree[0], depositPosThree[1]))
                 .afterTime(0.25, new ParallelAction(outtake.slidesSetBottom(), outtake.initArm(), outtake.initWrist()))
                 .setTangent(Math.toRadians(90))
-                .splineTo(new Vector2d(specimenGrabPos[0] + 5, specimenGrabPos[1] - 5), Math.toRadians(180), new TranslationalVelConstraint(180), new ProfileAccelConstraint(-180, 100))
+                .splineTo(new Vector2d(specimenGrabPos[0] + 20, specimenGrabPos[1] - 10), Math.toRadians(180), new TranslationalVelConstraint(200), new ProfileAccelConstraint(-180, 150))
 //                .lineToY(preloadPos[1] + 10)
                 .afterTime(0, new ParallelAction(outtake.stopSlides(), intake.stopSlides()))
                 .build();
