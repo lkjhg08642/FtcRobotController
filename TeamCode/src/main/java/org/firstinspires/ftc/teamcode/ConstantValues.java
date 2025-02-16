@@ -11,7 +11,7 @@ public class ConstantValues {
     public static int INTAKE_INIT_POS = 3; //Ticks
     public static int INTAKE_EXTENDED_HALF_POS = 580; //Ticks
     public static int INTAKE_EXTENDED_POS = 1420; //Ticks
-    public static double INTAKE_POWER = 0.95; //power
+    public static double INTAKE_POWER = 1; //power
     public static double COLOR_SENSOR_DISTANCE = 10; //CM
     public static double COLOR_RED_THRESHOLD_FOR_YELLOW = 350;
     public static double COLOR_RED_THRESHOLD_FOR_RED = 200;
@@ -20,7 +20,7 @@ public class ConstantValues {
     //OUTTAKE
     public static int OUTTAKE_ANGLE_INIT = 285; //angle        MAKE THIS ANGLE BIGGER AGAIN AFTER BLOCKER REPRINT
     public static int OUTTAKE_HIGH_BASKET = 94; //old angle: 118 angle
-    public static int OUTTAKE_LOW_BASKET = 116; //angle
+    public static int OUTTAKE_LOW_BASKET = 94; //angle
     public static int OUTTAKE_SPECIMEN_DEPOSIT = 14; //11angle
     public static int OUTTAKE_SPECIMEN_INTAKE = 0; //angle
     public static int WRIST_ANGLE_INIT = 15; //angle
