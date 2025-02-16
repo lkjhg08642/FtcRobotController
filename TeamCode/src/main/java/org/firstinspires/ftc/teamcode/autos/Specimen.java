@@ -48,9 +48,9 @@ public class Specimen extends LinearOpMode {
 //    public static double[] secondSamplePos = {-56, 21};
 //    public static double[] thirdSamplePos = {-60.75, 21};
     public static double[] specimenGrabPos = {-34, 60};
-    public static double[] depositPosOne = {8 - robotWidth, 39.5};
-    public static double[] depositPosTwo = {12 - robotWidth, 39.5};
-    public static double[] depositPosThree = {14 - robotWidth, 39.5};
+    public static double[] depositPosOne = {8 - robotWidth, 39.75};
+    public static double[] depositPosTwo = {12 - robotWidth, 38.25};
+    public static double[] depositPosThree = {14 - robotWidth, 39};
 
     double xDistanceToSpecimen = 0;
 
@@ -161,7 +161,8 @@ public class Specimen extends LinearOpMode {
 //                .lineToY(depositPosThree[1])
                 .strafeTo(new Vector2d(depositPosThree[0], depositPosThree[1]))
                 .afterTime(0.25, new ParallelAction(outtake.slidesSetBottom(), outtake.initArm(), outtake.initWrist()))
-                .strafeTo(new Vector2d(specimenGrabPos[0] + 5, specimenGrabPos[1]), new TranslationalVelConstraint(100), new ProfileAccelConstraint(-50, 75))
+                .setTangent(Math.toRadians(90))
+                .splineTo(new Vector2d(specimenGrabPos[0] + 5, specimenGrabPos[1] - 5), Math.toRadians(180), new TranslationalVelConstraint(180), new ProfileAccelConstraint(-180, 100))
 //                .lineToY(preloadPos[1] + 10)
                 .afterTime(0, new ParallelAction(outtake.stopSlides(), intake.stopSlides()))
                 .build();
