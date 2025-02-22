@@ -6,9 +6,7 @@ import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.ParallelAction;
 import com.acmerobotics.roadrunner.Pose2d;
-import com.acmerobotics.roadrunner.ProfileAccelConstraint;
 import com.acmerobotics.roadrunner.SequentialAction;
-import com.acmerobotics.roadrunner.TranslationalVelConstraint;
 import com.acmerobotics.roadrunner.Vector2d;
 import com.acmerobotics.roadrunner.ftc.Actions;
 import com.arcrobotics.ftclib.controller.PIDController;
@@ -86,6 +84,7 @@ public class teleop extends OpMode {
     double powerOutput;
     double currentBatteryVoltage;
     boolean isHigh = false;
+    boolean isLow = false;
     boolean gotLastSample = false;
 
     enum SampleColor {
@@ -111,7 +110,6 @@ public class teleop extends OpMode {
     @Override
     public void init() {
         intake = new Intake(hardwareMap);
-        outtake = new Outtake(hardwareMap);
 
         float[] robotPos = getRobotPos();//{0, 0, (float) Math.toRadians(90)};
         drive = new MecanumDrive(hardwareMap, new Pose2d(robotPos[0], robotPos[1], robotPos[2]));
@@ -197,14 +195,12 @@ public class teleop extends OpMode {
     public void loop() {
         loopTime.reset();
         drive.updatePoseEstimate();
-        outtake.targetPos = outtakeTargetPos;
 //        getSpecimenLocations();
 //        telemetry.addData("Slide Power:", powerOutput);
         telemetry.addData("Current State:", currState);
         telemetry.addData("x", drive.pose.position.x);
         telemetry.addData("y", drive.pose.position.y);
         telemetry.addData("heading (deg)", Math.toDegrees(drive.pose.heading.toDouble()));
-        telemetry.addData("rr outtake slide values", outtake.currentPos);
 //        telemetry.addData("(r, g, b)", "("+colorRangeSensor.red() + ", " + colorRangeSensor.green() + ", "+colorRangeSensor.blue() + ")");
 //        telemetry.addData("Loop Time:", loopTime.milliseconds());
 //        telemetry.addData("arm angle:", leftArm.getAngle());
@@ -268,19 +264,18 @@ public class teleop extends OpMode {
 //                    .afterTime(0, new ParallelAction(outtake.slidesSetBottom(), outtake.wallArm(), outtake.specimenWristIntake(), outtake.specimenClaw()))
 //                    .strafeToSplineHeading(new Vector2d(specimenGrabPos[0], specimenGrabPos[1] - 8), Math.toRadians(270))
 //                    .strafeTo(new Vector2d(specimenGrabPos[0], specimenGrabPos[1] + 4))
-                    .afterTime(0, outtake.closeClaw())
-                    .afterTime(0.25, new ParallelAction(outtake.slidesSetSpecimen(), outtake.specimenArm(), outtake.specimenWristDeposit()))
-                    .waitSeconds(0.25)
+//                    .afterTime(0, outtake.closeClaw())
+//                    .afterTime(0.25, new ParallelAction(outtake.slidesSetSpecimen(), outtake.specimenArm(), outtake.specimenWristDeposit()))
+//                    .waitSeconds(0.25)
                     .setTangent(Math.toRadians(0))
-                    .strafeToLinearHeading(new Vector2d(depositPosThree[0], depositPosThree[1] + 12), Math.toRadians(90), new TranslationalVelConstraint(100), new ProfileAccelConstraint(-50, 75))
-                    .afterTime(0, outtake.stopSlides())
+                    .strafeToLinearHeading(new Vector2d(depositPosThree[0], depositPosThree[1] + 12), Math.toRadians(90))
 //                    .afterTime(0, outtake.stopSlides())
 //                    .afterDisp(14, outtake.openClaw())
 //                    .lineToY(depositPosThree[1])
 //                    .afterTime(0, new ParallelAction(outtake.slidesSetBottom(), outtake.initArm(), outtake.initWrist()))
                     .build();
 
-            Actions.runBlocking(new ParallelAction(thingy, outtake.updateSlides()));
+            Actions.runBlocking(thingy);
             outtakeTargetPos = ConstantValues.SECOND_SPECIMIN_POS;
 
         }
@@ -293,6 +288,7 @@ public class teleop extends OpMode {
         } else {
             intakeAngle.turnToAngle(ConstantValues.INTAKE_ANGLE_DOWN);
         }
+
         if (gamepad2.left_trigger > 0)
             intakeTargetPos = ConstantValues.INTAKE_EXTENDED_POS;
         else if (gamepad2.right_trigger > 0)
@@ -323,6 +319,9 @@ public class teleop extends OpMode {
                 if (gamepad2.left_bumper || gamepad2.right_bumper) {
                     isHigh = gamepad2.left_bumper;
                     currState = RobotState.ARMS_DOWN_CLAW_OPEN;
+                } else if (gamepad2.dpad_up) {
+                    isLow = gamepad2.dpad_up;
+                    currState = RobotState.ARMS_DOWN_CLAW_OPEN;
                 }
                 break;
 
@@ -337,8 +336,14 @@ public class teleop extends OpMode {
                 if (timer.seconds() > ConstantValues.TIME_CLAW_CLOSE) {
                     if (isHigh)
                         outtakeTargetPos = ConstantValues.HIGH_BASKET_POS;
+                    else if (isLow)
+                        outtakeTargetPos = ConstantValues.LOW_BASKET_POS;
                     else
                         outtakeTargetPos = ConstantValues.BOTTOM_POS;
+
+                    wrist.turnToAngle(ConstantValues.WRIST_ANGLE_DEPOSIT);
+                    turnArm(isHigh ? ConstantValues.OUTTAKE_HIGH_BASKET : ConstantValues.OUTTAKE_LOW_BASKET);
+
                     timer.reset();
                     currState = RobotState.ARMS_OUT_CLAW_CLOSED;
                 }
@@ -351,8 +356,13 @@ public class teleop extends OpMode {
                         wrist.turnToAngle(ConstantValues.WRIST_ANGLE_DEPOSIT);
                         currState = RobotState.DEPOSIT;
                     }
-                }
-                else {
+                } else if (isLow) {
+                    if (outtakeCurrentPos >= ConstantValues.ARM_SLIDE_HEIGHT_THRESHOLD) {
+                        turnArm(ConstantValues.OUTTAKE_LOW_BASKET);
+                        wrist.turnToAngle(ConstantValues.WRIST_ANGLE_DEPOSIT);
+                        currState = RobotState.DEPOSIT;
+                    }
+                } else {
                     turnArm(ConstantValues.OUTTAKE_SPECIMEN_INTAKE);
                     wrist.turnToAngle(ConstantValues.WRIST_ANGLE_STRAIGHT);
                     claw.turnToAngle(ConstantValues.CLAW_SPECIMEN);
@@ -388,6 +398,10 @@ public class teleop extends OpMode {
                     outtakeTargetPos = ConstantValues.HIGH_BASKET_POS;
                     wrist.turnToAngle(ConstantValues.WRIST_ANGLE_DEPOSIT);
                     turnArm(ConstantValues.OUTTAKE_HIGH_BASKET);
+                } else if (gamepad2.dpad_up) {
+                    outtakeTargetPos = ConstantValues.LOW_BASKET_POS;
+                    wrist.turnToAngle(ConstantValues.WRIST_ANGLE_DEPOSIT);
+                    turnArm(ConstantValues.OUTTAKE_LOW_BASKET);
                 }
                 break;
 
@@ -541,8 +555,5 @@ public class teleop extends OpMode {
         }
         return measurements.isEmpty() ? 0 : sum / measurements.size();
     }
-    private double tr(double degree) {
-        return degree * Math.PI/180;
-    }
-}
 
+}
