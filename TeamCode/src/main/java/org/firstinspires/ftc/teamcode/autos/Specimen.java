@@ -42,12 +42,12 @@ public class Specimen extends LinearOpMode {
 
     public static double[] getSamplePos = {-40, 12};
     public static double[] firstSamplePos = {-34.85, 43.25};
-    public static double[] secondSamplePos = {-41.75, 44.25};
+    public static double[] secondSamplePos = {-43.15, 44.15};
     public static double[] thirdSamplePos = {-51.5, 48.5};
 //    public static double[] firstSamplePos = {-45, 21};
 //    public static double[] secondSamplePos = {-56, 21};
 //    public static double[] thirdSamplePos = {-60.75, 21};
-    public static double[] specimenGrabPos = {-34, 60};
+    public static double[] specimenGrabPos = {-34, 60.25};
     public static double[] depositPosOne = {8 - robotWidth, 39.75};
     public static double[] depositPosTwo = {12 - robotWidth, 38.25};
     public static double[] depositPosThree = {14 - robotWidth, 39};
