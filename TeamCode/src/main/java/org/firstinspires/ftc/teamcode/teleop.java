@@ -269,7 +269,7 @@ public class teleop extends OpMode {
 //                    .strafeToSplineHeading(new Vector2d(specimenGrabPos[0], specimenGrabPos[1] - 8), Math.toRadians(270))
 //                    .strafeTo(new Vector2d(specimenGrabPos[0], specimenGrabPos[1] + 4))
                     .afterTime(0, outtake.closeClaw())
-                    .afterTime(0.25, new ParallelAction(outtake.slidesSetSpecimen(), outtake.specimenArm(), outtake.specimenWristDeposit()))
+                    .afterTime(0.25, new ParallelAction(outtake.slidesSetSpecimen(), outtake.specimenArm(), outtake.specimenWristDeposit(), outtake.startSlides()))
                     .waitSeconds(0.25)
                     .setTangent(Math.toRadians(0))
                     .strafeToLinearHeading(new Vector2d(depositPosThree[0], depositPosThree[1] + 12), Math.toRadians(90), new TranslationalVelConstraint(100), new ProfileAccelConstraint(-50, 75))
@@ -283,6 +283,19 @@ public class teleop extends OpMode {
             Actions.runBlocking(new ParallelAction(thingy, outtake.updateSlides()));
             outtakeTargetPos = ConstantValues.SECOND_SPECIMIN_POS;
 
+        } else if (gamepad1.x) {
+            double[] specimenGrabPos = {-40, 60.25};
+            double[] depositPosThree = {0, 50};
+            Action thingyBack = drive.actionBuilder(drive.pose)
+                    .afterTime(0, new ParallelAction(outtake.wallArm(), outtake.openClaw(), outtake.startSlides()))
+                    .strafeTo(new Vector2d(depositPosThree[0], depositPosThree[1]))
+                    .waitSeconds(0.1)
+                    .afterTime(0.15, new ParallelAction(outtake.slidesSetBottom(), outtake.specimenWristIntake(), outtake.specimenClaw()))
+                    .strafeToSplineHeading(new Vector2d(specimenGrabPos[0], specimenGrabPos[1] - 12),  Math.toRadians(270))
+                    .afterTime(0, outtake.stopSlides())
+                    .build();
+            Actions.runBlocking(new ParallelAction(thingyBack, outtake.updateSlides()));
+            outtakeTargetPos = ConstantValues.BOTTOM_POS;
         }
 
         //Intake Stuff
