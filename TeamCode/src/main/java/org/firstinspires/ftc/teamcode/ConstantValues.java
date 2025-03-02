@@ -8,7 +8,7 @@ public class ConstantValues {
     public static int INTAKE_ANGLE_DOWN = 0; //angle
     public static int INTAKE_ANGLE_PUSH = 5; //angle
     public static int INTAKE_ANGLE_UP = 149; //angle
-    public static int INTAKE_INIT_POS = 3; //Ticks
+    public static int INTAKE_INIT_POS = 0; //Ticks
     public static int INTAKE_EXTENDED_HALF_POS = 580; //Ticks
     public static int INTAKE_EXTENDED_POS = 1420; //Ticks
     public static double INTAKE_POWER = 1; //power
