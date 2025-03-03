@@ -78,8 +78,9 @@ public class SpecAndSample extends LinearOpMode {
                 .waitSeconds(2)
                 .afterTime(0, new ParallelAction(outtake.slidesSetBottom(), outtake.initArm(), outtake.initWrist()))
                 //Third Sample
+                .afterTime(0, intake.lowerIntake())
                 .strafeToLinearHeading(new Vector2d(thirdSamplePos[0], thirdSamplePos[1]), Math.toRadians(330))
-                .afterTime(0, new ParallelAction(intake.extendIntakeHalf(), intake.lowerIntake(), intake.intakeSample()))
+                .afterTime(0, new ParallelAction(intake.extendIntakeHalf(), intake.intakeSample()))
                 .waitSeconds(1.4)
                 .afterTime(0,  new ParallelAction(intake.retractIntake(), intake.raiseIntake()))
                 .waitSeconds(0.75)

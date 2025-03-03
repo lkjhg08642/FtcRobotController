@@ -120,7 +120,7 @@ public class Intake {
     public class outtakeSample implements Action {
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-            intakeMotor.set(1);
+            intakeMotor.set(0.8);
             return false;
         }
     }
