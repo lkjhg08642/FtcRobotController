@@ -246,7 +246,7 @@ public class Specimen extends LinearOpMode {
 //                    outtake.updateSlides()
 //            ));
 //
-            saveRobotPos(drive.pose.position.x, drive.pose.position.y, drive.pose.heading.toDouble());
+            saveRobotPos(drive.localizer.getPose().position.x, drive.localizer.getPose().position.y, drive.localizer.getPose().heading.toDouble());
 //            sleep(1000);
         }
     }
@@ -266,7 +266,7 @@ public class Specimen extends LinearOpMode {
         // Get real-world sample locations from the camera
         List<double[]> detectedSamples = camera.getRealWorldSampleLocations(
                 averageDistance,
-                Math.toRadians(90) - Math.abs(drive.pose.heading.toDouble())
+                Math.toRadians(90) - Math.abs(drive.localizer.getPose().heading.toDouble())
         );
 
         List<double[]> filtedSamples = new ArrayList<>();

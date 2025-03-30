@@ -105,7 +105,7 @@ public class SpecAndSample extends LinearOpMode {
             Actions.runBlocking(new ParallelAction(
                     trajectory, outtake.updateSlides(), intake.updateSlides()
             ));
-            saveRobotPos(drive.pose.position.x, drive.pose.position.y, drive.pose.heading.toDouble());
+            saveRobotPos(drive.localizer.getPose().position.x, drive.localizer.getPose().position.y, drive.localizer.getPose().heading.toDouble());
             sleep(1000);
         }
     }

@@ -25,7 +25,7 @@ public class setPosForTeleOp extends LinearOpMode {
     public void runOpMode() throws InterruptedException {
         MecanumDrive drive = new MecanumDrive(hardwareMap, new Pose2d(startingPos[0], startingPos[1], Math.toRadians(90)));
 
-            saveRobotPos(drive.pose.position.x, drive.pose.position.y, drive.pose.heading.toDouble());
+            saveRobotPos(drive.localizer.getPose().position.x, drive.localizer.getPose().position.y, drive.localizer.getPose().heading.toDouble());
     }
 
     public void saveRobotPos(double x, double y, double heading) {

@@ -201,9 +201,9 @@ public class teleop extends OpMode {
 //        getSpecimenLocations();
 //        telemetry.addData("Slide Power:", powerOutput);
         telemetry.addData("Current State:", currState);
-        telemetry.addData("x", drive.pose.position.x);
-        telemetry.addData("y", drive.pose.position.y);
-        telemetry.addData("heading (deg)", Math.toDegrees(drive.pose.heading.toDouble()));
+        telemetry.addData("x", drive.localizer.getPose().position.x);
+        telemetry.addData("y", drive.localizer.getPose().position.y);
+        telemetry.addData("heading (deg)", Math.toDegrees(drive.localizer.getPose().heading.toDouble()));
         telemetry.addData("rr outtake slide values", outtake.currentPos);
 //        telemetry.addData("(r, g, b)", "("+colorRangeSensor.red() + ", " + colorRangeSensor.green() + ", "+colorRangeSensor.blue() + ")");
 //        telemetry.addData("Loop Time:", loopTime.milliseconds());
@@ -250,12 +250,12 @@ public class teleop extends OpMode {
 
 
         if (gamepad1.a) {
-            double disFrom90 = Math.abs(drive.pose.heading.toDouble() - 90);
-            double disFromNeg90 = Math.abs(drive.pose.heading.toDouble() + 90);
+            double disFrom90 = Math.abs(drive.localizer.getPose().heading.toDouble() - 90);
+            double disFromNeg90 = Math.abs(drive.localizer.getPose().heading.toDouble() + 90);
             int angle = 90;
             if (disFrom90 > disFromNeg90)
                 angle = -90;
-            Actions.runBlocking(new SequentialAction(drive.actionBuilder(drive.pose).turnTo(Math.toRadians(angle)).build()));
+            Actions.runBlocking(new SequentialAction(drive.actionBuilder(drive.localizer.getPose()).turnTo(Math.toRadians(angle)).build()));
         }
 
         if (gamepad1.y) {
@@ -264,7 +264,7 @@ public class teleop extends OpMode {
             double robotWidth = 8.125;
             double[] depositPosThree = {0, 40};
 
-            Action thingy = drive.actionBuilder(drive.pose)
+            Action thingy = drive.actionBuilder(drive.localizer.getPose())
 //                    .afterTime(0, new ParallelAction(outtake.slidesSetBottom(), outtake.wallArm(), outtake.specimenWristIntake(), outtake.specimenClaw()))
 //                    .strafeToSplineHeading(new Vector2d(specimenGrabPos[0], specimenGrabPos[1] - 8), Math.toRadians(270))
 //                    .strafeTo(new Vector2d(specimenGrabPos[0], specimenGrabPos[1] + 4))
@@ -286,7 +286,7 @@ public class teleop extends OpMode {
         } else if (gamepad1.x) {
             double[] specimenGrabPos = {-40, 60.25};
             double[] depositPosThree = {0, 50};
-            Action thingyBack = drive.actionBuilder(drive.pose)
+            Action thingyBack = drive.actionBuilder(drive.localizer.getPose())
                     .afterTime(0, new ParallelAction(outtake.wallArm(), outtake.openClaw(), outtake.startSlides()))
                     .strafeTo(new Vector2d(depositPosThree[0], depositPosThree[1]))
                     .waitSeconds(0.1)
@@ -525,7 +525,7 @@ public class teleop extends OpMode {
         // Get real-world sample locations from the camera
         List<double[]> detectedSamples = camera.getRealWorldSampleLocations(
                 averageDistance,
-                Math.toRadians(90) - Math.abs(drive.pose.heading.toDouble())
+                Math.toRadians(90) - Math.abs(drive.localizer.getPose().heading.toDouble())
         );
 
         // Process detected samples
