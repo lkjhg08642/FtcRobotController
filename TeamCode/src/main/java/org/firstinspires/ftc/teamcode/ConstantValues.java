@@ -5,12 +5,11 @@ import com.acmerobotics.dashboard.config.Config;
 @Config
 public class ConstantValues {
     //Intake
-    public static int INTAKE_ANGLE_DOWN = 0; //angle
-    public static int INTAKE_ANGLE_PUSH = 5; //angle
-    public static int INTAKE_ANGLE_UP = 154; //angle
+    public static int INTAKE_DOWN_ANGLE = 0; //angle
+    public static int INTAKE_UP_ANGLE = 64; //angle
     public static int INTAKE_INIT_POS = 0; //Ticks
-    public static int INTAKE_EXTENDED_HALF_POS = 580; //Ticks
-    public static int INTAKE_EXTENDED_POS = 1420; //Ticks
+    public static int INTAKE_EXTENDED_HALF_POS = 815; //Ticks
+    public static int INTAKE_EXTENDED_POS = 1630; //Ticks
     public static double INTAKE_POWER = 1; //power
     public static double COLOR_SENSOR_DISTANCE = 10; //CM
     public static double COLOR_RED_THRESHOLD_FOR_YELLOW = 350;
@@ -27,10 +26,10 @@ public class ConstantValues {
     public static int WRIST_ANGLE_DEPOSIT = 295; //angle
     public static int WRIST_ANGLE_SPECIMEN = 245; //angle
     public static int WRIST_ANGLE_STRAIGHT = 344; //angle
-    public static int CLAW_OPEN = 6; //angle
-    public static int CLAW_SPECIMEN = 0;
-    public static int CLAW_CLOSED = 22; //angle
-    public static int BOTTOM_POS = 3; //ticks
+    public static int CLAW_OPEN_ANGLE = 10; //angle
+    public static int CLAW_SPECIMEN_ANGLE = 0;
+    public static int CLAW_CLOSED_ANGLE = 60; //angle
+    public static int BOTTOM_POS = 190; //ticks
     public static int SECOND_SPECIMIN_POS = 902; //ticks
     public static int HIGH_BASKET_POS = 2635; //ticks
     public static int LOW_BASKET_POS = 1125; //ticks

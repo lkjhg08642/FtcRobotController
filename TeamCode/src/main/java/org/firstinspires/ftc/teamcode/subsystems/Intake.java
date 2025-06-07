@@ -34,7 +34,7 @@ public class Intake {
         sampleDetector = hardwareMap.get(ColorRangeSensor.class, "ColorSensor");
 
         intakeAngle.setInverted(true);
-        intakeAngle.turnToAngle(ConstantValues.INTAKE_ANGLE_UP);
+        intakeAngle.turnToAngle(ConstantValues.INTAKE_UP_ANGLE);
 
         intakeMotor.setZeroPowerBehavior(Motor.ZeroPowerBehavior.FLOAT);
         intakeMotor.setRunMode(Motor.RunMode.RawPower);
@@ -52,7 +52,7 @@ public class Intake {
     public class raiseIntake implements Action {
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-            intakeAngle.turnToAngle(ConstantValues.INTAKE_ANGLE_UP);
+            intakeAngle.turnToAngle(ConstantValues.INTAKE_UP_ANGLE);
             return false;
         }
     }
@@ -60,7 +60,7 @@ public class Intake {
     public class lowerIntake implements Action {
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-            intakeAngle.turnToAngle(ConstantValues.INTAKE_ANGLE_DOWN + 4);
+            intakeAngle.turnToAngle(ConstantValues.INTAKE_DOWN_ANGLE + 4);
             return false;
         }
     }

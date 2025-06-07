@@ -8,17 +8,11 @@ import com.qualcomm.robotcore.hardware.ColorRangeSensor;
 import com.qualcomm.robotcore.hardware.ColorSensor;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.DistanceSensor;
-import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.ServoImplEx;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
-import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
-import org.firstinspires.ftc.teamcode.cameraclasses.SampleDetector;
-
-import java.util.LinkedList;
-import java.util.List;
 import java.util.Queue;
 
 
@@ -33,8 +27,10 @@ public class protoypeTests extends OpMode {
     SimpleServo blocker;
     ServoImplEx newBlocker;
 
-    SimpleServo leftArm;
+    SimpleServo outtakeLift;
     SimpleServo rightArm;
+//    SimpleServo intakeAngle;
+    SimpleServo claw;
     SimpleServo wrist;
     DistanceSensor distance;
     ColorSensor colorSensor;
@@ -53,19 +49,27 @@ public class protoypeTests extends OpMode {
         leftMotor = hardwareMap.get(DcMotorEx.class, "topSlideMotor");
         rightMotor = hardwareMap.get(DcMotorEx.class, "bottomSlideMotor");
 //        intakeExtension = hardwareMap.get(DcMotorEx.class, "intakeExtensionMotor");
+//        intakeAngle = new SimpleServo(hardwareMap, "intakeAngle", 0, 355);
+//        intakeAngle.setInverted(true);
+//        intakeAngle.setPosition(0);
 //
-        leftArm = new SimpleServo(hardwareMap, "rightHook", 0, 355);
-        leftArm.setInverted(true);
-        leftArm.setPosition(0);
-//        rightArm = new SimpleServo(hardwareMap, "rightArm", 0, 355);
+        outtakeLift = new SimpleServo(hardwareMap, "outtakeLift", 0, 355);
+//        outtakeLift.setInverted(true);
+        outtakeLift.setPosition(0);
+
+//        claw = new SimpleServo(hardwareMap, "claw", 0, 355);
+//        claw.setInverted(true);
+//        claw.setPosition(0);
 //
 //        intakeExtension.setDirection(DcMotor.Direction.REVERSE);
 //        intakeExtension.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-
+//
 //        intakeExtension.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        rightMotor.setDirection(DcMotorSimple.Direction.REVERSE);
         leftMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         rightMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-//        leftMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        leftMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        rightMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         leftMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         rightMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
 //        leftMotor.getZeroPowerBehavior();
@@ -77,11 +81,11 @@ public class protoypeTests extends OpMode {
 //        blocker.turnToAngle(0);
 
 //        intakeExtension = new SimpleServo(hardwareMap, "intakeExtension", 20, 355);
-        wrist = new SimpleServo(hardwareMap, "wrist", 0, 355);
+//        wrist = new SimpleServo(hardwareMap, "wrist", 0, 355);
 //        outtakeClaw.setDirection(Servo.Direction.REVERSE);
 //        intakeExtension.setInverted(true);
-        wrist.setInverted(true);
-        wrist.turnToAngle(ConstantValues.WRIST_ANGLE_INIT);
+//        wrist.setInverted(true);
+//        wrist.turnToAngle(ConstantValues.WRIST_ANGLE_INIT);
 //        intakeExtension.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT);
         //leftArm.setInverted(true);
         //colorSensor.enableLed(false);
@@ -89,8 +93,8 @@ public class protoypeTests extends OpMode {
 
     @Override
     public void loop() {
-//        telemetry.addData("top motor pos:", rightMotor.getCurrentPosition());
-//        telemetry.addData("bottom motor pos:", leftMotor.getCurrentPosition());
+        telemetry.addData("top motor pos:", rightMotor.getCurrentPosition());
+        telemetry.addData("bottom motor pos:", leftMotor.getCurrentPosition());
 //        telemetry.addData("intake extension motor pos:", intakeExtension.getCurrentPosition());
 //        telemetry.addData("hook pos:", leftArm.getPosition());
         telemetry.addData("target pos", targetAngle);
@@ -102,7 +106,8 @@ public class protoypeTests extends OpMode {
 
 
 //        if (gamepad1.x)
-        leftArm.turnToAngle(targetAngle);
+//        intakeExtension
+        outtakeLift.turnToAngle(targetAngle);
         telemetry.update();
     }
 

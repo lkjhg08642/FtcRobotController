@@ -74,28 +74,28 @@ public class Outtake {
         rightArm.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT - 10);
         leftArm.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT - 10);
 
-        claw.turnToAngle(ConstantValues.CLAW_CLOSED);
+        claw.turnToAngle(ConstantValues.CLAW_CLOSED_ANGLE);
         wrist.turnToAngle(ConstantValues.WRIST_ANGLE_SPECIMEN);
     }
 
     public class openClaw implements Action {
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-            claw.turnToAngle(ConstantValues.CLAW_OPEN);
+            claw.turnToAngle(ConstantValues.CLAW_OPEN_ANGLE);
             return false;
         }
     }
     public class closeClaw implements Action {
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-            claw.turnToAngle(ConstantValues.CLAW_CLOSED);
+            claw.turnToAngle(ConstantValues.CLAW_CLOSED_ANGLE);
             return false;
         }
     }
     public class specimenClaw implements Action {
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-            claw.turnToAngle(ConstantValues.CLAW_SPECIMEN);
+            claw.turnToAngle(ConstantValues.CLAW_SPECIMEN_ANGLE);
             return false;
         }
     }

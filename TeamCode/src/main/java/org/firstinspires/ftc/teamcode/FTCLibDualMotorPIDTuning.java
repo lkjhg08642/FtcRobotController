@@ -18,23 +18,25 @@ public class FTCLibDualMotorPIDTuning extends LinearOpMode {
     @Override
     public void runOpMode() {
         // Initialize motors
-//        topSlide = hardwareMap.get(DcMotorEx.class, "topSlideMotor");
-//        bottomSlide = hardwareMap.get(DcMotorEx.class, "bottomSlideMotor");
-        intakeExtenison = hardwareMap.get(DcMotorEx.class, "intakeExtensionMotor");
-        intakeExtenison.setDirection(DcMotorSimple.Direction.REVERSE);
+        topSlide = hardwareMap.get(DcMotorEx.class, "topSlideMotor");
+        bottomSlide = hardwareMap.get(DcMotorEx.class, "bottomSlideMotor");
+//        intakeExtenison = hardwareMap.get(DcMotorEx.class, "intakeExtensionMotor");
+//        intakeExtenison.setDirection(DcMotorSimple.Direction.REVERSE);
+
+        bottomSlide.setDirection(DcMotorSimple.Direction.REVERSE);
 
         // Reset and configure encoders
-//        bottomSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-//        topSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        intakeExtenison.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        bottomSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        topSlide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+//        intakeExtenison.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 
-//        topSlide.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-//        bottomSlide.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER); // Right motor does not use its encoder directly
-        intakeExtenison.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        topSlide.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        bottomSlide.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER); // Right motor does not use its encoder directly
+//        intakeExtenison.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
-//        topSlide.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-//        bottomSlide.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        intakeExtenison.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        topSlide.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        bottomSlide.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+//        intakeExtenison.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         // Initialize PID Controller
         pidController = new PIDController(p, i, d);
@@ -80,7 +82,7 @@ public class FTCLibDualMotorPIDTuning extends LinearOpMode {
             }
 
             // Get current position of the primary motor (left motor)
-            double currentPosition = intakeExtenison.getCurrentPosition();//(topSlide.getCurrentPosition() + bottomSlide.getCurrentPosition()) / 2.0;
+            double currentPosition = (topSlide.getCurrentPosition() + bottomSlide.getCurrentPosition()) / 2.0;//intakeExtenison.getCurrentPosition();
 
             // Calculate the PID output
             double powerOutput = pidController.calculate(currentPosition, targetPosition);
@@ -89,9 +91,9 @@ public class FTCLibDualMotorPIDTuning extends LinearOpMode {
             powerOutput = Math.max(-1, Math.min(1, powerOutput));
 
             // Apply power to both motors
-//            topSlide.setPower(powerOutput);
-//            bottomSlide.setPower(powerOutput);
-            intakeExtenison.setPower(powerOutput);
+            topSlide.setPower(powerOutput);
+            bottomSlide.setPower(powerOutput);
+//            intakeExtenison.setPower(powerOutput);
 
             // Telemetry for debugging and tuning
             telemetry.addData("P Coefficient", p);
