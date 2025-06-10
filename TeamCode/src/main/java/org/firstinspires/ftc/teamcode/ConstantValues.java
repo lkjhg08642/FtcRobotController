@@ -5,7 +5,7 @@ import com.acmerobotics.dashboard.config.Config;
 @Config
 public class ConstantValues {
     //Intake
-    public static int INTAKE_DOWN_ANGLE = 0; //angle
+    public static int INTAKE_DOWN_ANGLE = 2; //angle
     public static int INTAKE_UP_ANGLE = 64; //angle
     public static int INTAKE_INIT_POS = 0; //Ticks
     public static int INTAKE_EXTENDED_HALF_POS = 815; //Ticks
@@ -17,19 +17,20 @@ public class ConstantValues {
 
 
     //OUTTAKE
-    public static int OUTTAKE_ANGLE_INIT = 285; //angle        MAKE THIS ANGLE BIGGER AGAIN AFTER BLOCKER REPRINT
-    public static int OUTTAKE_HIGH_BASKET = 94; //old angle: 118 angle
+    public static int OUTTAKE_ANGLE_INIT = 0; //angle        MAKE THIS ANGLE BIGGER AGAIN AFTER BLOCKER REPRINT
+    public static int OUTTAKE_HIGH_BASKET = 176; //old angle: 118 angle
     public static int OUTTAKE_LOW_BASKET = 94; //angle
     public static int OUTTAKE_SPECIMEN_DEPOSIT = 14; //11angle
     public static int OUTTAKE_SPECIMEN_INTAKE = 0; //angle
-    public static int WRIST_ANGLE_INIT = 15; //angle
-    public static int WRIST_ANGLE_DEPOSIT = 295; //angle
+
+    public static int WRIST_ANGLE_INIT = 5; //angle
+    public static int WRIST_ANGLE_DEPOSIT = 130; //angle
     public static int WRIST_ANGLE_SPECIMEN = 245; //angle
     public static int WRIST_ANGLE_STRAIGHT = 344; //angle
-    public static int CLAW_OPEN_ANGLE = 10; //angle
+    public static int CLAW_OPEN_ANGLE = 6; //angle
     public static int CLAW_SPECIMEN_ANGLE = 0;
-    public static int CLAW_CLOSED_ANGLE = 60; //angle
-    public static int BOTTOM_POS = 190; //ticks
+    public static int CLAW_CLOSED_ANGLE = 45; //angle
+    public static int BOTTOM_POS = 0; //ticks
     public static int SECOND_SPECIMIN_POS = 902; //ticks
     public static int HIGH_BASKET_POS = 2635; //ticks
     public static int LOW_BASKET_POS = 1125; //ticks

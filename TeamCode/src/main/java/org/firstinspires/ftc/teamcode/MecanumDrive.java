@@ -58,18 +58,18 @@ public final class MecanumDrive {
         // TODO: fill in these values based on
         //   see https://ftc-docs.firstinspires.org/en/latest/programming_resources/imu/imu.html?highlight=imu#physical-hub-mounting
         public RevHubOrientationOnRobot.LogoFacingDirection logoFacingDirection =
-                RevHubOrientationOnRobot.LogoFacingDirection.LEFT;
+                RevHubOrientationOnRobot.LogoFacingDirection.RIGHT;
         public RevHubOrientationOnRobot.UsbFacingDirection usbFacingDirection =
                 RevHubOrientationOnRobot.UsbFacingDirection.UP;
 
         // drive model parameters
-        public double inPerTick = 1.0;// 0.0005281188056;
-        public double lateralInPerTick = inPerTick;
-        public double trackWidthTicks = 21046.798758694695;//1350877.628775391
+        public double inPerTick = 0.0005281188056;
+        public double lateralInPerTick = 0.00037724200446700746;
+        public double trackWidthTicks = 20000.13205951708;//1350877.628775391
 
         // feedforward parameters (in tick units)
-        public double kS = 1.2755589233680897;
-        public double kV = 0.00009354985271348804;
+        public double kS = 1.0621577386456291;
+        public double kV = 0.00010180427456892524;
         public double kA = 0.00001;
 
         // path profile parameters (in inches)
@@ -246,7 +246,7 @@ public final class MecanumDrive {
 
         voltageSensor = hardwareMap.voltageSensor.iterator().next();
 
-        localizer = new OTOSLocalizer(hardwareMap, pose);
+        localizer = new TwoDeadWheelLocalizer(hardwareMap, lazyImu.get(), PARAMS.inPerTick, pose);
 
         FlightRecorder.write("MECANUM_PARAMS", PARAMS);
     }
