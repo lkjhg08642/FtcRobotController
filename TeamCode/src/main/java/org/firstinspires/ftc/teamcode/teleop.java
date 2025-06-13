@@ -54,8 +54,7 @@ public class teleop extends OpMode {
     SimpleServo claw;
     SimpleServo outtakeLift;
     SimpleServo wrist;
-    SimpleServo rightHook;
-    SimpleServo leftHook;
+    SimpleServo outtakeExtension;
     DcMotor topLeftMotor;
     DcMotor bottomLeftMotor;
     DcMotor topRightMotor;
@@ -168,11 +167,12 @@ public class teleop extends OpMode {
         claw = new SimpleServo(hardwareMap, "claw", 0, 100);
         wrist = new SimpleServo(hardwareMap, "wrist", 0, 355);
         outtakeLift = new SimpleServo(hardwareMap, "outtakeLift", 0, 355);
-        rightHook = new SimpleServo(hardwareMap, "rightHook", 0, 355);
-        leftHook = new SimpleServo(hardwareMap, "leftHook", 0, 355);
+        outtakeExtension = new SimpleServo(hardwareMap, "outtakeExtention", 0, 355);
 
-//        intakeAngle.setInverted(true);
+        outtakeExtension.turnToAngle(ConstantValues.OUTTAKE_EXTENSTION_INIT);
+
         intakeAngle.turnToAngle(ConstantValues.INTAKE_UP_ANGLE);
+
         claw.setInverted(true);
         claw.turnToAngle(ConstantValues.CLAW_OPEN_ANGLE);
 

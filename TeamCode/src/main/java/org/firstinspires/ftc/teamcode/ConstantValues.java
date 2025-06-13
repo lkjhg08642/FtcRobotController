@@ -18,10 +18,11 @@ public class ConstantValues {
 
     //OUTTAKE
     public static int OUTTAKE_ANGLE_INIT = 0; //angle        MAKE THIS ANGLE BIGGER AGAIN AFTER BLOCKER REPRINT
-    public static int OUTTAKE_HIGH_BASKET = 176; //old angle: 118 angle
+    public static int OUTTAKE_HIGH_BASKET = 210; //old angle: 118 angle
     public static int OUTTAKE_LOW_BASKET = 94; //angle
-    public static int OUTTAKE_SPECIMEN_DEPOSIT = 14; //11angle
+    public static int OUTTAKE_SPECIMEN_DEPOSIT = 14; //angle
     public static int OUTTAKE_SPECIMEN_INTAKE = 0; //angle
+    public static int OUTTAKE_EXTENSTION_INIT = 0;
 
     public static int WRIST_ANGLE_INIT = 5; //angle
     public static int WRIST_ANGLE_DEPOSIT = 130; //angle
@@ -30,7 +31,7 @@ public class ConstantValues {
     public static int CLAW_OPEN_ANGLE = 6; //angle
     public static int CLAW_SPECIMEN_ANGLE = 0;
     public static int CLAW_CLOSED_ANGLE = 45; //angle
-    public static int BOTTOM_POS = 0; //ticks
+    public static int BOTTOM_POS = 10; //ticks
     public static int SECOND_SPECIMIN_POS = 902; //ticks
     public static int HIGH_BASKET_POS = 2635; //ticks
     public static int LOW_BASKET_POS = 1125; //ticks
