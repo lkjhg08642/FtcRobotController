@@ -4,12 +4,8 @@ import android.content.SharedPreferences;
 
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.roadrunner.Action;
-import com.acmerobotics.roadrunner.ParallelAction;
 import com.acmerobotics.roadrunner.Pose2d;
-import com.acmerobotics.roadrunner.ProfileAccelConstraint;
 import com.acmerobotics.roadrunner.SequentialAction;
-import com.acmerobotics.roadrunner.TranslationalVelConstraint;
-import com.acmerobotics.roadrunner.Vector2d;
 import com.acmerobotics.roadrunner.ftc.Actions;
 import com.arcrobotics.ftclib.controller.PIDController;
 import com.arcrobotics.ftclib.hardware.SimpleServo;
@@ -52,7 +48,8 @@ public class teleop extends OpMode {
 
     SimpleServo intakeAngle;
     SimpleServo claw;
-    SimpleServo outtakeLift;
+    SimpleServo rightArm;
+    SimpleServo leftArm;
     SimpleServo wrist;
     SimpleServo outtakeExtension;
     DcMotor topLeftMotor;
@@ -166,9 +163,11 @@ public class teleop extends OpMode {
         intakeAngle = new SimpleServo(hardwareMap, "intakeAngle", 0, 355);
         claw = new SimpleServo(hardwareMap, "claw", 0, 100);
         wrist = new SimpleServo(hardwareMap, "wrist", 0, 355);
-        outtakeLift = new SimpleServo(hardwareMap, "outtakeLift", 0, 355);
+        rightArm = new SimpleServo(hardwareMap, "rightArm", 0, 355);
+        leftArm = new SimpleServo(hardwareMap, "leftArm", 0, 355);
         outtakeExtension = new SimpleServo(hardwareMap, "outtakeExtention", 0, 355);
 
+        outtakeExtension.setInverted(true);
         outtakeExtension.turnToAngle(ConstantValues.OUTTAKE_EXTENSTION_INIT);
 
         intakeAngle.turnToAngle(ConstantValues.INTAKE_UP_ANGLE);
@@ -176,7 +175,9 @@ public class teleop extends OpMode {
         claw.setInverted(true);
         claw.turnToAngle(ConstantValues.CLAW_OPEN_ANGLE);
 
-        outtakeLift.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT);
+        leftArm.setInverted(true);
+        rightArm.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT);
+        leftArm.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT);
 
         wrist.setInverted(true);
         wrist.turnToAngle(ConstantValues.WRIST_ANGLE_INIT);
@@ -200,7 +201,8 @@ public class teleop extends OpMode {
 //        telemetry.addData("rr outtake slide values", outtake.currentPos);
 //        telemetry.addData("(r, g, b)", "("+colorRangeSensor.red() + ", " + colorRangeSensor.green() + ", "+colorRangeSensor.blue() + ")");
 //        telemetry.addData("Loop Time:", loopTime.milliseconds());
-        telemetry.addData("servoAngle:", currentAngle);
+        telemetry.addData("Right servoAngle:", rightArm.getAngle());
+        telemetry.addData("Left servoAngle:", leftArm.getAngle());
 //        telemetry.addData("Color sensor dist:", colorRangeSensor.getDistance(DistanceUnit.CM));
 //        telemetry.addData("Sample Distance (CM):", colorRangeSensor.getDistance(DistanceUnit.CM));
 //        telemetry.addData("Sample Distance (MM):", colorRangeSensor.getDistance(DistanceUnit.MM));
@@ -361,14 +363,13 @@ public class teleop extends OpMode {
             case ARMS_OUT_CLAW_CLOSED:
                 if (isHigh) {
                     if (timer.seconds() > 0.3) { //(outtakeCurrentPos >= ConstantValues.ARM_SLIDE_HEIGHT_THRESHOLD) {
-                        outtakeLift.turnToAngle(ConstantValues.OUTTAKE_HIGH_BASKET);
+                        turnArm(ConstantValues.OUTTAKE_HIGH_BASKET);
                         wrist.turnToAngle(ConstantValues.WRIST_ANGLE_DEPOSIT);
                         currState = RobotState.DEPOSIT;
                         break;
                     }
-                }
-                else {
-                    outtakeLift.turnToAngle(ConstantValues.OUTTAKE_SPECIMEN_INTAKE);
+                } else {
+                    turnArm(ConstantValues.OUTTAKE_SPECIMEN_INTAKE);
                     wrist.turnToAngle(ConstantValues.WRIST_ANGLE_STRAIGHT);
                     claw.turnToAngle(ConstantValues.CLAW_SPECIMEN_ANGLE);
                     currState = RobotState.DEPOSIT;
@@ -379,7 +380,7 @@ public class teleop extends OpMode {
             case DEPOSIT:
                 if (gamepad2.dpad_down) {
                     timer.reset();
-                    outtakeLift.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT);
+                    turnArm((int) (ConstantValues.OUTTAKE_ANGLE_INIT - rightArm.getAngle()));
                     currState = RobotState.OUTTAKE_DOWN;
                 }
 
@@ -389,23 +390,23 @@ public class teleop extends OpMode {
                     claw.turnToAngle(ConstantValues.CLAW_CLOSED_ANGLE);
                 }
 //
-//                if (gamepad2.right_bumper) {
-//                    outtakeTargetPos = ConstantValues.BOTTOM_POS;
-//                    wrist.turnToAngle(ConstantValues.WRIST_ANGLE_STRAIGHT);
-//                    turnArm(ConstantValues.OUTTAKE_SPECIMEN_INTAKE);
-//                    claw.turnToAngle(ConstantValues.CLAW_SPECIMEN_ANGLE);
-//                } else if (gamepad2.options) {
-//                    outtakeTargetPos = ConstantValues.SECOND_SPECIMIN_POS;
-//                    wrist.turnToAngle(ConstantValues.WRIST_ANGLE_SPECIMEN);
-//                    turnArm(ConstantValues.OUTTAKE_SPECIMEN_DEPOSIT);
-//                } else if (gamepad2.triangle){
-//                    claw.turnToAngle(ConstantValues.CLAW_OPEN_ANGLE);
-//                    outtakeTargetPos = ConstantValues.SECOND_SPECIMIN_POS - 250;
-//                } else if (gamepad2.left_bumper) {
-//                    outtakeTargetPos = ConstantValues.HIGH_BASKET_POS;
-//                    wrist.turnToAngle(ConstantValues.WRIST_ANGLE_DEPOSIT);
-//                    turnArm(ConstantValues.OUTTAKE_HIGH_BASKET);
-//                }
+                if (gamepad2.right_bumper) {
+                    outtakeTargetPos = ConstantValues.BOTTOM_POS;
+                    wrist.turnToAngle(ConstantValues.WRIST_ANGLE_STRAIGHT);
+                    turnArm((int) (ConstantValues.OUTTAKE_SPECIMEN_INTAKE - rightArm.getAngle()));
+                    claw.turnToAngle(ConstantValues.CLAW_SPECIMEN_ANGLE);
+                } else if (gamepad2.options) {
+                    outtakeTargetPos = ConstantValues.SECOND_SPECIMIN_POS;
+                    wrist.turnToAngle(ConstantValues.WRIST_ANGLE_SPECIMEN);
+                    turnArm((int) (ConstantValues.OUTTAKE_SPECIMEN_DEPOSIT - rightArm.getAngle()));
+                } else if (gamepad2.triangle){
+                    claw.turnToAngle(ConstantValues.CLAW_OPEN_ANGLE);
+                    outtakeTargetPos = ConstantValues.SECOND_SPECIMIN_POS - 250;
+                } else if (gamepad2.left_bumper) {
+                    outtakeTargetPos = ConstantValues.HIGH_BASKET_POS;
+                    wrist.turnToAngle(ConstantValues.WRIST_ANGLE_DEPOSIT);
+                    turnArm(ConstantValues.OUTTAKE_HIGH_BASKET);
+                }
                 break;
 //
             case OUTTAKE_DOWN:
@@ -440,6 +441,11 @@ public class teleop extends OpMode {
 //        whileMoveSlides();
 //        outtakeTargetPos = ConstantValues.LOW_HANG_POS;
 //
+    }
+
+    public void turnArm(int angle) {
+        leftArm.rotateByAngle(angle);
+        rightArm.rotateByAngle(angle);
     }
 
     public void moveOuttake() {

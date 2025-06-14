@@ -27,7 +27,8 @@ public class protoypeTests extends OpMode {
     SimpleServo blocker;
     ServoImplEx newBlocker;
 
-    SimpleServo outtakeLift;
+    SimpleServo outtakeLift1;
+    SimpleServo outtakeLift2;
     SimpleServo rightArm;
     SimpleServo intakeAngle;
     SimpleServo outtakeExtension;
@@ -54,10 +55,13 @@ public class protoypeTests extends OpMode {
 //        intakeAngle.setInverted(true);
         intakeAngle.turnToAngle(ConstantValues.INTAKE_UP_ANGLE);//8531.456330361523
 
-        outtakeLift = new SimpleServo(hardwareMap, "outtakeLift", 0, 355);
-//        outtakeLift.setInverted(true);
-        outtakeLift.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT);
+        outtakeLift1 = new SimpleServo(hardwareMap, "rightArm", 0, 355);
+        outtakeLift2 = new SimpleServo(hardwareMap, "leftArm", 0, 355);
+        outtakeLift2.setInverted(true);
+        outtakeLift1.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT);
+        outtakeLift2.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT);
         outtakeExtension = new SimpleServo(hardwareMap, "outtakeExtention", 0, 355);
+        outtakeExtension.setInverted(true);
         outtakeExtension.setPosition(0);
 
         claw = new SimpleServo(hardwareMap, "claw", 0, 355);
@@ -111,8 +115,9 @@ public class protoypeTests extends OpMode {
 
 
 //        if (gamepad1.x)
-//        intakeExtension
-        wrist.turnToAngle(targetAngle);
+//        outtakeExtension.turnToAngle(targetAngle);
+        outtakeLift1.turnToAngle(targetAngle);
+        outtakeLift2.turnToAngle(targetAngle);
         telemetry.update();
     }
 

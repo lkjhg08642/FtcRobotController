@@ -89,7 +89,7 @@ public class Sample extends LinearOpMode {
                 .waitSeconds(2)
                 .afterTime(0, new ParallelAction(outtake.slidesSetBottom(), outtake.initArm(), outtake.initWrist()))
                 .splineToLinearHeading(new Pose2d(parkPos[0] + 10, parkPos[1], Math.toRadians(0)), Math.toRadians(180))
-                .afterTime(0, outtake.raiseHooks())
+//                .afterTime(0, outtake.raiseHooks())
                 .lineToX(parkPos[0])
 //                .waitSeconds(4)
                 .afterTime(0, new ParallelAction(outtake.stopSlides(), intake.stopSlides()))

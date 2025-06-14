@@ -25,8 +25,7 @@ public class Outtake {
     SimpleServo leftArm;
     SimpleServo rightArm;
 
-    SimpleServo leftHook;
-    SimpleServo rightHook;
+    SimpleServo outtakeExtension;
 
     SimpleServo wrist;
     SimpleServo claw;
@@ -51,31 +50,23 @@ public class Outtake {
         targetPos = ConstantValues.BOTTOM_POS;
         currentPos = (topSlideMotor.getCurrentPosition() + bottomSlideMotor.getCurrentPosition()) / 2;
 
-        rightArm = new SimpleServo(hardwareMap, "rightArm", 0, 355);
-        leftArm = new SimpleServo(hardwareMap, "leftArm", 0, 355);
-
-        leftHook = new SimpleServo(hardwareMap, "leftHook", 0, 355);
-        rightHook = new SimpleServo(hardwareMap, "rightHook", 0, 355);
-
         claw = new SimpleServo(hardwareMap, "claw", 0, 100);
         wrist = new SimpleServo(hardwareMap, "wrist", 0, 355);
+        rightArm = new SimpleServo(hardwareMap, "rightArm", 0, 355);
+        leftArm = new SimpleServo(hardwareMap, "leftArm", 0, 355);
+        outtakeExtension = new SimpleServo(hardwareMap, "outtakeExtention", 0, 355);
+
+        outtakeExtension.turnToAngle(ConstantValues.OUTTAKE_EXTENSTION_INIT);
 
         claw.setInverted(true);
+        claw.turnToAngle(ConstantValues.CLAW_OPEN_ANGLE);
+
         wrist.setInverted(true);
+        wrist.turnToAngle(ConstantValues.WRIST_ANGLE_SPECIMEN);
 
-        leftArm.setInverted(true);
-        rightArm.setInverted(true);
-
-        leftHook.setInverted(true);
-        rightHook.setInverted(true);
-        leftHook.turnToAngle(ConstantValues.HOOK_INIT_POS);
-        rightHook.turnToAngle(ConstantValues.HOOK_INIT_POS /*+ ConstantValues.RIGHT_HOOK_OFFSET*/);
-
+//        leftArm.setInverted(true);
         rightArm.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT - 10);
         leftArm.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT - 10);
-
-        claw.turnToAngle(ConstantValues.CLAW_CLOSED_ANGLE);
-        wrist.turnToAngle(ConstantValues.WRIST_ANGLE_SPECIMEN);
     }
 
     public class openClaw implements Action {
@@ -100,24 +91,24 @@ public class Outtake {
         }
     }
 
-    public class raiseHooks implements Action {
-
-        @Override
-        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-            leftHook.turnToAngle(ConstantValues.RIGHT_HOOK_UP_POS-12);
-            rightHook.turnToAngle(ConstantValues.RIGHT_HOOK_UP_POS-12);
-            return false;
-        }
-    }
-    public class lowerHooks implements Action {
-
-        @Override
-        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-            leftHook.turnToAngle(ConstantValues.HOOK_INIT_POS);
-            rightHook.turnToAngle(ConstantValues.HOOK_INIT_POS);
-            return false;
-        }
-    }
+//    public class raiseHooks implements Action {
+//
+//        @Override
+//        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+//            leftHook.turnToAngle(ConstantValues.RIGHT_HOOK_UP_POS-12);
+//            rightHook.turnToAngle(ConstantValues.RIGHT_HOOK_UP_POS-12);
+//            return false;
+//        }
+//    }
+//    public class lowerHooks implements Action {
+//
+//        @Override
+//        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+//            leftHook.turnToAngle(ConstantValues.HOOK_INIT_POS);
+//            rightHook.turnToAngle(ConstantValues.HOOK_INIT_POS);
+//            return false;
+//        }
+//    }
 
     public class initArm implements Action {
         @Override
@@ -242,8 +233,8 @@ public class Outtake {
     public Action openClaw() {return new openClaw();}
     public Action closeClaw() {return new closeClaw();}
     public Action specimenClaw() {return new specimenClaw();}
-    public Action raiseHooks() {return new raiseHooks();}
-    public Action lowerHooks() {return new lowerHooks();}
+//    public Action raiseHooks() {return new raiseHooks();}
+//    public Action lowerHooks() {return new lowerHooks();}
     public Action initWrist() {return new initWrist();}
     public Action depositWrist() {return new depositWrist();}
     public Action specimenWristIntake() {return new specimenWristIntake();}
