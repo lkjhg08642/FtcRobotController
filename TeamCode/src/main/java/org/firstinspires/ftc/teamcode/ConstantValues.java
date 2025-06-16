@@ -22,7 +22,7 @@ public class ConstantValues {
     public static int OUTTAKE_LOW_BASKET = 94; //angle
     public static int OUTTAKE_SPECIMEN_DEPOSIT = 260; //angle
     public static int OUTTAKE_SPECIMEN_INTAKE = 34; //angle
-    public static int OUTTAKE_EXTENSTION_INIT = 0; //angle
+    public static int OUTTAKE_EXTENSTION_INIT = 3; //angle
     public static int OUTTAKE_EXTENSTION_FULL = 90; //angle
 
     public static int WRIST_ANGLE_INIT = 5; //angle

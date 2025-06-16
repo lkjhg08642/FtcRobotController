@@ -62,7 +62,7 @@ public class protoypeTests extends OpMode {
         outtakeLift2.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT);
         outtakeExtension = new SimpleServo(hardwareMap, "outtakeExtention", 0, 355);
         outtakeExtension.setInverted(true);
-        outtakeExtension.setPosition(0);
+        outtakeExtension.setPosition(ConstantValues.OUTTAKE_EXTENSTION_INIT);
 
         claw = new SimpleServo(hardwareMap, "claw", 0, 355);
         claw.setInverted(true);
@@ -112,6 +112,11 @@ public class protoypeTests extends OpMode {
             targetAngle += 1;
         else if (gamepad1.right_bumper)
             targetAngle -= 1;
+
+        if (gamepad1.a)
+            targetAngle = ConstantValues.OUTTAKE_HIGH_BASKET;
+        if (gamepad1.b)
+            targetAngle = 0;
 
 
 //        if (gamepad1.x)
