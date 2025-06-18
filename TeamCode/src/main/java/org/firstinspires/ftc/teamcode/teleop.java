@@ -350,7 +350,7 @@ public class teleop extends OpMode {
 //
             case ARMS_DOWN_CLAW_CLOSED:
                 //TODO: ADD slides and arm logic
-                if (timer.seconds() > 20) {
+                if (timer.seconds() > 0.3) {
                     if (isHigh) {
                         turnArm(ConstantValues.OUTTAKE_HIGH_BASKET);
                         outtakeTargetPos = ConstantValues.HIGH_BASKET_POS;
@@ -363,8 +363,8 @@ public class teleop extends OpMode {
                     }
                     timer.reset();
                     currState = RobotState.ARMS_OUT_CLAW_CLOSED;
-                    break;
                 }
+                break;
 
 //
             case ARMS_OUT_CLAW_CLOSED:
@@ -372,8 +372,8 @@ public class teleop extends OpMode {
                     outtakeExtension.turnToAngle(ConstantValues.OUTTAKE_EXTENSTION_FULL);
                     wrist.turnToAngle(ConstantValues.WRIST_ANGLE_DEPOSIT);
                     currState = RobotState.DEPOSIT;
-                    break;
                 }
+                break;
 
 //
             case DEPOSIT:
