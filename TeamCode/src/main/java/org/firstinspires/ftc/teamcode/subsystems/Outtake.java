@@ -9,6 +9,7 @@ import com.arcrobotics.ftclib.controller.PIDController;
 import com.arcrobotics.ftclib.hardware.SimpleServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.ConstantValues;
@@ -36,6 +37,8 @@ public class Outtake {
         bottomSlideMotor = hardwareMap.get(DcMotorEx.class, "bottomSlideMotor");
         topSlideMotor = hardwareMap.get(DcMotorEx.class, "topSlideMotor");
 
+        bottomSlideMotor.setDirection(DcMotorSimple.Direction.REVERSE);
+
         topSlideMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         bottomSlideMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 
@@ -56,17 +59,18 @@ public class Outtake {
         leftArm = new SimpleServo(hardwareMap, "leftArm", 0, 355);
         outtakeExtension = new SimpleServo(hardwareMap, "outtakeExtention", 0, 355);
 
+        outtakeExtension.setInverted(true);
         outtakeExtension.turnToAngle(ConstantValues.OUTTAKE_EXTENSTION_INIT);
 
         claw.setInverted(true);
-        claw.turnToAngle(ConstantValues.CLAW_OPEN_ANGLE);
+        claw.turnToAngle(ConstantValues.CLAW_CLOSED_ANGLE);
 
         wrist.setInverted(true);
-        wrist.turnToAngle(ConstantValues.WRIST_ANGLE_SPECIMEN);
+        wrist.turnToAngle(ConstantValues.WRIST_ANGLE_INIT);
 
-//        leftArm.setInverted(true);
-        rightArm.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT - 10);
-        leftArm.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT - 10);
+        leftArm.setInverted(true);
+        rightArm.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT + 70);
+        leftArm.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT + 70);
     }
 
     public class openClaw implements Action {
@@ -87,6 +91,22 @@ public class Outtake {
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
             claw.turnToAngle(ConstantValues.CLAW_SPECIMEN_ANGLE);
+            return false;
+        }
+    }
+
+    public class extendOuttake implements Action {
+        @Override
+        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+            outtakeExtension.turnToAngle(ConstantValues.OUTTAKE_EXTENSTION_FULL);
+            return false;
+        }
+    }
+
+    public class retractOuttake implements Action {
+        @Override
+        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+            outtakeExtension.turnToAngle(ConstantValues.OUTTAKE_EXTENSTION_INIT);
             return false;
         }
     }
@@ -233,6 +253,8 @@ public class Outtake {
     public Action openClaw() {return new openClaw();}
     public Action closeClaw() {return new closeClaw();}
     public Action specimenClaw() {return new specimenClaw();}
+    public Action extendOuttake() {return new extendOuttake();}
+    public Action retractOuttake() {return new retractOuttake();}
 //    public Action raiseHooks() {return new raiseHooks();}
 //    public Action lowerHooks() {return new lowerHooks();}
     public Action initWrist() {return new initWrist();}

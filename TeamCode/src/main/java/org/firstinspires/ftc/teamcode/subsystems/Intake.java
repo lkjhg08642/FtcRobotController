@@ -10,6 +10,7 @@ import com.arcrobotics.ftclib.hardware.motors.Motor;
 import com.qualcomm.robotcore.hardware.ColorRangeSensor;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.teamcode.ConstantValues;
 
@@ -33,12 +34,13 @@ public class Intake {
 
         sampleDetector = hardwareMap.get(ColorRangeSensor.class, "ColorSensor");
 
-        intakeAngle.setInverted(true);
+//        intakeAngle.setInverted(true);
         intakeAngle.turnToAngle(ConstantValues.INTAKE_UP_ANGLE);
 
         intakeMotor.setZeroPowerBehavior(Motor.ZeroPowerBehavior.FLOAT);
         intakeMotor.setRunMode(Motor.RunMode.RawPower);
 
+        intakeExtension.setDirection(DcMotorSimple.Direction.REVERSE);
         intakeExtension.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         intakeExtension.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         intakeExtension.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -120,7 +122,7 @@ public class Intake {
     public class outtakeSample implements Action {
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-            intakeMotor.set(0.8);
+            intakeMotor.set(1);
             return false;
         }
     }

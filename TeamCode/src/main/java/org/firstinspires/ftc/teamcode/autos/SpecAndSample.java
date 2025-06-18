@@ -19,8 +19,8 @@ import org.firstinspires.ftc.teamcode.subsystems.Outtake;
 @Config
 @Autonomous(name="SpecAndSample", group="autos")
 public class SpecAndSample extends LinearOpMode {
-    public static double robotWidth = 8.125;
-    public static double robotHeight = 6.78125;
+    public static double robotWidth = 7;
+    public static double robotHeight = 7.625;
     public static double[] startingPos = {24 - robotWidth, 72 - robotHeight};
     public static double[] preloadPos = {9.5, 35.65625};
     public static double[] firstSamplePos = {47.725, 43.21875};
@@ -60,9 +60,10 @@ public class SpecAndSample extends LinearOpMode {
                 .afterTime(0, new ParallelAction(outtake.closeClaw(), intake.stopIntake()))
                 .afterTime(0.4, outtake.slidesSetTop())
                 .afterTime(0.5, new ParallelAction(outtake.highBasketArm(), outtake.depositWrist()))
+                .afterTime(0.8, outtake.extendOuttake())
                 .afterTime(1.75, outtake.openClaw())
                 .waitSeconds(2)
-                .afterTime(0, new ParallelAction(outtake.slidesSetBottom(), outtake.initArm(), outtake.initWrist()))
+                .afterTime(0, new ParallelAction(outtake.slidesSetBottom(), outtake.initArm(), outtake.initWrist(), outtake.retractOuttake()))
                 //Second Specimen
                 .strafeToLinearHeading(new Vector2d(secondSamplePos[0], secondSamplePos[1]), Math.toRadians(270))
                 .afterTime(0, new ParallelAction(intake.extendIntake(), intake.lowerIntake(), intake.intakeSample()))
@@ -74,9 +75,10 @@ public class SpecAndSample extends LinearOpMode {
                 .afterTime(0, new ParallelAction(outtake.closeClaw(), intake.stopIntake()))
                 .afterTime(0.4, outtake.slidesSetTop())
                 .afterTime(0.5, new ParallelAction(outtake.highBasketArm(), outtake.depositWrist()))
+                .afterTime(0.8, outtake.extendOuttake())
                 .afterTime(1.75, outtake.openClaw())
                 .waitSeconds(2)
-                .afterTime(0, new ParallelAction(outtake.slidesSetBottom(), outtake.initArm(), outtake.initWrist()))
+                .afterTime(0, new ParallelAction(outtake.slidesSetBottom(), outtake.initArm(), outtake.initWrist(), outtake.retractOuttake()))
                 //Third Sample
                 .afterTime(0, intake.lowerIntake())
                 .strafeToLinearHeading(new Vector2d(thirdSamplePos[0], thirdSamplePos[1]), Math.toRadians(330))
@@ -89,9 +91,10 @@ public class SpecAndSample extends LinearOpMode {
                 .afterTime(0, new ParallelAction(outtake.closeClaw(), intake.stopIntake()))
                 .afterTime(0.5, outtake.slidesSetTop())
                 .afterTime(0.6, new ParallelAction(outtake.highBasketArm(), outtake.depositWrist()))
+                .afterTime(0.8, outtake.extendOuttake())
                 .afterTime(1.75, outtake.openClaw())
                 .waitSeconds(2)
-                .afterTime(0, new ParallelAction(outtake.slidesSetBottom(), outtake.initArm(), outtake.initWrist()))
+                .afterTime(0, new ParallelAction(outtake.slidesSetBottom(), outtake.initArm(), outtake.initWrist(), outtake.retractOuttake()))
                 .splineToLinearHeading(new Pose2d(parkPos[0] + 10, parkPos[1], Math.toRadians(0)), Math.toRadians(180))
 //                .afterTime(0, outtake.raiseHooks())
                 .lineToX(parkPos[0])
