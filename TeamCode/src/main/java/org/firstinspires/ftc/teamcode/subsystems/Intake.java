@@ -44,7 +44,7 @@ public class Intake {
         intakeExtension.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         intakeExtension.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         intakeExtension.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        pidController = new PIDController(ConstantValues.OUTTAKE_P, ConstantValues.OUTTAKE_I, ConstantValues.OUTTAKE_D);
+        pidController = new PIDController(ConstantValues.INTAKE_P, ConstantValues.OUTTAKE_I, ConstantValues.OUTTAKE_D);
 
         targetPos = ConstantValues.INTAKE_INIT_POS;
         currentPos = intakeExtension.getCurrentPosition();

@@ -10,31 +10,31 @@ public class ConstantValues {
     public static int INTAKE_INIT_POS = -20; //Ticks
     public static int INTAKE_EXTENDED_HALF_POS = 815; //Ticks
     public static int INTAKE_EXTENDED_POS = 1630; //Ticks
-    public static double INTAKE_POWER = 1; //power
+    public static double INTAKE_POWER = 0.8; //power
     public static double COLOR_SENSOR_DISTANCE = 10; //CM
     public static double COLOR_RED_THRESHOLD_FOR_YELLOW = 350;
     public static double COLOR_RED_THRESHOLD_FOR_RED = 200;
 
 
     //OUTTAKE
-    public static int OUTTAKE_ANGLE_INIT = 6; //angle        MAKE THIS ANGLE BIGGER AGAIN AFTER BLOCKER REPRINT
+    public static int OUTTAKE_ANGLE_INIT = 0; //angle        MAKE THIS ANGLE BIGGER AGAIN AFTER BLOCKER REPRINT
     public static int OUTTAKE_HIGH_BASKET = 190; //old angle: 118 angle
     public static int OUTTAKE_LOW_BASKET = 94; //angle
     public static int OUTTAKE_SPECIMEN_DEPOSIT = 260; //angle
-    public static int OUTTAKE_SPECIMEN_INTAKE = 37; //angle
-    public static int OUTTAKE_EXTENSTION_INIT = 5; //angle
+    public static int OUTTAKE_SPECIMEN_INTAKE = 32; //angle
+    public static int OUTTAKE_EXTENSTION_INIT = 0; //angle
     public static int OUTTAKE_EXTENSTION_FULL = 90; //angle
 
-    public static int WRIST_ANGLE_INIT = 5; //angle
+    public static int WRIST_ANGLE_INIT = 3; //angle
     public static int WRIST_ANGLE_DEPOSIT = 130; //angle
     public static int WRIST_ANGLE_SPECIMEN = 20; //angle
-    public static int WRIST_ANGLE_STRAIGHT = 166; //angle
-    public static int CLAW_OPEN_ANGLE = 3; //angle
+    public static int WRIST_ANGLE_STRAIGHT = 190; //angle
+    public static int CLAW_OPEN_ANGLE = 6; //angle
     public static int CLAW_SPECIMEN_ANGLE = 0;
     public static int CLAW_CLOSED_ANGLE = 45; //angle
-    public static int BOTTOM_POS = 20; //ticks
-    public static int SECOND_SPECIMIN_POS = 1200; //ticks
-    public static int HIGH_BASKET_POS = 2635; //ticks
+    public static int BOTTOM_POS = 60; //ticks
+    public static int SECOND_SPECIMIN_POS = 2400; //ticks
+    public static int HIGH_BASKET_POS = 2800; //ticks
     public static int LOW_BASKET_POS = 1125; //ticks
     public static int UP_HANG_POS = 1220; //ticks 1220
     public static int HIGHEST_HANG_POS = 2640; // ticks
@@ -55,6 +55,6 @@ public class ConstantValues {
     public static double TIME_OUTTAKE_FOLD = 0.6; //seconds
 
     public static double OUTTAKE_P = 0.005, OUTTAKE_I = 0.0, OUTTAKE_D = 0.0;
-    public static double INTAKE_P = 0.005, INTAKE_I = 0.0, INTAKE_D = 0.0;
+    public static double INTAKE_P = 0.01, INTAKE_I = 0.0, INTAKE_D = 0.0;
     public static double BASE_BATTERY_POWER = 14;
 }

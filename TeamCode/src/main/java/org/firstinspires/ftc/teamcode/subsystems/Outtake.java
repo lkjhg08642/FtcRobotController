@@ -7,6 +7,7 @@ import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.acmerobotics.roadrunner.Action;
 import com.arcrobotics.ftclib.controller.PIDController;
 import com.arcrobotics.ftclib.hardware.SimpleServo;
+import com.fasterxml.jackson.databind.ser.impl.FailingSerializer;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -133,11 +134,21 @@ public class Outtake {
     public class initArm implements Action {
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-            rightArm.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT);
-            leftArm.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT);
+            rightArm.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT - 7);
+            leftArm.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT - 7);
             return false;
         }
     }
+
+    public class initFirstArm implements Action {
+        @Override
+        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+            rightArm.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT + 2);
+            leftArm.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT + 2);
+            return false;
+        }
+    }
+
     public class highBasketArm implements Action {
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
@@ -271,5 +282,6 @@ public class Outtake {
     public Action specimenArm() {return new specimenArm();}
     public Action wallArm() {return new wallArm();}
     public Action initArm() {return new initArm();}
+    public Action initFirstArm() {return new initFirstArm();}
 
 }

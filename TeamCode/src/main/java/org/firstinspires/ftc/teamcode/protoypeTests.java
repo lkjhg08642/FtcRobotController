@@ -58,8 +58,8 @@ public class protoypeTests extends OpMode {
         outtakeLift1 = new SimpleServo(hardwareMap, "rightArm", 0, 355);
         outtakeLift2 = new SimpleServo(hardwareMap, "leftArm", 0, 355);
         outtakeLift2.setInverted(true);
-        outtakeLift1.turnToAngle(ConstantValues.OUTTAKE_SPECIMEN_INTAKE);
-        outtakeLift2.turnToAngle(ConstantValues.OUTTAKE_SPECIMEN_INTAKE);
+        outtakeLift1.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT);
+        outtakeLift2.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT);
         outtakeExtension = new SimpleServo(hardwareMap, "outtakeExtention", 0, 355);
 //        outtakeExtension.setInverted(true);
         outtakeExtension.setPosition(ConstantValues.OUTTAKE_EXTENSTION_FULL);
