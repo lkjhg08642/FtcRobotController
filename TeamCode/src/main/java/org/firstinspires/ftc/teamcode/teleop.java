@@ -179,7 +179,7 @@ public class teleop extends OpMode {
         rightArm.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT);
         leftArm.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT);
 
-        wrist.setInverted(true);
+//        wrist.setInverted(true);
         wrist.turnToAngle(ConstantValues.WRIST_ANGLE_INIT);
 
         currentBatteryVoltage = batteryVoltage.getVoltage();
@@ -396,11 +396,12 @@ public class teleop extends OpMode {
                     turnArm(ConstantValues.OUTTAKE_SPECIMEN_INTAKE);
                     claw.turnToAngle(ConstantValues.CLAW_SPECIMEN_ANGLE);
                 } else if (gamepad2.options) {
-                    wrist.turnToAngle(150);
-                    turnArm(ConstantValues.OUTTAKE_SPECIMEN_DEPOSIT);
+                    turnArm(ConstantValues.OUTTAKE_SPECIMEN_DEPOSIT - 25);
                     outtakeTargetPos = ConstantValues.SECOND_SPECIMIN_POS;
                 } else if (gamepad2.triangle){
 //                    claw.turnToAngle(ConstantValues.CLAW_OPEN_ANGLE);
+                    wrist.turnToAngle(150); // for angled, put to 250
+                    turnArm(ConstantValues.OUTTAKE_SPECIMEN_DEPOSIT);
                     outtakeTargetPos = ConstantValues.SECOND_SPECIMIN_POS - 500;
                 } else if (gamepad2.left_bumper) {
                     outtakeTargetPos = ConstantValues.HIGH_BASKET_POS;

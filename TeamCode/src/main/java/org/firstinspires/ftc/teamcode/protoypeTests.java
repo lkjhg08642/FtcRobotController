@@ -52,7 +52,6 @@ public class protoypeTests extends OpMode {
         rightMotor = hardwareMap.get(DcMotorEx.class, "bottomSlideMotor");
 //        intakeExtension = hardwareMap.get(DcMotorEx.class, "intakeExtensionMotor");
         intakeAngle = new SimpleServo(hardwareMap, "intakeAngle", 0, 355);
-//        intakeAngle.setInverted(true);
         intakeAngle.turnToAngle(ConstantValues.INTAKE_UP_ANGLE);//8531.456330361523
 
         outtakeLift1 = new SimpleServo(hardwareMap, "rightArm", 0, 355);
@@ -61,12 +60,12 @@ public class protoypeTests extends OpMode {
         outtakeLift1.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT);
         outtakeLift2.turnToAngle(ConstantValues.OUTTAKE_ANGLE_INIT);
         outtakeExtension = new SimpleServo(hardwareMap, "outtakeExtention", 0, 355);
-//        outtakeExtension.setInverted(true);
-        outtakeExtension.setPosition(ConstantValues.OUTTAKE_EXTENSTION_FULL);
+        outtakeExtension.setInverted(true);
+        outtakeExtension.setPosition(5);
 
         claw = new SimpleServo(hardwareMap, "claw", 0, 355);
         claw.setInverted(true);
-        claw.turnToAngle(ConstantValues.CLAW_OPEN_ANGLE);
+        claw.turnToAngle(0);
 
 //        intakeExtension.setDirection(DcMotor.Direction.REVERSE);
 //        intakeExtension.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
@@ -88,9 +87,13 @@ public class protoypeTests extends OpMode {
 //        blocker.turnToAngle(0);
 
 //        intakeExtension = new SimpleServo(hardwareMap, "intakeExtension", 20, 355);
+
+
         wrist = new SimpleServo(hardwareMap, "wrist", 0, 355);
-        wrist.setInverted(true);
+//        wrist.setInverted(true);
         wrist.setPosition(0);
+
+
 //        outtakeClaw.setDirection(Servo.Direction.REVERSE);
 //        intakeExtension.setInverted(true);
 //        wrist.setInverted(true);

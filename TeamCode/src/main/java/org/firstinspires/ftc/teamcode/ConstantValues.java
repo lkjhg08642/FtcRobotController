@@ -20,21 +20,21 @@ public class ConstantValues {
     public static int OUTTAKE_ANGLE_INIT = 0; //angle        MAKE THIS ANGLE BIGGER AGAIN AFTER BLOCKER REPRINT
     public static int OUTTAKE_HIGH_BASKET = 190; //old angle: 118 angle
     public static int OUTTAKE_LOW_BASKET = 94; //angle
-    public static int OUTTAKE_SPECIMEN_DEPOSIT = 260; //angle
-    public static int OUTTAKE_SPECIMEN_INTAKE = 32; //angle
+    public static int OUTTAKE_SPECIMEN_DEPOSIT = 250; //angle
+    public static int OUTTAKE_SPECIMEN_INTAKE = 23; //angle
     public static int OUTTAKE_EXTENSTION_INIT = 0; //angle
     public static int OUTTAKE_EXTENSTION_FULL = 90; //angle
 
     public static int WRIST_ANGLE_INIT = 3; //angle
-    public static int WRIST_ANGLE_DEPOSIT = 130; //angle
+    public static int WRIST_ANGLE_DEPOSIT = 205; //angle
     public static int WRIST_ANGLE_SPECIMEN = 20; //angle
     public static int WRIST_ANGLE_STRAIGHT = 190; //angle
-    public static int CLAW_OPEN_ANGLE = 6; //angle
+    public static int CLAW_OPEN_ANGLE = 8; //angle
     public static int CLAW_SPECIMEN_ANGLE = 0;
     public static int CLAW_CLOSED_ANGLE = 45; //angle
     public static int BOTTOM_POS = 60; //ticks
-    public static int SECOND_SPECIMIN_POS = 2400; //ticks
-    public static int HIGH_BASKET_POS = 2800; //ticks
+    public static int SECOND_SPECIMIN_POS = 2600; //ticks
+    public static int HIGH_BASKET_POS = 2950; //ticks
     public static int LOW_BASKET_POS = 1125; //ticks
     public static int UP_HANG_POS = 1220; //ticks 1220
     public static int HIGHEST_HANG_POS = 2640; // ticks
@@ -54,7 +54,7 @@ public class ConstantValues {
     public static double TIME_CLAW_CLOSE = 10; //seconds
     public static double TIME_OUTTAKE_FOLD = 0.6; //seconds
 
-    public static double OUTTAKE_P = 0.005, OUTTAKE_I = 0.0, OUTTAKE_D = 0.0;
+    public static double OUTTAKE_P = 0.01, OUTTAKE_I = 0.0, OUTTAKE_D = 0.0;
     public static double INTAKE_P = 0.01, INTAKE_I = 0.0, INTAKE_D = 0.0;
     public static double BASE_BATTERY_POWER = 14;
 }

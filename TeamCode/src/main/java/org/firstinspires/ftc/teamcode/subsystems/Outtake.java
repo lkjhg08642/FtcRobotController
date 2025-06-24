@@ -66,7 +66,7 @@ public class Outtake {
         claw.setInverted(true);
         claw.turnToAngle(ConstantValues.CLAW_CLOSED_ANGLE);
 
-        wrist.setInverted(true);
+//        wrist.setInverted(true);
         wrist.turnToAngle(ConstantValues.WRIST_ANGLE_INIT);
 
         leftArm.setInverted(true);
@@ -228,12 +228,19 @@ public class Outtake {
             return false;
         }
     }
+    public class slidesSetIdle implements Action {
+        @Override
+        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+            targetPos = ConstantValues.BOTTOM_POS + 300;
+            return false;
+        }
+    }
+
     public class slidesSetTop implements Action {
 
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
             targetPos = ConstantValues.HIGH_BASKET_POS;
-            telemetryPacket.put("woo", "wee");
             return false;
         }
     }
@@ -274,6 +281,7 @@ public class Outtake {
     public Action specimenWristDeposit() {return new specimenWristDeposit();}
     public Action updateSlides() {return new updateSlides();}
     public Action slidesSetBottom() {return new slidesSetBottom();}
+    public Action slidesSetIdle() {return new slidesSetIdle();}
     public Action slidesSetTop() {return new slidesSetTop();}
     public Action slidesSetSpecimen() {return new slidesSetSpecimen();}
     public Action startSlides() {return new startSlides();}
