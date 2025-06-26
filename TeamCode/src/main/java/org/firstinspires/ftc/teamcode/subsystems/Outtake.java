@@ -231,7 +231,7 @@ public class Outtake {
     public class slidesSetIdle implements Action {
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-            targetPos = ConstantValues.BOTTOM_POS + 300;
+            targetPos = ConstantValues.BOTTOM_POS + 400;
             return false;
         }
     }

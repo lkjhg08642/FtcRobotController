@@ -26,10 +26,10 @@ public class ConstantValues {
     public static int OUTTAKE_EXTENSTION_FULL = 90; //angle
 
     public static int WRIST_ANGLE_INIT = 3; //angle
-    public static int WRIST_ANGLE_DEPOSIT = 205; //angle
+    public static int WRIST_ANGLE_DEPOSIT = 175; //angle
     public static int WRIST_ANGLE_SPECIMEN = 20; //angle
     public static int WRIST_ANGLE_STRAIGHT = 190; //angle
-    public static int CLAW_OPEN_ANGLE = 8; //angle
+    public static int CLAW_OPEN_ANGLE = 6; //angle
     public static int CLAW_SPECIMEN_ANGLE = 0;
     public static int CLAW_CLOSED_ANGLE = 45; //angle
     public static int BOTTOM_POS = 60; //ticks
