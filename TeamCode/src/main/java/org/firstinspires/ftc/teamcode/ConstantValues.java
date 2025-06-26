@@ -9,7 +9,7 @@ public class ConstantValues {
     public static int INTAKE_UP_ANGLE = 64; //angle
     public static int INTAKE_INIT_POS = -20; //Ticks
     public static int INTAKE_EXTENDED_HALF_POS = 815; //Ticks
-    public static int INTAKE_EXTENDED_POS = 1630; //Ticks
+    public static int INTAKE_EXTENDED_POS = 900; //Ticks 1630
     public static double INTAKE_POWER = 0.8; //power
     public static double COLOR_SENSOR_DISTANCE = 10; //CM
     public static double COLOR_RED_THRESHOLD_FOR_YELLOW = 350;
@@ -29,7 +29,7 @@ public class ConstantValues {
     public static int WRIST_ANGLE_DEPOSIT = 175; //angle
     public static int WRIST_ANGLE_SPECIMEN = 20; //angle
     public static int WRIST_ANGLE_STRAIGHT = 190; //angle
-    public static int CLAW_OPEN_ANGLE = 6; //angle
+    public static int CLAW_OPEN_ANGLE = 4; //angle
     public static int CLAW_SPECIMEN_ANGLE = 0;
     public static int CLAW_CLOSED_ANGLE = 45; //angle
     public static int BOTTOM_POS = 60; //ticks
