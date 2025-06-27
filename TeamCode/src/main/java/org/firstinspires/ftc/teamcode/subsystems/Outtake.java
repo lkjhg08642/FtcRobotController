@@ -267,6 +267,28 @@ public class Outtake {
             return false;
         }
     }
+    public class scoreSpecInital implements Action {
+
+        @Override
+        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+            targetPos = ConstantValues.SECOND_SPECIMIN_POS - 500;
+            rightArm.turnToAngle(ConstantValues.OUTTAKE_SPECIMEN_DEPOSIT);
+            leftArm.turnToAngle(ConstantValues.OUTTAKE_SPECIMEN_DEPOSIT);
+            wrist.turnToAngle(ConstantValues.WRIST_ANGLE_STRAIGHT);
+            return false;
+        }
+    }
+
+    public class scoreSpecFinal implements Action {
+
+        @Override
+        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+            targetPos = ConstantValues.SECOND_SPECIMIN_POS + 200;
+            rightArm.turnToAngle(ConstantValues.OUTTAKE_SPECIMEN_DEPOSIT - 25);
+            leftArm.turnToAngle(ConstantValues.OUTTAKE_SPECIMEN_DEPOSIT - 25);
+            return false;
+        }
+    }
 
     public Action openClaw() {return new openClaw();}
     public Action closeClaw() {return new closeClaw();}
@@ -291,5 +313,7 @@ public class Outtake {
     public Action wallArm() {return new wallArm();}
     public Action initArm() {return new initArm();}
     public Action initFirstArm() {return new initFirstArm();}
+    public Action scoreSpecInital() {return new scoreSpecInital();}
+    public Action scoreSpecFinal() {return new scoreSpecFinal();}
 
 }
