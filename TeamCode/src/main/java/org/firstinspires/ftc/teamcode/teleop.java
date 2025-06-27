@@ -219,13 +219,13 @@ public class teleop extends OpMode {
         bottomRightMotor.setPower((gamepad1.right_stick_y - gamepad1.right_stick_x + gamepad1.left_stick_x)*mult);
 
         if (currState == RobotState.DRIVING && gamepad2.share) {
-            /*if (gamepad1.left_bumper)
+            if (gamepad1.left_bumper)
                 outtakeTargetPos = ConstantValues.UP_HANG_POS;
             else if (gamepad1.right_bumper) {
 //                ConstantValues.P = 0;
                 outtakeTargetPos = ConstantValues.LOW_HANG_POS;
             }
-            else*/ if (gamepad1.dpad_up)
+            else if (gamepad1.dpad_up)
                 outtakeTargetPos = ConstantValues.HIGH_BASKET_POS;
             else if (gamepad1.dpad_down) {
                 outtakeTargetPos = ConstantValues.BOTTOM_POS;
@@ -302,7 +302,7 @@ public class teleop extends OpMode {
             intakeAngle.turnToAngle(ConstantValues.INTAKE_DOWN_ANGLE);
         }
         if (gamepad2.left_trigger > 0)
-            intakeTargetPos = ConstantValues.INTAKE_EXTENDED_POS;
+            intakeTargetPos = ConstantValues.INTAKE_EXTENDED_POS + 200;
         else if (gamepad2.right_trigger > 0)
             intakeTargetPos = ConstantValues.INTAKE_EXTENDED_HALF_POS;
         else
@@ -352,7 +352,7 @@ public class teleop extends OpMode {
                 //TODO: ADD slides and arm logic
                 if (timer.seconds() > 0.3) {
                     if (isHigh) {
-                        turnArm(ConstantValues.OUTTAKE_HIGH_BASKET);
+                        turnArm(ConstantValues.OUTTAKE_HIGH_BASKET-10);
                         outtakeTargetPos = ConstantValues.HIGH_BASKET_POS;
                     }
                     else {
@@ -405,7 +405,7 @@ public class teleop extends OpMode {
                     outtakeTargetPos = ConstantValues.SECOND_SPECIMIN_POS - 500;
                 } else if (gamepad2.left_bumper) {
                     outtakeTargetPos = ConstantValues.HIGH_BASKET_POS;
-                    wrist.turnToAngle(ConstantValues.WRIST_ANGLE_DEPOSIT);
+                    wrist.turnToAngle(ConstantValues.WRIST_ANGLE_DEPOSIT-10);
                     turnArm(ConstantValues.OUTTAKE_HIGH_BASKET);
                 }
                 break;
