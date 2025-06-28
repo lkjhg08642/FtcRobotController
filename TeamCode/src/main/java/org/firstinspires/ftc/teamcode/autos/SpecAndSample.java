@@ -39,12 +39,20 @@ public class SpecAndSample extends LinearOpMode {
 
         Action trajectory = drive.actionBuilder(new Pose2d(startingPos[0], startingPos[1], Math.toRadians(90)))
                 //Preload
-                .afterTime(0, new ParallelAction(outtake.slidesSetSpecimen(), outtake.specimenArm()))
+                .afterTime(0, new ParallelAction(outtake.scoreSpecInital()))
                 .waitSeconds(0.35)
-                .strafeTo(new Vector2d(preloadPos[0], preloadPos[1] + 7))
+                .strafeTo(new Vector2d(preloadPos[0], preloadPos[1]))
                 .lineToY(preloadPos[1])
-                .afterTime(0, outtake.openClaw())
-                .waitSeconds(0.1)
+                .afterTime(0, outtake.scoreSpecFinal())
+                .afterTime(0.2, outtake.openClaw())
+                .waitSeconds(0.4)
+
+//                .afterTime(0, new ParallelAction(outtake.slidesSetSpecimen(), outtake.specimenArm()))
+//                .waitSeconds(0.35)
+//                .strafeTo(new Vector2d(preloadPos[0], preloadPos[1] + 7))
+//                .lineToY(preloadPos[1])
+//                .afterTime(0, outtake.openClaw())
+//                .waitSeconds(0.1)
                 //First Specimen
                 .afterTime(0.6, new ParallelAction(outtake.initWrist(),intake.lowerIntake(), intake.intakeSample(), intake.extendIntake()))
                 .splineTo(new Vector2d(firstSamplePos[0], firstSamplePos[1] + 5), Math.toRadians(267))

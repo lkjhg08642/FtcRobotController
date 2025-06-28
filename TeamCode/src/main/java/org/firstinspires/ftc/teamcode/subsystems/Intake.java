@@ -106,7 +106,7 @@ public class Intake {
     public class intakeSample implements Action {
         @Override
         public boolean run(@NonNull TelemetryPacket telemetryPacket) {
-            intakeMotor.set(-ConstantValues.INTAKE_POWER);
+            intakeMotor.set(-0.6);
             return false;
         }
     }

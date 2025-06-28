@@ -267,6 +267,18 @@ public class Outtake {
             return false;
         }
     }
+    public class intakeSpec implements Action {
+
+        @Override
+        public boolean run(@NonNull TelemetryPacket telemetryPacket) {
+            targetPos = ConstantValues.BOTTOM_POS;
+            rightArm.turnToAngle(ConstantValues.OUTTAKE_SPECIMEN_INTAKE);
+            leftArm.turnToAngle(ConstantValues.OUTTAKE_SPECIMEN_INTAKE);
+            wrist.turnToAngle(ConstantValues.WRIST_ANGLE_STRAIGHT);
+            return false;
+        }
+    }
+
     public class scoreSpecInital implements Action {
 
         @Override
@@ -313,6 +325,7 @@ public class Outtake {
     public Action wallArm() {return new wallArm();}
     public Action initArm() {return new initArm();}
     public Action initFirstArm() {return new initFirstArm();}
+    public Action intakeSpec() {return new intakeSpec();}
     public Action scoreSpecInital() {return new scoreSpecInital();}
     public Action scoreSpecFinal() {return new scoreSpecFinal();}
 
