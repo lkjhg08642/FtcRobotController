@@ -41,7 +41,7 @@ captures/
 
 # IntelliJ
 *.iml
-.idea\workplace.xml
+.idea/
 
 # For Mac users
 .DS_Store
@@ -79,11 +79,3 @@ lint/generated/
 lint/outputs/
 lint/tmp/
 # lint/reports/
-
-.DS_Store
-/.idea
-.idea/workspace.xml
-.idea/workspace.xml
-/.idea
-.idea/workspace.xml
-.idea/workspace.xml
